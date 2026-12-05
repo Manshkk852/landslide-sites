@@ -1,0 +1,767 @@
+{
+ "_note": "Draft Russian strings. reviewed=false means the string has NOT been checked by a Russian speaker. Set reviewed to true after review. The UN map disclaimer should be checked against the official UN Russian wording.",
+ "app.title": {
+  "text": "Таджикистан: демонстрационная карта подверженности оползням и селям",
+  "reviewed": false
+ },
+ "app.subtitle": {
+  "text": "Подверженность, зоны выноса и объекты под угрозой",
+  "reviewed": false
+ },
+ "app.tag": {
+  "text": "Демо. Не система оповещения",
+  "reviewed": false
+ },
+ "nav.methodology": {
+  "text": "Методика и источники данных",
+  "reviewed": false
+ },
+ "nav.query": {
+  "text": "Запрос",
+  "reviewed": false
+ },
+ "nav.layers": {
+  "text": "Слои",
+  "reviewed": false
+ },
+ "nav.map": {
+  "text": "Вернуться к карте",
+  "reviewed": false
+ },
+ "banner.synthetic": {
+  "text": "СИНТЕТИЧЕСКИЕ ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ. Рельеф, слои опасности и объекты созданы компьютером как условный пример и не отражают реальную обстановку.",
+  "reviewed": false
+ },
+ "banner.ru_unreviewed": {
+  "text": "Русский текст интерфейса является черновиком и ещё не проверен русскоязычным редактором.",
+  "reviewed": false
+ },
+ "query.title": {
+  "text": "Запрос по объектам под угрозой",
+  "reviewed": false
+ },
+ "query.region": {
+  "text": "Область или район",
+  "reviewed": false
+ },
+ "query.asset": {
+  "text": "Тип объекта",
+  "reviewed": false
+ },
+ "query.hazard": {
+  "text": "Слой опасности",
+  "reviewed": false
+ },
+ "query.minclass": {
+  "text": "Минимальный класс",
+  "reviewed": false
+ },
+ "query.run": {
+  "text": "Выполнить запрос",
+  "reviewed": false
+ },
+ "query.reset": {
+  "text": "Сбросить",
+  "reviewed": false
+ },
+ "query.allarea": {
+  "text": "Вся обработанная территория",
+  "reviewed": false
+ },
+ "query.adm1": {
+  "text": "Области (ADM1)",
+  "reviewed": false
+ },
+ "query.adm2": {
+  "text": "Районы (ADM2)",
+  "reviewed": false
+ },
+ "asset.all": {
+  "text": "Все объекты",
+  "reviewed": false
+ },
+ "asset.road": {
+  "text": "Дороги",
+  "reviewed": false
+ },
+ "asset.bridge": {
+  "text": "Мосты",
+  "reviewed": false
+ },
+ "asset.hospital": {
+  "text": "Больницы",
+  "reviewed": false
+ },
+ "asset.clinic": {
+  "text": "Поликлиники и медпункты",
+  "reviewed": false
+ },
+ "asset.school": {
+  "text": "Школы",
+  "reviewed": false
+ },
+ "asset.energy": {
+  "text": "Объекты энергетики",
+  "reviewed": false
+ },
+ "assettype.road": {
+  "text": "Дорога",
+  "reviewed": false
+ },
+ "assettype.bridge": {
+  "text": "Мост",
+  "reviewed": false
+ },
+ "assettype.hospital": {
+  "text": "Больница",
+  "reviewed": false
+ },
+ "assettype.clinic": {
+  "text": "Поликлиника или медпункт",
+  "reviewed": false
+ },
+ "assettype.school": {
+  "text": "Школа",
+  "reviewed": false
+ },
+ "assettype.energy": {
+  "text": "Объект энергетики",
+  "reviewed": false
+ },
+ "hazard.any": {
+  "text": "Класс подверженности или любая зона выноса",
+  "reviewed": false
+ },
+ "hazard.susceptibility": {
+  "text": "Класс подверженности зон зарождения",
+  "reviewed": false
+ },
+ "hazard.debris_flow": {
+  "text": "Зона выноса грязекаменного селя",
+  "reviewed": false
+ },
+ "hazard.mudflow": {
+  "text": "Зона выноса грязевого селя",
+  "reviewed": false
+ },
+ "class.1": {
+  "text": "1 Очень низкий",
+  "reviewed": false
+ },
+ "class.2": {
+  "text": "2 Низкий",
+  "reviewed": false
+ },
+ "class.3": {
+  "text": "3 Средний",
+  "reviewed": false
+ },
+ "class.4": {
+  "text": "4 Высокий",
+  "reviewed": false
+ },
+ "class.5": {
+  "text": "5 Очень высокий",
+  "reviewed": false
+ },
+ "results.title": {
+  "text": "Результаты",
+  "reviewed": false
+ },
+ "results.empty": {
+  "text": "Задайте фильтры и нажмите «Выполнить запрос». Найденные объекты появятся в этом списке и будут выделены на карте.",
+  "reviewed": false
+ },
+ "results.csv": {
+  "text": "Копировать CSV",
+  "reviewed": false
+ },
+ "results.count": {
+  "text": "объектов: {n}",
+  "reviewed": false
+ },
+ "results.none": {
+  "text": "Нет объектов, соответствующих этим фильтрам.",
+  "reviewed": false
+ },
+ "results.summary": {
+  "text": "Найдено объектов: {n}. Дороги в списке: всего {km} км, под угрозой {kmx} км.",
+  "reviewed": false
+ },
+ "results.truncated": {
+  "text": "В таблице показаны первые {n} строк; файл CSV содержит все строки.",
+  "reviewed": false
+ },
+ "col.name": {
+  "text": "Название",
+  "reviewed": false
+ },
+ "col.type": {
+  "text": "Тип",
+  "reviewed": false
+ },
+ "col.district": {
+  "text": "Район",
+  "reviewed": false
+ },
+ "col.class": {
+  "text": "Макс. класс",
+  "reviewed": false
+ },
+ "col.runout": {
+  "text": "Зона выноса",
+  "reviewed": false
+ },
+ "col.km": {
+  "text": "км",
+  "reviewed": false
+ },
+ "runout.df": {
+  "text": "грязекаменный",
+  "reviewed": false
+ },
+ "runout.mf": {
+  "text": "грязевой",
+  "reviewed": false
+ },
+ "llm.title": {
+  "text": "Сводка ИИ (необязательно)",
+  "reviewed": false
+ },
+ "llm.summarise": {
+  "text": "Составить сводку с помощью ИИ",
+  "reviewed": false
+ },
+ "llm.provider": {
+  "text": "Провайдер",
+  "reviewed": false
+ },
+ "llm.key": {
+  "text": "Ваш ключ API",
+  "reviewed": false
+ },
+ "llm.save": {
+  "text": "Использовать в этом сеансе",
+  "reviewed": false
+ },
+ "llm.clear": {
+  "text": "Удалить ключ",
+  "reviewed": false
+ },
+ "llm.note": {
+  "text": "Ключ хранится только в этой вкладке браузера (sessionStorage) и отправляется только вместе с запросом на сводку. ИИ получает таблицу результатов и составляет краткое описание. Он не создаёт и не изменяет данные карты.",
+  "reviewed": false
+ },
+ "llm.haskey": {
+  "text": "Ключ сохранён на время этого сеанса.",
+  "reviewed": false
+ },
+ "llm.nokey": {
+  "text": "Ключ не сохранён.",
+  "reviewed": false
+ },
+ "llm.working": {
+  "text": "Запрашивается сводка…",
+  "reviewed": false
+ },
+ "llm.generated": {
+  "text": "Сводка составлена ИИ по таблице выше. Сверьте её с таблицей. Данные карты созданы без участия ИИ.",
+  "reviewed": false
+ },
+ "llm.error": {
+  "text": "Не удалось получить сводку.",
+  "reviewed": false
+ },
+ "district.title": {
+  "text": "Сводка по району",
+  "reviewed": false
+ },
+ "district.select": {
+  "text": "Административная единица",
+  "reviewed": false
+ },
+ "district.choose": {
+  "text": "Выберите единицу",
+  "reviewed": false
+ },
+ "district.none": {
+  "text": "Выберите область или район в списке либо щёлкните район на карте.",
+  "reviewed": false
+ },
+ "district.partial": {
+  "text": "Обработанная территория покрывает только {pct}% этого района. Итоги относятся к покрытой части.",
+  "reviewed": false
+ },
+ "district.roads": {
+  "text": "Протяжённость дорог по классам подверженности (км)",
+  "reviewed": false
+ },
+ "district.roadclass": {
+  "text": "Класс дороги",
+  "reviewed": false
+ },
+ "district.road_total": {
+  "text": "Дороги, всего",
+  "reviewed": false
+ },
+ "district.road_exposed": {
+  "text": "Дороги под угрозой",
+  "reviewed": false
+ },
+ "district.road_df": {
+  "text": "Дороги в зоне выноса грязекаменных селей",
+  "reviewed": false
+ },
+ "district.road_mf": {
+  "text": "Дороги в зоне выноса грязевых селей",
+  "reviewed": false
+ },
+ "district.facilities": {
+  "text": "Объекты под угрозой",
+  "reviewed": false
+ },
+ "district.x_of_y": {
+  "text": "{x} из {y}",
+  "reviewed": false
+ },
+ "district.population": {
+  "text": "Население и здания",
+  "reviewed": false
+ },
+ "district.pop_total": {
+  "text": "Население, всего",
+  "reviewed": false
+ },
+ "district.pop_exposed": {
+  "text": "Население под угрозой",
+  "reviewed": false
+ },
+ "district.pop_df": {
+  "text": "Население в зоне выноса грязекаменных селей",
+  "reviewed": false
+ },
+ "district.pop_mf": {
+  "text": "Население в зоне выноса грязевых селей",
+  "reviewed": false
+ },
+ "district.bld": {
+  "text": "Здания под угрозой",
+  "reviewed": false
+ },
+ "district.exposed_def": {
+  "text": "«Под угрозой» означает: максимальный класс {c} или выше либо расположение в зоне выноса.",
+  "reviewed": false
+ },
+ "roadgroup.primary": {
+  "text": "Магистральные и главные",
+  "reviewed": false
+ },
+ "roadgroup.secondary": {
+  "text": "Второстепенные",
+  "reviewed": false
+ },
+ "roadgroup.tertiary": {
+  "text": "Местные",
+  "reviewed": false
+ },
+ "roadgroup.other": {
+  "text": "Прочие",
+  "reviewed": false
+ },
+ "disc.head": {
+  "text": "Прочтите перед использованием.",
+  "reviewed": false
+ },
+ "disc.body": {
+  "text": "Это демонстрационная версия, построенная на глобальных открытых данных. Классы представляют собой относительные оценочные значения и не являются вероятностями или прогнозами. Не используйте карту для оперативного раннего оповещения, эвакуации или решений по конкретным участкам. Официальные указания всегда имеют приоритет.",
+  "reviewed": false
+ },
+ "layers.title": {
+  "text": "Управление слоями",
+  "reviewed": false
+ },
+ "layers.outdoors": {
+  "text": "Рельеф",
+  "reviewed": false
+ },
+ "layers.satellite": {
+  "text": "Спутник",
+  "reviewed": false
+ },
+ "layers.opacity": {
+  "text": "Непрозрачность",
+  "reviewed": false
+ },
+ "layers.lahar": {
+  "text": "Вулканические лахары (отключено: в Таджикистане нет голоценовых вулканов)",
+  "reviewed": false
+ },
+ "layer.susceptibility": {
+  "text": "Подверженность зон зарождения",
+  "reviewed": false
+ },
+ "layer.runout": {
+  "text": "Зоны выноса селей",
+  "reviewed": false
+ },
+ "layer.roads": {
+  "text": "Дороги по максимальному классу",
+  "reviewed": false
+ },
+ "layer.facilities": {
+  "text": "Социальные объекты и энергетика",
+  "reviewed": false
+ },
+ "layer.adm2": {
+  "text": "Границы районов",
+  "reviewed": false
+ },
+ "layer.inventory": {
+  "text": "Точки каталога оползней",
+  "reviewed": false
+ },
+ "legend.title": {
+  "text": "Условные обозначения",
+  "reviewed": false
+ },
+ "legend.susceptibility": {
+  "text": "Класс подверженности",
+  "reviewed": false
+ },
+ "legend.notdrawn": {
+  "text": "(не отображается)",
+  "reviewed": false
+ },
+ "legend.runout": {
+  "text": "Зоны выноса",
+  "reviewed": false
+ },
+ "legend.debris_flow": {
+  "text": "Досягаемость грязекаменного селя (угол пути 11°)",
+  "reviewed": false
+ },
+ "legend.mudflow": {
+  "text": "Дополнительная досягаемость грязевого селя (угол пути 7°)",
+  "reviewed": false
+ },
+ "legend.assets": {
+  "text": "Объекты",
+  "reviewed": false
+ },
+ "legend.exposed": {
+  "text": "Чёрный контур: объект под угрозой",
+  "reviewed": false
+ },
+ "legend.roads": {
+  "text": "Дорога окрашена по максимальному классу",
+  "reviewed": false
+ },
+ "legend.highlight": {
+  "text": "Результат запроса",
+  "reviewed": false
+ },
+ "foot.demo": {
+  "text": "Только демонстрация.",
+  "reviewed": false
+ },
+ "foot.official": {
+  "text": "В чрезвычайной ситуации следуйте официальным указаниям.",
+  "reviewed": false
+ },
+ "un.disclaimer": {
+  "text": "Границы и названия, показанные на этой карте, а также используемые на ней обозначения не означают официального одобрения или признания со стороны Организации Объединенных Наций.",
+  "reviewed": false
+ },
+ "error.data": {
+  "text": "Не удалось загрузить файлы данных. Проверьте параметр dataBaseUrl в файле config.js.",
+  "reviewed": false
+ },
+ "map.nolib": {
+  "text": "Не удалось загрузить картографическую библиотеку. Форма запроса и таблицы продолжают работать.",
+  "reviewed": false
+ },
+ "map.notoken": {
+  "text": "Токен Mapbox не задан. Скопируйте config.example.js в config.js и укажите свой публичный токен. Форма запроса и таблицы работают и без карты.",
+  "reviewed": false
+ },
+ "map.failed": {
+  "text": "Не удалось запустить карту.",
+  "reviewed": false
+ },
+ "map.attribution": {
+  "text": "Слои опасности: демо, см. «Методика». Дороги и объекты © участники OpenStreetMap (ODbL). Объекты энергетики: Global Energy Monitor (CC BY 4.0). Рельеф: Copernicus DEM. Границы: geoBoundaries.",
+  "reviewed": false
+ },
+ "popup.maxclass": {
+  "text": "Максимальный класс подверженности",
+  "reviewed": false
+ },
+ "popup.df": {
+  "text": "В зоне выноса грязекаменного селя",
+  "reviewed": false
+ },
+ "popup.mf": {
+  "text": "В зоне выноса грязевого селя",
+  "reviewed": false
+ },
+ "popup.length": {
+  "text": "Длина",
+  "reviewed": false
+ },
+ "popup.length_exposed": {
+  "text": "Длина под угрозой",
+  "reviewed": false
+ },
+ "popup.status": {
+  "text": "Статус",
+  "reviewed": false
+ },
+ "popup.capacity": {
+  "text": "Мощность",
+  "reviewed": false
+ },
+ "popup.district": {
+  "text": "Район",
+  "reviewed": false
+ },
+ "popup.unnamed": {
+  "text": "Без названия",
+  "reviewed": false
+ },
+ "popup.source": {
+  "text": "Источник",
+  "reviewed": false
+ },
+ "yes": {
+  "text": "Да",
+  "reviewed": false
+ },
+ "no": {
+  "text": "Нет",
+  "reviewed": false
+ },
+ "meth.title": {
+  "text": "Методика и источники данных",
+  "reviewed": false
+ },
+ "meth.status_head": {
+  "text": "Только демонстрация.",
+  "reviewed": false
+ },
+ "meth.status_body": {
+  "text": "Этот сайт является технической демонстрацией. Его нельзя использовать для оперативного раннего оповещения, планирования эвакуации, выдачи разрешений на землепользование или инженерных решений по конкретным участкам. Официальные бюллетени и указания национальных органов всегда имеют приоритет.",
+  "reviewed": false
+ },
+ "meth.h_layers": {
+  "text": "Что показывают слои",
+  "reviewed": false
+ },
+ "meth.layer_sus": {
+  "text": "Подверженность зон зарождения (5 классов): относительный индекс того, насколько рельеф, растительный покров, почвы, режим осадков и сейсмические условия благоприятствуют нарушению устойчивости склонов. Границы классов заданы квантилями по обработанной территории, поэтому класс является относительным для этой территории.",
+  "reviewed": false
+ },
+ "meth.layer_run": {
+  "text": "Зоны выноса: ячейки, которых может достичь грязекаменный сель (угол пути 11 градусов) или грязевой сель (угол пути 7 градусов), начавшийся в ячейке зарождения. Они рассчитаны путём трассировки потока вниз по склону на цифровой модели рельефа до достижения энергетического предела.",
+  "reviewed": false
+ },
+ "meth.layer_exp": {
+  "text": "Экспозиция: для каждой дороги, моста, больницы, поликлиники, школы и объекта энергетики указаны максимальный класс подверженности в месте расположения и попадание в зону выноса. Сводки по районам дополнены численностью населения и количеством зданий.",
+  "reviewed": false
+ },
+ "meth.h_method": {
+  "text": "Краткое описание методики",
+  "reviewed": false
+ },
+ "meth.m1": {
+  "text": "Исходные данные экспортируются из Google Earth Engine или загружаются у поставщиков и приводятся к единой сетке (UTM, зона 42N; 30 м для пилотного района, 90 м для страны).",
+  "reviewed": false
+ },
+ "meth.m2": {
+  "text": "Каждый фактор оценивается по шкале от 0 до 1. Индекс равен взвешенной сумме оценок, умноженной на коэффициент уклона, который растёт от 0 при 10 градусах до 1 при 30 градусах.",
+  "reviewed": false
+ },
+ "meth.m3": {
+  "text": "Ячейки зарождения селей должны иметь уклон не менее 15 градусов, площадь водосбора не менее 0,01 км2, уклон выше кривой «уклон – площадь», вогнутую плановую кривизну и класс подверженности 3 или выше.",
+  "reviewed": false
+ },
+ "meth.m4": {
+  "text": "Поток из ячеек зарождения трассируется по правилу множественных направлений стока. Движение прекращается там, где энергетическая линия с выбранным углом пути пересекает поверхность; скорость ограничена 15 м/с.",
+  "reviewed": false
+ },
+ "meth.m5": {
+  "text": "Объекты накладываются на две сетки опасности. Объект считается находящимся под угрозой, если его максимальный класс равен 4 или 5 либо если он расположен в зоне выноса.",
+  "reviewed": false
+ },
+ "meth.params_note": {
+  "text": "Все веса и пороговые значения с указанием источника и статуса проверки приведены в файлах docs/METHODOLOGY.md и processing/params.json проектного пакета. Значения с пометкой UNVERIFIED являются исходными экспертными оценками и требуют калибровки.",
+  "reviewed": false
+ },
+ "meth.h_build": {
+  "text": "Текущая сборка",
+  "reviewed": false
+ },
+ "meth.build_none": {
+  "text": "Манифест данных не найден.",
+  "reviewed": false
+ },
+ "meth.b_name": {
+  "text": "Набор данных",
+  "reviewed": false
+ },
+ "meth.b_date": {
+  "text": "Дата создания",
+  "reviewed": false
+ },
+ "meth.b_synth": {
+  "text": "Синтетические демонстрационные данные",
+  "reviewed": false
+ },
+ "meth.b_cell": {
+  "text": "Размер ячейки",
+  "reviewed": false
+ },
+ "meth.b_factors": {
+  "text": "Использованные факторы и веса",
+  "reviewed": false
+ },
+ "meth.b_missing": {
+  "text": "Отсутствующие факторы",
+  "reviewed": false
+ },
+ "meth.b_nonemissing": {
+  "text": "нет",
+  "reviewed": false
+ },
+ "meth.b_routing": {
+  "text": "Параметры расчёта зон выноса",
+  "reviewed": false
+ },
+ "meth.b_auc": {
+  "text": "Проверка (AUC, 95%-й интервал)",
+  "reviewed": false
+ },
+ "meth.b_auc_na": {
+  "text": "не приводится: на сетке только {n} точек каталога",
+  "reviewed": false
+ },
+ "meth.b_auc_none": {
+  "text": "каталог не задан",
+  "reviewed": false
+ },
+ "meth.h_sources": {
+  "text": "Источники данных, лицензии и указание авторства",
+  "reviewed": false
+ },
+ "meth.col_dataset": {
+  "text": "Набор данных",
+  "reviewed": false
+ },
+ "meth.col_use": {
+  "text": "Назначение",
+  "reviewed": false
+ },
+ "meth.col_licence": {
+  "text": "Лицензия",
+  "reviewed": false
+ },
+ "meth.licence_note": {
+  "text": "Два набора исходных данных распространяются с условием некоммерческого использования (GEM Global Seismic Hazard Map; MERIT Hydro в варианте CC BY-NC), ещё два содержат условие «с сохранением условий» (ShareAlike). Сайт должен оставаться некоммерческим; перед дальнейшим распространением производных слоёв проверьте их лицензию.",
+  "reviewed": false
+ },
+ "meth.h_limits": {
+  "text": "Основные ограничения",
+  "reviewed": false
+ },
+ "meth.l1": {
+  "text": "Веса являются исходными экспертными оценками и не калибровались по национальному каталогу оползней.",
+  "reviewed": false
+ },
+ "meth.l2": {
+  "text": "Глобальные данные об осадках и почвах имеют грубое разрешение и ненадёжны в высокогорье. Снеготаяние, таяние мерзлоты и прорывы ледниковых озёр, вызывающие многие сели на Памире, не моделируются.",
+  "reviewed": false
+ },
+ "meth.l3": {
+  "text": "Модели рельефа с разрешением 30 м и 90 м не отображают русла, мосты, насыпи и защитные сооружения, поэтому зоны выноса являются ориентировочными.",
+  "reviewed": false
+ },
+ "meth.l4": {
+  "text": "Данные OpenStreetMap в сельских районах Таджикистана неполны. Объект, отсутствующий на карте, также может находиться под угрозой.",
+  "reviewed": false
+ },
+ "meth.l5": {
+  "text": "Слои показывают, где нарушение устойчивости склонов относительно более или менее вероятно. Они не содержат сведений о времени события и его масштабе.",
+  "reviewed": false
+ },
+ "src.dem": {
+  "text": "Высоты, уклон, кривизна, трассировка стока",
+  "reviewed": false
+ },
+ "src.upa": {
+  "text": "Площадь водосбора выше по течению",
+  "reviewed": false
+ },
+ "src.lc": {
+  "text": "Земной покров",
+  "reviewed": false
+ },
+ "src.soil": {
+  "text": "Косвенный показатель почв",
+  "reviewed": false
+ },
+ "src.rain": {
+  "text": "Среднегодовые осадки и 99-й процентиль суточных осадков",
+  "reviewed": false
+ },
+ "src.pga": {
+  "text": "Пиковое ускорение грунта",
+  "reviewed": false
+ },
+ "src.faults": {
+  "text": "Расстояние до активных разломов",
+  "reviewed": false
+ },
+ "src.nasa": {
+  "text": "Проверка и сравнение",
+  "reviewed": false
+ },
+ "src.gem": {
+  "text": "Электростанции, гидроэнергетика, трубопроводы",
+  "reviewed": false
+ },
+ "src.osm": {
+  "text": "Дороги, мосты, больницы, поликлиники, школы",
+  "reviewed": false
+ },
+ "src.bld": {
+  "text": "Контуры зданий",
+  "reviewed": false
+ },
+ "src.pop": {
+  "text": "Население",
+  "reviewed": false
+ },
+ "src.adm": {
+  "text": "Административные единицы (по данным OpenStreetMap)",
+  "reviewed": false
+ },
+ "src.gvp": {
+  "text": "Проверка наличия голоценовых вулканов (для Таджикистана не указаны)",
+  "reviewed": false
+ },
+ "src.mapbox": {
+  "text": "Картографическая основа",
+  "reviewed": false
+ },
+ "results.copied": {
+  "text": "CSV скопирован",
+  "reviewed": false
+ },
+ "results.copyfail": {
+  "text": "Копирование заблокировано",
+  "reviewed": false
+ },
+ "foot.preview": {
+  "text": "Предварительная сборка: синтетические данные, карта MapLibre с теневой отмывкой рельефа вместо подложки Mapbox.",
+  "reviewed": false
+ }
+}

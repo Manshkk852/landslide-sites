@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!-- Methodology and Data Sources page. Author: Oliver Fletcher-Burgess -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="author" content="Oliver Fletcher-Burgess"/>
+<meta name="robots" content="noindex"/>
+<title data-i18n="meth.title">Methodology and data sources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body class="doc">
+<header>
+  <div class="mark">TJ</div>
+  <div><h1 data-i18n="meth.title">Methodology and data sources</h1>
+    <div class="sub" data-i18n="app.title">Tajikistan landslide and debris-flow susceptibility demo</div></div>
+  <div class="right">
+    <a class="nav" href="index.html"><span data-i18n="nav.map">Back to the map</span></a>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" type="button">EN</button>
+      <button id="lang-ru" type="button">RU</button>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="box"><b data-i18n="meth.status_head">Demonstration only.</b> <span data-i18n="meth.status_body">This website is a technical demonstration. It must not be used for operational early warning, evacuation planning, land-use permits or site-level engineering decisions. Official bulletins and instructions from the national authorities always take precedence.</span></div>
+  <div class="box"><span data-i18n="un.disclaimer">The boundaries and names shown and the designations used on this map do not imply official endorsement or acceptance by the United Nations.</span></div>
+  <div class="box" id="ruBox" style="display:none"><span data-i18n="banner.ru_unreviewed"></span></div>
+
+  <h2 data-i18n="meth.h_layers">What the layers show</h2>
+  <ul>
+    <li data-i18n="meth.layer_sus">Source-area susceptibility (5 classes): a relative index of how favourable the terrain, land cover, soil, rainfall climate and seismic setting are for slope failure. Class breaks are quantiles of the processed area, so a class is relative to that area.</li>
+    <li data-i18n="meth.layer_run">Runout zones: cells that a debris flow (travel angle 11 degrees) or a mudflow (travel angle 7 degrees) starting from a source cell can reach, computed by routing flow downslope on the elevation model until an energy limit is reached.</li>
+    <li data-i18n="meth.layer_exp">Exposure: for each road, bridge, hospital, clinic, school and energy asset, the highest susceptibility class it touches and whether it lies in a runout zone. District summaries add population and building counts.</li>
+  </ul>
+
+  <h2 data-i18n="meth.h_method">Method in brief</h2>
+  <ol>
+    <li data-i18n="meth.m1">Inputs are exported from Google Earth Engine or downloaded from the providers and brought to one grid (UTM zone 42N; 30 m for the pilot district, 90 m for the country).</li>
+    <li data-i18n="meth.m2">Each factor is scored from 0 to 1. The index is the weighted sum of the scores multiplied by a slope term that rises from 0 at 10 degrees to 1 at 30 degrees.</li>
+    <li data-i18n="meth.m3">Debris-flow source cells need a slope of at least 15 degrees, an upslope area of at least 0.01 km2, a slope above a slope-area curve, concave plan curvature and susceptibility class 3 or higher.</li>
+    <li data-i18n="meth.m4">Flow from source cells is routed with a multiple-flow-direction rule. Travel stops where the energy line with the chosen travel angle meets the ground; velocity is capped at 15 m/s.</li>
+    <li data-i18n="meth.m5">Assets are overlaid on the two hazard grids. An asset counts as exposed when its highest class is 4 or 5 or when it lies in a runout zone.</li>
+  </ol>
+  <p data-i18n="meth.params_note">Every weight and threshold, with its literature source and verification status, is listed in docs/METHODOLOGY.md and processing/params.json of the project package. Values marked UNVERIFIED are expert-judgement starting points that need calibration.</p>
+
+  <h2 data-i18n="meth.h_build">This build</h2>
+  <div id="buildInfo" class="scroll-x"></div>
+
+  <h2 data-i18n="meth.h_sources">Data sources, licences and attributions</h2>
+  <div class="scroll-x">
+  <table>
+    <thead><tr><th data-i18n="meth.col_dataset">Dataset</th><th data-i18n="meth.col_use">Use</th><th data-i18n="meth.col_licence">Licence</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://doi.org/10.5270/ESA-c5d3d65" rel="noopener">Copernicus DEM GLO-30</a></td><td data-i18n="src.dem">Elevation, slope, curvature, flow routing</td><td>Licence for the use of the Copernicus WorldDEM-30. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</td></tr>
+      <tr><td><a href="http://hydro.iis.u-tokyo.ac.jp/~yamadai/MERIT_Hydro/" rel="noopener">MERIT Hydro</a> (Yamazaki et al. 2019)</td><td data-i18n="src.upa">Upstream contributing area</td><td>CC BY-NC 4.0 or ODbL 1.0</td></tr>
+      <tr><td><a href="https://esa-worldcover.org" rel="noopener">ESA WorldCover v200</a> (Zanaga et al. 2022)</td><td data-i18n="src.lc">Land cover</td><td>CC BY 4.0. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</td></tr>
+      <tr><td><a href="https://openlandmap.org" rel="noopener">OpenLandMap soil texture class</a> (Hengl 2018)</td><td data-i18n="src.soil">Soil proxy</td><td>CC BY-SA 4.0</td></tr>
+      <tr><td><a href="https://www.chc.ucsb.edu/data/chirps" rel="noopener">CHIRPS daily</a> (Funk et al. 2015)</td><td data-i18n="src.rain">Mean annual and 99th percentile daily precipitation</td><td>Public domain</td></tr>
+      <tr><td><a href="https://doi.org/10.5281/zenodo.8409647" rel="noopener">GEM Global Seismic Hazard Map v2023.1</a> (Global Earthquake Model Foundation)</td><td data-i18n="src.pga">Peak ground acceleration</td><td>CC BY-NC-SA 4.0</td></tr>
+      <tr><td><a href="https://github.com/GEMScienceTools/gem-global-active-faults" rel="noopener">GEM Global Active Faults</a> (Styron and Pagani 2020)</td><td data-i18n="src.faults">Distance to active faults</td><td>CC BY-SA 4.0</td></tr>
+      <tr><td><a href="https://gpm.nasa.gov/landslides/data.html" rel="noopener">NASA Global Landslide Catalog and global susceptibility map</a> (Kirschbaum et al. 2015; Stanley and Kirschbaum 2017)</td><td data-i18n="src.nasa">Validation and comparison</td><td>NASA open data</td></tr>
+      <tr><td><a href="https://globalenergymonitor.org" rel="noopener">Global Energy Monitor trackers</a></td><td data-i18n="src.gem">Power plants, hydropower, pipelines</td><td>CC BY 4.0</td></tr>
+      <tr><td><a href="https://download.geofabrik.de/asia/tajikistan.html" rel="noopener">OpenStreetMap, Geofabrik extract</a></td><td data-i18n="src.osm">Roads, bridges, hospitals, clinics, schools</td><td>ODbL 1.0. © OpenStreetMap contributors</td></tr>
+      <tr><td><a href="https://docs.overturemaps.org/guides/buildings" rel="noopener">Overture Maps buildings</a></td><td data-i18n="src.bld">Building footprints</td><td>ODbL 1.0</td></tr>
+      <tr><td><a href="https://www.worldpop.org" rel="noopener">WorldPop</a></td><td data-i18n="src.pop">Population</td><td>CC BY 4.0</td></tr>
+      <tr><td><a href="https://www.geoboundaries.org" rel="noopener">geoBoundaries</a> (Runfola et al. 2020)</td><td data-i18n="src.adm">Administrative units (from OpenStreetMap)</td><td>ODbL 1.0</td></tr>
+      <tr><td><a href="https://volcano.si.edu" rel="noopener">Smithsonian Global Volcanism Program</a></td><td data-i18n="src.gvp">Check for Holocene volcanoes (none listed for Tajikistan)</td><td>Citation requested by the provider</td></tr>
+      <tr><td><a href="https://www.mapbox.com/about/maps/" rel="noopener">Mapbox</a></td><td data-i18n="src.mapbox">Basemap</td><td>© Mapbox, © OpenStreetMap</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p data-i18n="meth.licence_note">Two inputs carry a NonCommercial condition (GEM Global Seismic Hazard Map; MERIT Hydro under its CC BY-NC option) and two carry a ShareAlike condition. Keep this website noncommercial and review the licence of the derived layers before redistributing them.</p>
+
+  <h2 data-i18n="meth.h_limits">Main limitations</h2>
+  <ul>
+    <li data-i18n="meth.l1">Weights are expert-judgement starting values and have not been calibrated against a national landslide inventory.</li>
+    <li data-i18n="meth.l2">Global rainfall and soil data are coarse and weak in high mountains. Snowmelt, permafrost thaw and glacial lake outbursts, which trigger many debris flows in the Pamir, are not modelled.</li>
+    <li data-i18n="meth.l3">The 30 m and 90 m elevation models do not resolve channels, bridges, embankments or protective works, so runout zones are indicative.</li>
+    <li data-i18n="meth.l4">OpenStreetMap is incomplete in rural Tajikistan. An asset missing from the map can still be exposed.</li>
+    <li data-i18n="meth.l5">The layers describe where failure is more or less likely in relative terms. They carry no information on when an event will happen or how large it will be.</li>
+  </ul>
+</div>
+
+<script src="config.js"></script>
+<script src="js/i18n.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CFG = window.APP_CONFIG || {};
+  var manifest = null;
+  function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function render() {
+    var t = function (k, v) { return I18N.t(k, v); };
+    document.getElementById("ruBox").style.display = (I18N.lang === "ru" && I18N.unreviewed > 0) ? "" : "none";
+    var el = document.getElementById("buildInfo");
+    if (!manifest) { el.innerHTML = "<p>" + esc(t("meth.build_none")) + "</p>"; return; }
+    var s = (manifest.meta || {}).susceptibility || {}, r = (manifest.meta || {}).runout || {}, v = ((manifest.meta || {}).validation || {}).inventory;
+    var rows = [
+      [t("meth.b_name"), manifest.name], [t("meth.b_date"), manifest.generated],
+      [t("meth.b_synth"), manifest.synthetic ? t("yes") : t("no")],
+      [t("meth.b_cell"), s.cell_size_m ? s.cell_size_m + " m" : ""],
+      [t("meth.b_factors"), s.factors_used ? Object.keys(s.factors_used).map(function (k) { return k + " " + (Math.round(s.factors_used[k] * 100) / 100); }).join(", ") : ""],
+      [t("meth.b_missing"), s.factors_missing && s.factors_missing.length ? s.factors_missing.join(", ") : t("meth.b_nonemissing")],
+      [t("meth.b_routing"), r.routing ? r.routing + ", " + JSON.stringify(r.travel_angle_deg) + ", vmax " + r.max_velocity_m_s + " m/s" : ""],
+      [t("meth.b_auc"), v ? (v.auc !== null && v.auc !== undefined ? v.auc + " [" + v.auc_ci95.join(", ") + "], n = " + v.points_on_grid : t("meth.b_auc_na", { n: v.points_on_grid })) : t("meth.b_auc_none")]
+    ];
+    el.innerHTML = "<table><tbody>" + rows.map(function (x) { return "<tr><th>" + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>" +
+      (manifest.synthetic ? '<p><b>' + esc(t("banner.synthetic")) + "</b></p>" : "");
+  }
+  document.getElementById("lang-en").onclick = function () { I18N.setLang("en"); };
+  document.getElementById("lang-ru").onclick = function () { I18N.setLang("ru"); };
+  I18N.init(CFG.defaultLang).then(function () {
+    I18N.onChange(render);
+    return fetch((CFG.dataBaseUrl || "./data/") + "manifest.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }).then(function (m) { manifest = m; render(); window.__METH_READY__ = true; });
+})();
+</script>
+</body>
+</html>

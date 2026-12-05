@@ -1,0 +1,218 @@
+{
+ "schema": 1,
+ "author": "Oliver Fletcher-Burgess",
+ "name": "shughnon-synthetic-sample",
+ "synthetic": true,
+ "generated": "2026-11-17",
+ "pilot_adm2": "Shughnon District",
+ "bounds": [
+  71.73812,
+  37.53095,
+  71.96202,
+  37.70905
+ ],
+ "hazard_types": {
+  "landslide": {
+   "enabled": true
+  },
+  "debris_flow": {
+   "enabled": true
+  },
+  "mudflow": {
+   "enabled": true
+  },
+  "lahar": {
+   "enabled": false,
+   "reason": "No Holocene volcano is listed for Tajikistan by the Smithsonian Global Volcanism Program."
+  }
+ },
+ "class_colors": [
+  "#ffffb2",
+  "#fecc5c",
+  "#fd8d3c",
+  "#f03b20",
+  "#bd0026"
+ ],
+ "runout_colors": {
+  "mudflow": "#1f78b4",
+  "debris_flow": "#6a3d9a"
+ },
+ "layers": [
+  {
+   "id": "susceptibility",
+   "hazard_type": "landslide",
+   "image": {
+    "url": "susceptibility.png",
+    "coordinates": [
+     [
+      71.73812321947898,
+      37.70905080753024
+     ],
+     [
+      71.96213754406075,
+      37.70905080753024
+     ],
+     [
+      71.96213754406075,
+      37.53107528655188
+     ],
+     [
+      71.73812321947898,
+      37.53107528655188
+     ]
+    ]
+   }
+  },
+  {
+   "id": "runout",
+   "hazard_type": "debris_flow;mudflow",
+   "image": {
+    "url": "runout.png",
+    "coordinates": [
+     [
+      71.73812321947898,
+      37.70905080753024
+     ],
+     [
+      71.96213754406075,
+      37.70905080753024
+     ],
+     [
+      71.96213754406075,
+      37.53107528655188
+     ],
+     [
+      71.73812321947898,
+      37.53107528655188
+     ]
+    ]
+   }
+  }
+ ],
+ "vectors": {
+  "facilities": "facilities.json",
+  "roads": "roads.json",
+  "adm2": "adm2.json",
+  "adm1": "adm1.json",
+  "inventory": "inventory.json"
+ },
+ "summary": "summary.json",
+ "exposed_min_class": 4,
+ "meta": {
+  "susceptibility": {
+   "author": "Oliver Fletcher-Burgess",
+   "config": "shughnon-synthetic-sample",
+   "synthetic": true,
+   "cell_size_m": 30.0,
+   "crs": "EPSG:32642",
+   "factors_used": {
+    "plan_curvature": 0.1,
+    "profile_curvature": 0.05,
+    "contributing_area": 0.1,
+    "land_cover": 0.15,
+    "soil": 0.1,
+    "precip_mean": 0.1,
+    "precip_p99": 0.15,
+    "pga": 0.15,
+    "fault_distance": 0.1
+   },
+   "factors_missing": [],
+   "contributing_area_source": "D8 on the depression-filled DEM",
+   "class_breaks_si": [
+    0.36607465147972107,
+    0.5016229748725891,
+    0.5614982843399048,
+    0.6136036515235901
+   ],
+   "class_cell_counts": {
+    "1": 212992,
+    "2": 106496,
+    "3": 53248,
+    "4": 24576,
+    "5": 12288
+   },
+   "params_version": "0.1.0-demo"
+  },
+  "runout": {
+   "author": "Oliver Fletcher-Burgess",
+   "routing": "mfd",
+   "holmgren_exponent": 4,
+   "travel_angle_deg": {
+    "debris_flow": 11,
+    "mudflow": 7
+   },
+   "max_velocity_m_s": 15,
+   "min_flow_fraction": 0.0003,
+   "source_cells": 11631,
+   "area_km2": {
+    "debris_flow": 125.2683,
+    "mudflow": 134.0487
+   },
+   "hazard_types": {
+    "debris_flow": {
+     "raster_code": 2,
+     "enabled": true
+    },
+    "mudflow": {
+     "raster_code": 1,
+     "enabled": true,
+     "note": "codes 1 and 2 both lie in mudflow reach"
+    },
+    "lahar": {
+     "enabled": false,
+     "note": "No Holocene volcano listed for Tajikistan by the Smithsonian GVP."
+    }
+   },
+   "cells": 409600,
+   "numba": true,
+   "seconds": {
+    "terrain_and_hydrology": 0.46,
+    "propagation_two_runs": 0.06
+   }
+  },
+  "validation": {
+   "author": "Oliver Fletcher-Burgess",
+   "synthetic": true,
+   "inventory": {
+    "file": "inventory.geojson",
+    "points_on_grid": 60,
+    "class_counts": {
+     "1": 0,
+     "2": 20,
+     "3": 24,
+     "4": 10,
+     "5": 6
+    },
+    "share_in_high_or_very_high": 0.267,
+    "radius_m": 0.0,
+    "auc": 0.823,
+    "auc_ci95": [
+     0.791,
+     0.853
+    ]
+   }
+  }
+ },
+ "relief": {
+  "url": "relief.jpg",
+  "coordinates": [
+   [
+    71.73812321947898,
+    37.70905080753024
+   ],
+   [
+    71.96213754406075,
+    37.70905080753024
+   ],
+   [
+    71.96213754406075,
+    37.53107528655188
+   ],
+   [
+    71.73812321947898,
+    37.53107528655188
+   ]
+  ],
+  "note": "Shaded relief of the SYNTHETIC sample DEM, shown in place of a basemap"
+ }
+}

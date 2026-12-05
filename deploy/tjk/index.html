@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!--
+  Tajikistan landslide, mudflow and debris-flow susceptibility and exposure DEMO.
+  Author: Oliver Fletcher-Burgess
+  Plain HTML and JavaScript, no build step. Layout adapted from satgpt-volcano-awareness.html.
+  All interface strings live in i18n/en.json and i18n/ru.json.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="author" content="Oliver Fletcher-Burgess"/>
+<meta name="robots" content="noindex"/>
+<title data-i18n="app.title">Tajikistan landslide and debris-flow susceptibility demo</title>
+<link href="css/maplibre-gl.css" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body class="app">
+<div id="map"></div>
+<div id="mapmsg"><div id="mapmsgText"></div></div>
+
+<div class="topbar" id="top">
+<header>
+  <div class="mark">TJ</div>
+  <div>
+    <h1 data-i18n="app.title">Tajikistan landslide and debris-flow susceptibility demo</h1>
+    <div class="sub" data-i18n="app.subtitle">Susceptibility, runout zones and exposed assets</div>
+  </div>
+  <div class="right">
+    <span class="tag" data-i18n="app.tag">Demo. Not a warning system</span>
+    <a class="nav" href="methodology.html" id="methLink"><span data-i18n="nav.methodology">Methodology and data sources</span></a>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" type="button">EN</button>
+      <button id="lang-ru" type="button">RU</button>
+    </div>
+    <button class="iconbtn" id="toggleDock" type="button" data-i18n="nav.query">Query</button>
+    <button class="iconbtn" id="toggleLc" type="button" data-i18n="nav.layers">Layers</button>
+  </div>
+</header>
+<div class="banner" id="synthBanner" data-i18n="banner.synthetic">SYNTHETIC SAMPLE DATA. Terrain, hazard layers and assets shown here are computer-generated placeholders and do not describe real conditions.</div>
+</div>
+
+<!-- LEFT DOCK: query form, results, district summary -->
+<div class="dock" id="dock">
+  <div class="card">
+    <div class="hd"><span data-i18n="query.title">Query exposed assets</span></div>
+    <div class="bd">
+      <form id="queryForm">
+        <div class="grid2">
+          <div><label class="f" for="q-region" data-i18n="query.region">Region or district</label><select id="q-region"></select></div>
+          <div><label class="f" for="q-asset" data-i18n="query.asset">Asset type</label>
+            <select id="q-asset">
+              <option value="all" data-i18n="asset.all">All assets</option>
+              <option value="road" data-i18n="asset.road">Roads</option>
+              <option value="bridge" data-i18n="asset.bridge">Bridges</option>
+              <option value="hospital" data-i18n="asset.hospital">Hospitals</option>
+              <option value="clinic" data-i18n="asset.clinic">Clinics</option>
+              <option value="school" data-i18n="asset.school">Schools</option>
+              <option value="energy" data-i18n="asset.energy">Energy infrastructure</option>
+            </select></div>
+          <div><label class="f" for="q-hazard" data-i18n="query.hazard">Hazard layer</label>
+            <select id="q-hazard">
+              <option value="any" data-i18n="hazard.any">Susceptibility class or any runout zone</option>
+              <option value="susceptibility" data-i18n="hazard.susceptibility">Source-area susceptibility class</option>
+              <option value="debris_flow" data-i18n="hazard.debris_flow">Debris-flow runout zone</option>
+              <option value="mudflow" data-i18n="hazard.mudflow">Mudflow runout zone</option>
+            </select></div>
+          <div><label class="f" for="q-class" data-i18n="query.minclass">Minimum class</label>
+            <select id="q-class">
+              <option value="1" data-i18n="class.1">1 Very low</option>
+              <option value="2" data-i18n="class.2">2 Low</option>
+              <option value="3" data-i18n="class.3">3 Moderate</option>
+              <option value="4" selected data-i18n="class.4">4 High</option>
+              <option value="5" data-i18n="class.5">5 Very high</option>
+            </select></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn" type="submit" id="runQuery" data-i18n="query.run">Run query</button>
+          <button class="btn ghost" type="button" id="resetQuery" data-i18n="query.reset">Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="hd"><span data-i18n="results.title">Results</span><span class="cnt" id="resCount"></span></div>
+    <div class="bd">
+      <div id="resBody"><div class="empty" data-i18n="results.empty">Choose the filters and press Run query. Matching assets are listed here and highlighted on the map.</div></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="csvBtn" disabled data-i18n="results.csv">Download CSV</button>
+        <button class="btn ghost" type="button" id="aiBtn" style="display:none" disabled data-i18n="llm.summarise">Summarise with AI</button>
+      </div>
+      <div id="aiOut"></div>
+    </div>
+  </div>
+
+  <div class="card" id="llmCard" style="display:none">
+    <div class="hd"><span data-i18n="llm.title">AI summary (optional)</span></div>
+    <div class="bd">
+      <div class="grid2">
+        <div><label class="f" for="llm-provider" data-i18n="llm.provider">Provider</label>
+          <select id="llm-provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select></div>
+        <div><label class="f" for="llm-key" data-i18n="llm.key">Your API key</label>
+          <input id="llm-key" type="password" autocomplete="off" spellcheck="false"/></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="llm-save" data-i18n="llm.save">Use for this session</button>
+        <button class="btn ghost" type="button" id="llm-clear" data-i18n="llm.clear">Forget key</button>
+      </div>
+      <div class="note" id="llm-status"></div>
+      <div class="note" data-i18n="llm.note">The key stays in this browser tab (sessionStorage) and is sent only with your summary request. The AI receives the query table and writes a summary. It does not create or change the map data.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><span data-i18n="district.title">District summary</span></div>
+    <div class="bd">
+      <label class="f" for="d-select" data-i18n="district.select">Administrative unit</label>
+      <select id="d-select"></select>
+      <div id="districtBody"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="bd">
+      <div class="disc"><b data-i18n="disc.head">Read before use.</b> <span data-i18n="disc.body">This is a demonstration built from global open data. Classes are relative screening values, not probabilities or forecasts. Do not use it for operational early warning, evacuation or site-level decisions. Official instructions always take precedence.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT: layer control and legend -->
+<div class="card lc" id="lc">
+  <div class="hd"><span data-i18n="layers.title">Layer control</span></div>
+  <div class="bd">
+    <div class="seg" style="display:none">
+      <button id="base-outdoors" class="on" type="button" data-i18n="layers.outdoors">Terrain</button>
+      <button id="base-satellite" type="button" data-i18n="layers.satellite">Satellite</button>
+    </div>
+    <div class="sep"></div>
+    <div id="layerRows"></div>
+    <div class="row off"><input type="checkbox" disabled id="L-lahar"><label for="L-lahar" data-i18n="layers.lahar">Volcanic lahars (disabled: no Holocene volcano in Tajikistan)</label></div>
+    <div class="sep"></div>
+    <div class="subh" data-i18n="legend.title">Legend</div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<div class="foot">
+  <span data-i18n="foot.preview">Preview build: synthetic data, MapLibre map with shaded relief in place of the Mapbox basemap.</span>
+  <span><b data-i18n="foot.demo">Demo only.</b> <span data-i18n="foot.official">In an emergency follow official instructions.</span></span>
+  <span data-i18n="un.disclaimer">The boundaries and names shown and the designations used on this map do not imply official endorsement or acceptance by the United Nations.</span>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+/* Artifact preview: MapLibre GL JS stands in for Mapbox GL JS (same API for the calls used here). */
+if (window.maplibregl) { window.mapboxgl = Object.assign({}, window.maplibregl); }
+</script>
+<script src="config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<script src="js/query.js"></script>
+<script src="js/llm.js"></script>
+<script>App.start();</script>
+</body>
+</html>
