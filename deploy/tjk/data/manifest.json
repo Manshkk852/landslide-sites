@@ -1,15 +1,15 @@
 {
  "schema": 1,
  "author": "Oliver Fletcher-Burgess",
- "name": "shughnon-synthetic-sample",
- "synthetic": true,
- "generated": "2026-11-17",
- "pilot_adm2": "Shughnon District",
+ "name": "khorog-rushon-pilot",
+ "synthetic": false,
+ "generated": "2026-12-05",
+ "pilot_adm2": null,
  "bounds": [
-  71.73812,
-  37.53095,
-  71.96202,
-  37.70905
+  70.97347,
+  36.97892,
+  72.04048,
+  38.02142
  ],
  "hazard_types": {
   "landslide": {
@@ -45,20 +45,20 @@
     "url": "susceptibility.png",
     "coordinates": [
      [
-      71.73812321947898,
-      37.70905080753024
+      70.97346684848956,
+      38.02141688680844
      ],
      [
-      71.96213754406075,
-      37.70905080753024
+      72.04042151130439,
+      38.02141688680844
      ],
      [
-      71.96213754406075,
-      37.53107528655188
+      72.04042151130439,
+      36.97880777187714
      ],
      [
-      71.73812321947898,
-      37.53107528655188
+      70.97346684848956,
+      36.97880777187714
      ]
     ]
    }
@@ -70,66 +70,67 @@
     "url": "runout.png",
     "coordinates": [
      [
-      71.73812321947898,
-      37.70905080753024
+      70.97346684848956,
+      38.02141688680844
      ],
      [
-      71.96213754406075,
-      37.70905080753024
+      72.04042151130439,
+      38.02141688680844
      ],
      [
-      71.96213754406075,
-      37.53107528655188
+      72.04042151130439,
+      36.97880777187714
      ],
      [
-      71.73812321947898,
-      37.53107528655188
+      70.97346684848956,
+      36.97880777187714
      ]
     ]
    }
   }
  ],
  "vectors": {
-  "facilities": "facilities.json",
-  "roads": "roads.json",
-  "adm2": "adm2.json",
-  "adm1": "adm1.json",
-  "inventory": "inventory.json"
+  "facilities": "facilities.geojson",
+  "roads": "roads.geojson",
+  "adm2": "adm2.geojson",
+  "adm1": "adm1.geojson",
+  "inventory": "inventory.geojson"
  },
  "summary": "summary.json",
  "exposed_min_class": 4,
  "meta": {
   "susceptibility": {
    "author": "Oliver Fletcher-Burgess",
-   "config": "shughnon-synthetic-sample",
-   "synthetic": true,
+   "config": "khorog-rushon-pilot",
+   "synthetic": false,
    "cell_size_m": 30.0,
    "crs": "EPSG:32642",
    "factors_used": {
-    "plan_curvature": 0.1,
-    "profile_curvature": 0.05,
-    "contributing_area": 0.1,
-    "land_cover": 0.15,
-    "soil": 0.1,
-    "precip_mean": 0.1,
-    "precip_p99": 0.15,
-    "pga": 0.15,
-    "fault_distance": 0.1
+    "plan_curvature": 0.13333333333333333,
+    "profile_curvature": 0.06666666666666667,
+    "contributing_area": 0.13333333333333333,
+    "land_cover": 0.19999999999999998,
+    "soil": 0.13333333333333333,
+    "precip_mean": 0.13333333333333333,
+    "precip_p99": 0.19999999999999998
    },
-   "factors_missing": [],
+   "factors_missing": [
+    "pga",
+    "fault_distance"
+   ],
    "contributing_area_source": "D8 on the depression-filled DEM",
    "class_breaks_si": [
-    0.36607465147972107,
-    0.5016229748725891,
-    0.5614982843399048,
-    0.6136036515235901
+    0.3856799900531769,
+    0.47580084204673767,
+    0.5529949069023132,
+    0.6142727732658386
    ],
    "class_cell_counts": {
-    "1": 212992,
-    "2": 106496,
-    "3": 53248,
-    "4": 24576,
-    "5": 12288
+    "1": 3290628,
+    "2": 1645314,
+    "3": 822658,
+    "4": 379687,
+    "5": 189845
    },
    "params_version": "0.1.0-demo"
   },
@@ -143,10 +144,10 @@
    },
    "max_velocity_m_s": 15,
    "min_flow_fraction": 0.0003,
-   "source_cells": 11631,
+   "source_cells": 327842,
    "area_km2": {
-    "debris_flow": 125.2683,
-    "mudflow": 134.0487
+    "debris_flow": 2005.0218,
+    "mudflow": 2061.8037
    },
    "hazard_types": {
     "debris_flow": {
@@ -163,33 +164,30 @@
      "note": "No Holocene volcano listed for Tajikistan by the Smithsonian GVP."
     }
    },
-   "cells": 409600,
+   "cells": 11507788,
    "numba": true,
    "seconds": {
-    "terrain_and_hydrology": 0.46,
-    "propagation_two_runs": 0.06
+    "terrain_and_hydrology": 5.36,
+    "propagation_two_runs": 2.47
    }
   },
   "validation": {
    "author": "Oliver Fletcher-Burgess",
-   "synthetic": true,
+   "synthetic": false,
    "inventory": {
-    "file": "inventory.geojson",
-    "points_on_grid": 60,
+    "file": "inventory_points.geojson",
+    "points_on_grid": 0,
     "class_counts": {
      "1": 0,
-     "2": 20,
-     "3": 24,
-     "4": 10,
-     "5": 6
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
     },
-    "share_in_high_or_very_high": 0.267,
-    "radius_m": 0.0,
-    "auc": 0.823,
-    "auc_ci95": [
-     0.791,
-     0.853
-    ]
+    "share_in_high_or_very_high": null,
+    "radius_m": 60.0,
+    "auc": null,
+    "note": "Fewer than 30 points on the grid; AUC not reported. Class counts only."
    }
   }
  },
@@ -197,22 +195,107 @@
   "url": "relief.jpg",
   "coordinates": [
    [
-    71.73812321947898,
-    37.70905080753024
+    70.97346684848956,
+    38.02141688680844
    ],
    [
-    71.96213754406075,
-    37.70905080753024
+    72.04017662531228,
+    38.02141688680844
    ],
    [
-    71.96213754406075,
-    37.53107528655188
+    72.04017662531228,
+    36.97880777187714
    ],
    [
-    71.73812321947898,
-    37.53107528655188
+    70.97346684848956,
+    36.97880777187714
    ]
   ],
-  "note": "Shaded relief of the SYNTHETIC sample DEM, shown in place of a basemap"
+  "note": "Shaded relief of Copernicus DEM GLO-30, shown in place of a basemap"
+ },
+ "sources": {
+  "boundaries_adm0": {
+   "ok": true,
+   "name": "geoBoundaries gbOpen TJK ADM0",
+   "licence": "Open Data Commons Open Database License 1.0",
+   "source": "OpenStreetMap, Wambacher",
+   "year": "2017",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM0/geoBoundaries-TJK-ADM0.geojson"
+  },
+  "boundaries_adm1": {
+   "ok": true,
+   "name": "geoBoundaries gbOpen TJK ADM1",
+   "licence": "Open Data Commons Open Database License 1.0",
+   "source": "OpenStreetMap, Wambacher",
+   "year": "2017",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM1/geoBoundaries-TJK-ADM1.geojson"
+  },
+  "boundaries_adm2": {
+   "ok": true,
+   "name": "geoBoundaries gbOpen TJK ADM2",
+   "licence": "Open Data Commons Open Database License 1.0",
+   "source": "OpenStreetMap, Wambacher",
+   "year": "2017",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM2/geoBoundaries-TJK-ADM2.geojson"
+  },
+  "dem": {
+   "ok": true,
+   "name": "Copernicus DEM GLO-30 (AWS open data)",
+   "licence": "Copernicus DEM licence",
+   "note": "9 tile(s); grid 3046 x 3778 at 30 m, EPSG:32642",
+   "url": "https://registry.opendata.aws/copernicus-dem/"
+  },
+  "landcover": {
+   "ok": true,
+   "name": "ESA WorldCover 10 m v200 (2021)",
+   "licence": "CC BY 4.0",
+   "note": "classes present: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]",
+   "url": "https://esa-worldcover.org"
+  },
+  "soil": {
+   "ok": true,
+   "name": "SoilGrids 250 m v2.0, clay and sand 5-15 cm, converted to USDA texture class",
+   "licence": "CC BY 4.0",
+   "note": "texture classes (code: cells) {0: 50709, 1: 138, 2: 21, 4: 132531, 5: 439, 7: 229308, 8: 260}",
+   "url": "https://docs.isric.org/globaldata/soilgrids/"
+  },
+  "precipitation": {
+   "ok": true,
+   "name": "Open-Meteo historical weather API, daily precipitation_sum (ERA5 family reanalysis), 0.2 degree point grid",
+   "licence": "CC BY 4.0 per Open-Meteo (UNVERIFIED for this use)",
+   "note": "2014-2023, 64 points; mean annual 392 to 1210 mm; 99th percentile daily 11.4 to 28.1 mm. Used because the CHIRPS server refused connections from the build runner. Reanalysis smooths convective peaks, so the p99 factor is likely biased low.",
+   "url": "https://open-meteo.com/en/docs/historical-weather-api"
+  },
+  "pga": {
+   "ok": false,
+   "note": "RuntimeError: no 475-year file identified in the PGA zip"
+  },
+  "inventory": {
+   "ok": true,
+   "name": "SFRARR Central Asia landslide inventory (dataset 0064180)",
+   "licence": "CC BY 4.0",
+   "note": "1 polygons in the pilot tile, used as representative points",
+   "url": "https://datacatalog.worldbank.org/search/dataset/0064180"
+  },
+  "osm": {
+   "ok": false,
+   "note": "BadZipFile: File is not a zip file"
+  },
+  "population": {
+   "ok": false,
+   "note": "RuntimeError: no WorldPop raster readable"
+  },
+  "faults": {
+   "ok": false,
+   "note": "Not included in the pilot: the CC BY fault database (Mohadjer et al. 2016) has no direct download link; the GEM global fault file is CC BY-SA. Weight renormalised."
+  },
+  "energy_trackers": {
+   "ok": false,
+   "note": "Global Energy Monitor trackers need a download form; not in the pilot."
+  },
+  "buildings": {
+   "ok": false,
+   "note": "Not in the pilot."
+  }
  }
 }
