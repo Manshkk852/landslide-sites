@@ -346,14 +346,13 @@ def open_meteo(prep, years=(2014, 2023), step=0.2):
 def worldbank_files(dataset_id):
     """Find downloadable file URLs for a World Bank Data Catalog dataset."""
     urls = set()
-    for api in (f"https://datacatalogapi.worldbank.org/ddhxext/DatasetView?dataset_unique_id={dataset_id}",
-                f"https://datacatalogapi.worldbank.org/ddhxext/DatasetDownload?dataset_unique_id={dataset_id}",
-                f"https://datacatalog.worldbank.org/search/dataset/{dataset_id}"):
+    for api in (f"https://datacatalog.worldbank.org/search/dataset/{dataset_id}",):
         r = get(api, timeout=60, tries=2)
         if r is None:
             continue
         found = re.findall(r"https://datacatalogfiles\.worldbank\.org/[^\"'\s<>\\]+", r.text)
-        log(f"{api}: {len(found)} file links; first 300 chars: {r.text[:300]!r}")
+        found = [u for u in found if f"/{dataset_id}/" in u] or found
+        log(f"{api}: {len(found)} file links for this dataset: {sorted(set(found))[:6]}")
         urls.update(u.rstrip(").,") for u in found)
         if urls:
             break
@@ -369,7 +368,8 @@ def sfrarr_pga(raw, prep):
     with zipfile.ZipFile(z) as zf:
         names = [n for n in zf.namelist() if n.lower().endswith((".tif", ".tiff"))]
         log(f"SFRARR PGA zip contains: {names}")
-        pick = [n for n in names if "475" in n] or [n for n in names if re.search(r"\b10\D?(pc|%|perc)", n.lower())]
+        # files are named by probability of exceedance in 50 years: 0.1 (10 %) = 475-year return period
+        pick = [n for n in names if "475" in n] or [n for n in names if re.search(r"pga-0\.1\.", n.lower())]
         if not pick:
             raise RuntimeError("no 475-year file identified in the PGA zip")
         zf.extract(pick[0], raw / "sfrarr_pga")
@@ -388,7 +388,7 @@ def sfrarr_pga(raw, prep):
     prof.update(dtype="float32", nodata=-9999.0, driver="GTiff")
     with rasterio.open(prep / "pga.tif", "w", **prof) as dst:
         dst.write(np.nan_to_num(data, nan=-9999.0), 1)
-    record("pga", True, name=f"SFRARR PSHA PGA, 475-year return period ({pick[0]})", licence="CC BY 4.0",
+    record("pga", True, name=f"SFRARR PSHA PGA, 10 % in 50 years = 475-year return period ({pick[0]})", licence="CC BY 4.0",
            note=f"raw maximum {vmax:.3f}; units read as {units}; cell size {abs(prof['transform'].a)}",
            url="https://datacatalog.worldbank.org/search/dataset/0064172")
     return prep / "pga.tif"
@@ -406,7 +406,8 @@ def sfrarr_inventory(raw, prep):
         log(f"inventory zip shapefiles: {shp}")
     g = gpd.read_file(f"zip://{z}!{shp[0]}")
     log(f"inventory: {len(g)} features, CRS {g.crs}, columns {list(g.columns)[:15]}")
-    g = g.to_crs(4326)
+    g = g.to_crs(4326).explode(index_parts=False).reset_index(drop=True)
+    log(f"inventory after splitting multipart features: {len(g)} polygons")
     g = g[g.intersects(box(TILE["west"], TILE["south"], TILE["east"], TILE["north"]))]
     pts = gpd.GeoDataFrame(geometry=g.to_crs(UTM).representative_point().to_crs(4326), crs=4326)
     pts.to_file(prep / "inventory_points.geojson", driver="GeoJSON")
@@ -417,17 +418,48 @@ def sfrarr_inventory(raw, prep):
 
 
 # ------------------------------------------------------------------ OSM
-def osm(raw):
-    p = download("https://download.geofabrik.de/asia/tajikistan-latest-free.shp.zip",
-                 raw / "tajikistan-latest-free.shp.zip", timeout=900)
+def osm(raw, prep):
+    """Roads, POIs and power plants from the Geofabrik .osm.pbf, written in the field layout the
+    pipeline expects (fclass, name, bridge T/F, osm_id)."""
+    import geopandas as gpd
+    import pandas as pd
+    import pyogrio
+    p = download("https://download.geofabrik.de/asia/tajikistan-latest.osm.pbf", raw / "tajikistan-latest.osm.pbf", timeout=900)
     if p is None:
-        raise RuntimeError("Geofabrik Tajikistan shapefile extract not available")
-    with zipfile.ZipFile(p) as zf:
-        layers = [n for n in zf.namelist() if n.endswith(".shp")]
-    log(f"OSM layers: {layers}")
-    record("osm", True, name="OpenStreetMap via Geofabrik (Tajikistan free shapefile extract)", licence="ODbL 1.0",
-           note="roads, POIs (schools, hospitals, clinics), bridges", url="https://download.geofabrik.de/asia/tajikistan.html")
-    return p, layers
+        raise RuntimeError("Geofabrik Tajikistan .osm.pbf not available")
+    bb = bbox_ll(0.05)
+
+    def tag(other, key):
+        m = re.search(r'"%s"=>"([^"]*)"' % re.escape(key), other or "")
+        return m.group(1) if m else None
+
+    lines = pyogrio.read_dataframe(p, layer="lines", bbox=bb, columns=["osm_id", "name", "highway", "other_tags"])
+    rd = lines[lines["highway"].notna()].copy()
+    rd["fclass"] = rd["highway"]
+    rd["bridge"] = ["T" if tag(o, "bridge") not in (None, "no") else "F" for o in rd["other_tags"]]
+    rd[["osm_id", "name", "fclass", "bridge", "geometry"]].to_file(prep / "osm_roads.geojson", driver="GeoJSON")
+
+    pts = pyogrio.read_dataframe(p, layer="points", bbox=bb, columns=["osm_id", "name", "other_tags"])
+    pts["fclass"] = [tag(o, "amenity") for o in pts["other_tags"]]
+    pts["power"] = [tag(o, "power") for o in pts["other_tags"]]
+    polys = pyogrio.read_dataframe(p, layer="multipolygons", bbox=bb, columns=["osm_id", "osm_way_id", "name", "amenity", "other_tags"])
+    polys["fclass"] = polys["amenity"]
+    polys["osm_id"] = polys["osm_id"].fillna(polys["osm_way_id"])
+    polys["power"] = [tag(o, "power") for o in polys["other_tags"]]
+    polys = polys.set_geometry(polys.to_crs(UTM).representative_point().to_crs(4326))
+    allp = pd.concat([pts[["osm_id", "name", "fclass", "power", "geometry"]], polys[["osm_id", "name", "fclass", "power", "geometry"]]])
+    allp = gpd.GeoDataFrame(allp, geometry="geometry", crs=4326)
+    allp[allp["fclass"].notna()][["osm_id", "name", "fclass", "geometry"]].to_file(prep / "osm_pois.geojson", driver="GeoJSON")
+    pw = allp[allp["power"].isin(["plant", "substation"])]
+    pd.DataFrame({"Project Name": pw["name"].fillna("unnamed " + pw["power"]), "Country/Area": "Tajikistan",
+                  "Latitude": pw.geometry.y, "Longitude": pw.geometry.x, "Status": "operating (OSM)",
+                  "Type": "power " + pw["power"], "Capacity (MW)": None}).to_csv(prep / "osm_power.csv", index=False)
+    note = (f"{len(rd)} road lines ({int((rd['bridge'] == 'T').sum())} bridges), "
+            f"{int(allp['fclass'].isin(['school', 'hospital', 'clinic', 'doctors', 'kindergarten']).sum())} schools and health sites, "
+            f"{len(pw)} power plants or substations")
+    record("osm", True, name="OpenStreetMap via Geofabrik (tajikistan-latest.osm.pbf)", licence="ODbL 1.0",
+           note=note, url="https://download.geofabrik.de/asia/tajikistan.html")
+    return prep / "osm_roads.geojson", prep / "osm_pois.geojson", prep / "osm_power.csv"
 
 
 # ------------------------------------------------------------------ population
@@ -439,7 +471,10 @@ def population(prep):
     ]
     for url in candidates:
         try:
-            a, _ = crop_remote("/vsicurl/" + url, prep / "population.tif")
+            f = download(url, prep / ("full_" + Path(url).name), timeout=900)
+            if f is None:
+                continue
+            a, _ = crop_remote(str(f), prep / "population.tif")
             tot = float(np.nansum(np.where(a > 0, a, 0)))
             record("population", True, name=Path(url).name, licence="WorldPop terms (CC BY 4.0, UNVERIFIED for this release)",
                    note=f"people in the read window (incl. pad and Afghanistan): {tot:,.0f}", url=url)
@@ -477,26 +512,25 @@ def main():
         pr = attempt("precipitation", open_meteo, prep) or (None, None)
     pga = attempt("pga", sfrarr_pga, raw, prep)
     inv = attempt("inventory", sfrarr_inventory, raw, prep)
-    o = attempt("osm", osm, raw)
+    o = attempt("osm", osm, raw, prep)
     pop = attempt("population", population, prep)
     record("faults", False, note="Not included in the pilot: the CC BY fault database (Mohadjer et al. 2016) has no "
            "direct download link; the GEM global fault file is CC BY-SA. Weight renormalised.")
-    record("energy_trackers", False, note="Global Energy Monitor trackers need a download form; not in the pilot.")
+    record("energy_trackers", False, note="Global Energy Monitor trackers need a download form; OSM power plants and substations used instead.")
     record("buildings", False, note="Not in the pilot.")
 
     def rel(p):
         return None if p is None else str(Path(p).resolve())
 
-    exposure = {}
+    exposure = {"gem": []}
     if o:
-        zp, layers = o
-        lay = {Path(n).stem: n for n in layers}
-        if "gis_osm_roads_free_1" in lay:
-            exposure["roads"] = {"path": f"zip://{zp}!{lay['gis_osm_roads_free_1']}", "class_field": "fclass",
-                                 "bridge_field": "bridge", "name_field": "name"}
-        exposure["pois"] = [{"path": f"zip://{zp}!{lay[k]}", "class_field": "fclass", "name_field": "name"}
-                            for k in ("gis_osm_pois_free_1", "gis_osm_pois_a_free_1") if k in lay]
-    exposure["gem"] = []
+        roads, pois, power = o
+        exposure["roads"] = {"path": rel(roads), "class_field": "fclass", "bridge_field": "bridge", "name_field": "name"}
+        exposure["pois"] = [{"path": rel(pois), "class_field": "fclass", "name_field": "name"}]
+        exposure["gem"] = [{"path": rel(power), "tracker": "OpenStreetMap power=plant and power=substation", "sheet": None,
+                            "country": "Tajikistan",
+                            "columns": {"name": "Project Name", "country": "Country/Area", "lat": "Latitude", "lon": "Longitude",
+                                        "status": "Status", "subtype": "Type", "capacity": "Capacity (MW)", "wkt": None}}]
     exposure["buildings"] = None
     exposure["population"] = rel(pop)
 

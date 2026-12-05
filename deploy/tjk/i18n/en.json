@@ -189,5 +189,5 @@
  "src.mapbox": "Basemap",
  "results.copied": "CSV copied",
  "results.copyfail": "Copy was blocked",
- "foot.preview": "Preview build: synthetic data, MapLibre map with shaded relief in place of the Mapbox basemap."
+ "foot.preview": "Pilot build: open data for one tile around Khorog and Rushon (37-38 N, 71-72 E). Uncalibrated research model; see Methodology for sources and gaps."
 }
