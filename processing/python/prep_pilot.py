@@ -296,11 +296,19 @@ def chirps(raw, prep, years=range(2014, 2024)):
     return prep / "precip_mean.tif", prep / "precip_p99.tif"
 
 
-def open_meteo(prep, years=(2014, 2023), step=0.2):
+def open_meteo(raw, prep, years=(2014, 2023), step=0.2):
     """Fallback rainfall: daily precipitation from the Open-Meteo historical API (ERA5 family)
     on a regular grid of points, written as a small GeoTIFF in EPSG:4326."""
+    import shutil
     import rasterio
     from rasterio.transform import from_origin
+    cached = [raw / f"om_{k}.tif" for k in ("precip_mean", "precip_p99")]
+    if all(c.exists() for c in cached) and (raw / "om_record.json").exists():
+        for c in cached:
+            shutil.copy(c, prep / c.name[3:])
+        SOURCES["precipitation"] = json.loads((raw / "om_record.json").read_text())
+        log("precipitation: reused cached Open-Meteo grid")
+        return prep / "precip_mean.tif", prep / "precip_p99.tif"
     w, s_, e, n = bbox_ll(0.3)
     lats = np.round(np.arange(n - step / 2, s_, -step), 3)
     lons = np.round(np.arange(w + step / 2, e, step), 3)
@@ -339,6 +347,9 @@ def open_meteo(prep, years=(2014, 2023), step=0.2):
                 f"99th percentile daily {p99.min():.1f} to {p99.max():.1f} mm. Used because the CHIRPS server refused "
                 "connections from the build runner. Reanalysis smooths convective peaks, so the p99 factor is likely "
                 "biased low.", url="https://open-meteo.com/en/docs/historical-weather-api")
+    for k in ("precip_mean", "precip_p99"):
+        shutil.copy(prep / f"{k}.tif", raw / f"om_{k}.tif")
+    (raw / "om_record.json").write_text(json.dumps(SOURCES["precipitation"]))
     return prep / "precip_mean.tif", prep / "precip_p99.tif"
 
 
@@ -430,7 +441,7 @@ def osm(raw, prep):
     bb = bbox_ll(0.05)
 
     def tag(other, key):
-        m = re.search(r'"%s"=>"([^"]*)"' % re.escape(key), other or "")
+        m = re.search(r'"%s"=>"([^"]*)"' % re.escape(key), other if isinstance(other, str) else "")
         return m.group(1) if m else None
 
     lines = pyogrio.read_dataframe(p, layer="lines", bbox=bb, columns=["osm_id", "name", "highway", "other_tags"])
@@ -509,7 +520,7 @@ def main():
     so = attempt("soil", soil, prep)
     pr = attempt("precipitation", chirps, raw, prep)
     if pr is None:
-        pr = attempt("precipitation", open_meteo, prep) or (None, None)
+        pr = attempt("precipitation", open_meteo, raw, prep) or (None, None)
     pga = attempt("pga", sfrarr_pga, raw, prep)
     inv = attempt("inventory", sfrarr_inventory, raw, prep)
     o = attempt("osm", osm, raw, prep)
