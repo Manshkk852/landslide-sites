@@ -106,31 +106,31 @@
    "cell_size_m": 30.0,
    "crs": "EPSG:32642",
    "factors_used": {
-    "plan_curvature": 0.13333333333333333,
-    "profile_curvature": 0.06666666666666667,
-    "contributing_area": 0.13333333333333333,
-    "land_cover": 0.19999999999999998,
-    "soil": 0.13333333333333333,
-    "precip_mean": 0.13333333333333333,
-    "precip_p99": 0.19999999999999998
+    "plan_curvature": 0.11111111111111112,
+    "profile_curvature": 0.05555555555555556,
+    "contributing_area": 0.11111111111111112,
+    "land_cover": 0.16666666666666666,
+    "soil": 0.11111111111111112,
+    "precip_mean": 0.11111111111111112,
+    "precip_p99": 0.16666666666666666,
+    "pga": 0.16666666666666666
    },
    "factors_missing": [
-    "pga",
     "fault_distance"
    ],
    "contributing_area_source": "D8 on the depression-filled DEM",
    "class_breaks_si": [
-    0.3856799900531769,
-    0.47580084204673767,
-    0.5529949069023132,
-    0.6142727732658386
+    0.4121280312538147,
+    0.49047037959098816,
+    0.5559322237968445,
+    0.6092102527618408
    ],
    "class_cell_counts": {
     "1": 3290628,
-    "2": 1645314,
-    "3": 822658,
+    "2": 1645315,
+    "3": 822656,
     "4": 379687,
-    "5": 189845
+    "5": 189846
    },
    "params_version": "0.1.0-demo"
   },
@@ -144,10 +144,10 @@
    },
    "max_velocity_m_s": 15,
    "min_flow_fraction": 0.0003,
-   "source_cells": 327842,
+   "source_cells": 321802,
    "area_km2": {
-    "debris_flow": 2005.0218,
-    "mudflow": 2061.8037
+    "debris_flow": 1996.5537,
+    "mudflow": 2052.7353
    },
    "hazard_types": {
     "debris_flow": {
@@ -167,8 +167,8 @@
    "cells": 11507788,
    "numba": true,
    "seconds": {
-    "terrain_and_hydrology": 5.36,
-    "propagation_two_runs": 2.47
+    "terrain_and_hydrology": 5.05,
+    "propagation_two_runs": 2.4
    }
   },
   "validation": {
@@ -176,18 +176,21 @@
    "synthetic": false,
    "inventory": {
     "file": "inventory_points.geojson",
-    "points_on_grid": 0,
+    "points_on_grid": 50,
     "class_counts": {
-     "1": 0,
-     "2": 0,
-     "3": 0,
+     "1": 30,
+     "2": 13,
+     "3": 5,
      "4": 0,
-     "5": 0
+     "5": 2
     },
-    "share_in_high_or_very_high": null,
+    "share_in_high_or_very_high": 0.04,
     "radius_m": 60.0,
-    "auc": null,
-    "note": "Fewer than 30 points on the grid; AUC not reported. Class counts only."
+    "auc": 0.454,
+    "auc_ci95": [
+     0.384,
+     0.529
+    ]
    }
   }
  },
@@ -267,23 +270,29 @@
    "url": "https://open-meteo.com/en/docs/historical-weather-api"
   },
   "pga": {
-   "ok": false,
-   "note": "RuntimeError: no 475-year file identified in the PGA zip"
+   "ok": true,
+   "name": "SFRARR PSHA PGA, 10 % in 50 years = 475-year return period (hazard_map-mean.PGA-0.1.mask.tif)",
+   "licence": "CC BY 4.0",
+   "note": "raw maximum 0.536; units read as g; cell size 0.08",
+   "url": "https://datacatalog.worldbank.org/search/dataset/0064172"
   },
   "inventory": {
    "ok": true,
    "name": "SFRARR Central Asia landslide inventory (dataset 0064180)",
    "licence": "CC BY 4.0",
-   "note": "1 polygons in the pilot tile, used as representative points",
+   "note": "51 polygons in the pilot tile, used as representative points",
    "url": "https://datacatalog.worldbank.org/search/dataset/0064180"
   },
   "osm": {
    "ok": false,
-   "note": "BadZipFile: File is not a zip file"
+   "note": "TypeError: expected string or bytes-like object, got 'float'"
   },
   "population": {
-   "ok": false,
-   "note": "RuntimeError: no WorldPop raster readable"
+   "ok": true,
+   "name": "tjk_pop_2025_CN_100m_R2025A_v1.tif",
+   "licence": "WorldPop terms (CC BY 4.0, UNVERIFIED for this release)",
+   "note": "people in the read window (incl. pad and Afghanistan): 139,110",
+   "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TJK/v1/100m/constrained/tjk_pop_2025_CN_100m_R2025A_v1.tif"
   },
   "faults": {
    "ok": false,
@@ -291,7 +300,7 @@
   },
   "energy_trackers": {
    "ok": false,
-   "note": "Global Energy Monitor trackers need a download form; not in the pilot."
+   "note": "Global Energy Monitor trackers need a download form; OSM power plants and substations used instead."
   },
   "buildings": {
    "ok": false,
