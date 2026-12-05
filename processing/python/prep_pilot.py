@@ -250,7 +250,7 @@ def chirps(raw, prep, years=range(2014, 2024)):
 
     def one(d):
         url = f"{base}/{d.year}/chirps-v2.0.{d:%Y.%m.%d}.tif.gz"
-        r = get(url, timeout=120, tries=4)
+        r = get(url, timeout=30, tries=2)
         if r is None:
             return d, None, None
         with MemoryFile(gzip.decompress(r.content)) as mf, mf.open() as src:
@@ -259,12 +259,20 @@ def chirps(raw, prep, years=range(2014, 2024)):
             a[a < 0] = np.nan
             return d, a, (src.window_transform(win), src.crs)
 
+    # probe first: the UCSB server refuses many connections from cloud runners
+    ok = sum(get(f"{base}/{d.year}/chirps-v2.0.{d:%Y.%m.%d}.tif.gz", timeout=20, tries=1) is not None
+             for d in days[:3])
+    if ok < 2:
+        raise RuntimeError(f"CHIRPS server reachable for only {ok} of 3 probe files")
     t0 = time.time()
     stack, geo, failed = {}, None, 0
-    with cf.ThreadPoolExecutor(24) as ex:
+    with cf.ThreadPoolExecutor(6) as ex:
         for d, a, g in ex.map(one, days):
             if a is None:
                 failed += 1
+                if failed > 0.1 * len(days):
+                    ex.shutdown(cancel_futures=True)
+                    raise RuntimeError(f"CHIRPS: more than 10 % of days failed after {time.time() - t0:.0f} s")
                 continue
             stack[d] = a
             geo = geo or g
@@ -285,6 +293,52 @@ def chirps(raw, prep, years=range(2014, 2024)):
             f"{np.nanmax(mean_annual):.0f} mm; 99th percentile daily {np.nanmin(p99):.1f} to {np.nanmax(p99):.1f} mm")
     record("precipitation", True, name="CHIRPS v2.0 daily, 0.05 degree", licence="CC0 (data.gov record)",
            note=note, url="https://www.chc.ucsb.edu/data/chirps")
+    return prep / "precip_mean.tif", prep / "precip_p99.tif"
+
+
+def open_meteo(prep, years=(2014, 2023), step=0.2):
+    """Fallback rainfall: daily precipitation from the Open-Meteo historical API (ERA5 family)
+    on a regular grid of points, written as a small GeoTIFF in EPSG:4326."""
+    import rasterio
+    from rasterio.transform import from_origin
+    w, s_, e, n = bbox_ll(0.3)
+    lats = np.round(np.arange(n - step / 2, s_, -step), 3)
+    lons = np.round(np.arange(w + step / 2, e, step), 3)
+    pts = [(la, lo) for la in lats for lo in lons]
+    series = {}
+    for i in range(0, len(pts), 8):
+        chunk = pts[i:i + 8]
+        url = ("https://archive-api.open-meteo.com/v1/archive?"
+               f"latitude={','.join(str(p[0]) for p in chunk)}&longitude={','.join(str(p[1]) for p in chunk)}"
+               f"&start_date={years[0]}-01-01&end_date={years[1]}-12-31&daily=precipitation_sum&timezone=GMT")
+        r = None
+        for k in range(4):
+            r = get(url, timeout=120, tries=1)
+            if r is not None:
+                break
+            time.sleep(30)
+        if r is None:
+            raise RuntimeError("Open-Meteo request failed")
+        js = r.json()
+        js = js if isinstance(js, list) else [js]
+        for p, j in zip(chunk, js):
+            series[p] = np.array([np.nan if v is None else v for v in j["daily"]["precipitation_sum"]], np.float32)
+        time.sleep(8)
+    n_years = years[1] - years[0] + 1
+    mean = np.array([[np.nansum(series[(la, lo)]) / n_years for lo in lons] for la in lats], np.float32)
+    p99 = np.array([[np.nanpercentile(series[(la, lo)], 99) for lo in lons] for la in lats], np.float32)
+    T = from_origin(lons[0] - step / 2, lats[0] + step / 2, step, step)
+    prof = {"driver": "GTiff", "dtype": "float32", "count": 1, "height": len(lats), "width": len(lons),
+            "crs": "EPSG:4326", "transform": T, "nodata": -9999.0}
+    for name, a in (("precip_mean", mean), ("precip_p99", p99)):
+        with rasterio.open(prep / f"{name}.tif", "w", **prof) as dst:
+            dst.write(a, 1)
+    record("precipitation", True, name="Open-Meteo historical weather API, daily precipitation_sum (ERA5 family reanalysis), "
+           f"{step} degree point grid", licence="CC BY 4.0 per Open-Meteo (UNVERIFIED for this use)",
+           note=f"{years[0]}-{years[1]}, {len(pts)} points; mean annual {mean.min():.0f} to {mean.max():.0f} mm; "
+                f"99th percentile daily {p99.min():.1f} to {p99.max():.1f} mm. Used because the CHIRPS server refused "
+                "connections from the build runner. Reanalysis smooths convective peaks, so the p99 factor is likely "
+                "biased low.", url="https://open-meteo.com/en/docs/historical-weather-api")
     return prep / "precip_mean.tif", prep / "precip_p99.tif"
 
 
@@ -418,7 +472,9 @@ def main():
 
     lc = attempt("landcover", landcover, prep)
     so = attempt("soil", soil, prep)
-    pr = attempt("precipitation", chirps, raw, prep) or (None, None)
+    pr = attempt("precipitation", chirps, raw, prep)
+    if pr is None:
+        pr = attempt("precipitation", open_meteo, prep) or (None, None)
     pga = attempt("pga", sfrarr_pga, raw, prep)
     inv = attempt("inventory", sfrarr_inventory, raw, prep)
     o = attempt("osm", osm, raw)
