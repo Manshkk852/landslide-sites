@@ -1,0 +1,90 @@
+# Builds the real-data pilot (tile 37-38 N, 71-72 E) and commits the web data.
+# Cloudflare Workers Builds redeploys the site on the resulting push to main.
+# Author: Oliver Fletcher-Burgess
+name: Pilot data build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "processing/**"
+      - ".github/workflows/pilot-data.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pilot-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: processing/python
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: processing/python/requirements.txt
+
+      - name: Install
+        run: python -m pip install -r requirements.txt requests
+
+      - name: Restore downloaded inputs
+        uses: actions/cache@v4
+        with:
+          path: processing/python/work-pilot/raw
+          key: pilot-raw-v1-${{ hashFiles('processing/python/prep_pilot.py') }}
+          restore-keys: pilot-raw-v1-
+
+      - name: Download and prepare inputs
+        run: python prep_pilot.py --out work-pilot
+
+      - name: Susceptibility
+        run: python 01_susceptibility.py --config work-pilot/pilot.yaml
+
+      - name: Runout
+        run: python 02_runout.py --config work-pilot/pilot.yaml
+
+      - name: Mask to the national boundary
+        run: python pilot_post.py mask --config work-pilot/pilot.yaml
+
+      - name: Exposure
+        run: python 03_exposure.py --config work-pilot/pilot.yaml
+
+      - name: Validation
+        run: python 04_validate.py --config work-pilot/pilot.yaml --radius-m 60
+
+      - name: Web data
+        run: python 05_build_web_data.py --config work-pilot/pilot.yaml --slim-roads
+
+      - name: Relief, sources and copy into the site
+        run: python pilot_post.py finish --config work-pilot/pilot.yaml --sources work-pilot/sources.json --site ../../deploy/tjk/data
+
+      - name: Keep run records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-records
+          path: |
+            processing/python/work-pilot/pilot.yaml
+            processing/python/work-pilot/sources.json
+            processing/python/work-pilot/work/*.json
+          if-no-files-found: ignore
+
+      - name: Commit web data
+        working-directory: .
+        run: |
+          git config user.name "pilot-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add deploy/tjk/data
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Pilot data: real inputs for tile 37-38 N, 71-72 E (run ${{ github.run_number }})"
+          git push

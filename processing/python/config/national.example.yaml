@@ -1,0 +1,63 @@
+# Run configuration for the national layer at 90 m.
+# Copy to pilot.yaml and edit the paths. Paths are relative to this file; absolute
+# Windows paths such as C:/data/tjk/dem.tif also work (use forward slashes).
+# Author: Oliver Fletcher-Burgess
+name: tajikistan-national-90m
+synthetic: false
+pilot_adm2: "Shughnon District"
+
+inputs:
+  # GeoTIFFs exported by processing/gee/01_export_inputs.js (EPSG:32642, 90 m)
+  dem: C:/data/tjk/national/TJK_national_dem.tif
+  landcover: C:/data/tjk/national/TJK_national_landcover.tif
+  soil: C:/data/tjk/national/TJK_national_soil.tif
+  precip_mean: C:/data/tjk/national/TJK_national_precip_mean.tif
+  precip_p99: C:/data/tjk/national/TJK_national_precip_p99.tif
+  upa: C:/data/tjk/national/TJK_national_upa.tif        # MERIT Hydro upstream area, km2; set null to compute from the DEM
+  # Downloaded by hand (see docs/DATA_SOURCES.md)
+  pga: C:/data/tjk/gem/v2023_1_pga_475_rock_3min.tif
+  faults: C:/data/tjk/gem/gem_active_faults_harmonized.geojson
+  fault_distance: null
+  inventory: C:/data/tjk/nasa/Global_Landslide_Catalog_Export.csv
+  nasa_susceptibility: C:/data/tjk/nasa/global-landslide-susceptibility-map-2-27-23.tif
+
+boundaries:
+  adm1: ../../../sample-data/inputs/boundaries/geoBoundaries-TJK-ADM1.geojson
+  adm2: ../../../sample-data/inputs/boundaries/geoBoundaries-TJK-ADM2.geojson
+  name_field: shapeName
+  id_field: shapeID
+
+exposure:
+  roads:
+    path: "zip://C:/data/tjk/osm/tajikistan-latest-free.shp.zip!gis_osm_roads_free_1.shp"
+    class_field: fclass
+    bridge_field: bridge
+    name_field: name
+  pois:
+    - path: "zip://C:/data/tjk/osm/tajikistan-latest-free.shp.zip!gis_osm_pois_free_1.shp"
+      class_field: fclass
+      name_field: name
+    - path: "zip://C:/data/tjk/osm/tajikistan-latest-free.shp.zip!gis_osm_pois_a_free_1.shp"
+      class_field: fclass
+      name_field: name
+  gem:
+    # One entry per tracker file downloaded from globalenergymonitor.org (CC BY 4.0).
+    # Column names differ between trackers and releases: open the file once and set them here.
+    - path: C:/data/tjk/gem/Global-Hydropower-Tracker.xlsx
+      tracker: "Global Hydropower Tracker"
+      sheet: null            # null = first sheet; otherwise the sheet name
+      country: Tajikistan
+      columns: {name: "Project Name", country: "Country/Area 1", lat: "Latitude", lon: "Longitude",
+                status: "Status", subtype: "Technology Type", capacity: "Capacity (MW)", wkt: null}
+    - path: C:/data/tjk/gem/Global-Gas-Infrastructure-Tracker-pipelines.xlsx
+      tracker: "Global Gas Infrastructure Tracker (pipelines)"
+      sheet: null
+      country: Tajikistan
+      columns: {name: "PipelineName", country: "Countries", lat: null, lon: null,
+                status: "Status", subtype: "Fuel", capacity: null, wkt: "WKTFormat"}
+  buildings:
+    path: C:/data/tjk/buildings/overture_buildings_tjk.parquet
+  population: C:/data/tjk/pop/tjk_ppp_2020_UNadj_constrained.tif
+
+work_dir: C:/data/tjk/national/work
+web_data_dir: ../../../web/data

@@ -1,0 +1,49 @@
+# Run configuration for the SYNTHETIC sample (Shughnon District window).
+# Paths are relative to this file. Author: Oliver Fletcher-Burgess
+name: shughnon-synthetic-sample
+synthetic: true            # shows a red banner in the website
+pilot_adm2: "Shughnon District"
+
+inputs:
+  dem: ../../../sample-data/inputs/dem.tif
+  landcover: ../../../sample-data/inputs/landcover.tif
+  soil: ../../../sample-data/inputs/soil.tif
+  precip_mean: ../../../sample-data/inputs/precip_mean.tif
+  precip_p99: ../../../sample-data/inputs/precip_p99.tif
+  pga: ../../../sample-data/inputs/pga.tif
+  faults: ../../../sample-data/inputs/faults.geojson     # vector lines; or set fault_distance to a raster in metres
+  fault_distance: null
+  upa: null                # MERIT Hydro upstream area (km2); null = compute from the DEM
+  inventory: ../../../sample-data/inputs/inventory.geojson
+  nasa_susceptibility: null
+
+boundaries:
+  adm1: ../../../sample-data/inputs/boundaries/geoBoundaries-TJK-ADM1.geojson
+  adm2: ../../../sample-data/inputs/boundaries/geoBoundaries-TJK-ADM2.geojson
+  name_field: shapeName
+  id_field: shapeID
+
+exposure:
+  roads:
+    path: ../../../sample-data/inputs/roads.geojson
+    class_field: fclass
+    bridge_field: bridge
+    name_field: name
+  pois:
+    - path: ../../../sample-data/inputs/pois.geojson
+      class_field: fclass
+      name_field: name
+  gem:
+    - path: ../../../sample-data/inputs/gem_sample_tracker.csv
+      tracker: "Synthetic GEM-style tracker"
+      sheet: null
+      country: Tajikistan
+      # column names are matched case-insensitively; override here if a tracker differs
+      columns: {name: "Project Name", country: "Country/Area", lat: "Latitude", lon: "Longitude",
+                status: "Status", subtype: "Type", capacity: "Capacity (MW)", wkt: null}
+  buildings:
+    path: ../../../sample-data/inputs/buildings.geojson
+  population: ../../../sample-data/inputs/population.tif
+
+work_dir: ../../../sample-data/work
+web_data_dir: ../../../sample-data/web-data

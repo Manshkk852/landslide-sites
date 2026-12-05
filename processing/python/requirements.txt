@@ -1,0 +1,18 @@
+# Python 3.10 to 3.13. Install: python -m pip install -r requirements.txt
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+geopandas>=1.0
+shapely>=2.0
+pyproj>=3.6
+pyogrio>=0.9
+rasterio>=1.3.9
+numba>=0.59          # optional but strongly recommended: routing loops run 50-200x faster
+pillow>=10
+pyyaml>=6
+openpyxl>=3.1        # Global Energy Monitor XLSX trackers
+mercantile>=1.2      # raster PMTiles
+pmtiles>=3.4         # raster PMTiles
+pyarrow>=15          # GeoParquet (Overture buildings)
+# Optional, used only by 06_buildings_coverage.py:
+# overturemaps>=0.14

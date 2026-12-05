@@ -1,0 +1,467 @@
+"""
+prep_pilot.py
+Download the open input data for the pilot tile and write config/pilot.yaml.
+
+Author: Oliver Fletcher-Burgess
+
+Runs in GitHub Actions (network access to AWS, UCSB, World Bank, Geofabrik, geoBoundaries,
+ISRIC, WorldPop). Each optional input is fetched in its own try block: if a source fails,
+the factor is left out (01_susceptibility.py renormalises the weights) and the failure is
+recorded in sources.json, which the website shows on the methodology page.
+
+Pilot tile: 37-38 N, 71-72 E (Khorog, Rushon, Pamir Highway along the Panj).
+
+Usage:  python prep_pilot.py --out ../../work-pilot
+"""
+import argparse
+import concurrent.futures as cf
+import gzip
+import io
+import json
+import math
+import re
+import sys
+import time
+import traceback
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import requests
+
+TILE = {"south": 37.0, "north": 38.0, "west": 71.0, "east": 72.0}
+PAD = 0.15                     # degrees of context read around the tile for warping
+UTM = "EPSG:32642"
+CELL = 30.0
+BORDER_BUFFER_M = 2000         # DEM kept 2 km beyond the national border so valley floors route
+UA = {"User-Agent": "landslide-sites pilot builder (non-commercial research; github.com/Manshkk852)"}
+SOURCES = {}
+
+
+def log(msg):
+    print(f"[prep] {msg}", flush=True)
+
+
+def get(url, timeout=120, stream=False, tries=3):
+    for i in range(tries):
+        try:
+            r = requests.get(url, headers=UA, timeout=timeout, stream=stream)
+            if r.status_code == 200:
+                return r
+            log(f"HTTP {r.status_code} for {url}")
+            if r.status_code in (403, 404, 410):
+                return None
+        except requests.RequestException as e:
+            log(f"error {type(e).__name__} for {url}: {e}")
+        time.sleep(2 * (i + 1))
+    return None
+
+
+def download(url, dest, timeout=600):
+    dest = Path(dest)
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    r = get(url, timeout=timeout, stream=True)
+    if r is None:
+        return None
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    with open(tmp, "wb") as f:
+        for chunk in r.iter_content(1 << 20):
+            f.write(chunk)
+    tmp.rename(dest)
+    log(f"downloaded {dest.name} ({dest.stat().st_size / 1e6:.1f} MB)")
+    return dest
+
+
+def record(key, ok, **kw):
+    SOURCES[key] = {"ok": bool(ok), **kw}
+    log(f"{key}: {'OK' if ok else 'NOT USED'} {kw.get('note', '')}")
+
+
+def bbox_ll(pad=PAD):
+    return (TILE["west"] - pad, TILE["south"] - pad, TILE["east"] + pad, TILE["north"] + pad)
+
+
+# ------------------------------------------------------------------ boundaries
+def boundaries(raw):
+    out = {}
+    for lvl in ("ADM0", "ADM1", "ADM2"):
+        meta = get(f"https://www.geoboundaries.org/api/current/gbOpen/TJK/{lvl}/")
+        if meta is None:
+            raise RuntimeError(f"geoBoundaries API failed for {lvl}")
+        j = meta.json()
+        p = download(j["gjDownloadURL"], raw / f"geoBoundaries-TJK-{lvl}.geojson")
+        if p is None:
+            raise RuntimeError(f"geoBoundaries download failed for {lvl}")
+        out[lvl] = p
+        record(f"boundaries_{lvl.lower()}", True, name=f"geoBoundaries gbOpen TJK {lvl}",
+               licence=j.get("boundaryLicense"), source=j.get("boundarySource"),
+               year=j.get("boundaryYearRepresented"), url=j["gjDownloadURL"])
+    return out
+
+
+# ------------------------------------------------------------------ DEM
+def dem(raw, prep, adm0_path):
+    import geopandas as gpd
+    import rasterio
+    from rasterio.enums import Resampling
+    from rasterio.features import geometry_mask
+    from rasterio.merge import merge
+    from rasterio.warp import calculate_default_transform, reproject, transform_bounds
+
+    tiles = []
+    for lat in range(int(math.floor(TILE["south"] - PAD)), int(math.ceil(TILE["north"] + PAD))):
+        for lon in range(int(math.floor(TILE["west"] - PAD)), int(math.ceil(TILE["east"] + PAD))):
+            ns, ew = ("N" if lat >= 0 else "S"), ("E" if lon >= 0 else "W")
+            name = f"Copernicus_DSM_COG_10_{ns}{abs(lat):02d}_00_{ew}{abs(lon):03d}_00_DEM"
+            p = download(f"https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif", raw / f"{name}.tif")
+            if p is not None:
+                tiles.append(p)
+    if not tiles:
+        raise RuntimeError("no Copernicus DEM tile downloaded")
+    srcs = [rasterio.open(p) for p in tiles]
+    mosaic, mt = merge(srcs, bounds=bbox_ll(), nodata=-32767)
+    mprof = srcs[0].profile.copy()
+    for s in srcs:
+        s.close()
+    mprof.update(height=mosaic.shape[1], width=mosaic.shape[2], transform=mt, nodata=-32767, count=1)
+
+    # target grid: the tile itself (no pad) in UTM 42N at 30 m
+    w, s, e, n = transform_bounds("EPSG:4326", UTM, TILE["west"], TILE["south"], TILE["east"], TILE["north"])
+    width, height = int(math.ceil((e - w) / CELL)), int(math.ceil((n - s) / CELL))
+    from rasterio.transform import from_origin
+    T = from_origin(math.floor(w / CELL) * CELL, math.ceil(n / CELL) * CELL, CELL, CELL)
+    out = np.full((height, width), np.nan, np.float32)
+    reproject(mosaic[0].astype(np.float32), out, src_transform=mt, src_crs="EPSG:4326", src_nodata=-32767,
+              dst_transform=T, dst_crs=UTM, dst_nodata=np.nan, resampling=Resampling.bilinear)
+
+    adm0 = gpd.read_file(adm0_path).to_crs(UTM)
+    keep = adm0.buffer(BORDER_BUFFER_M)
+    inside_buf = ~geometry_mask(list(keep.geometry), out_shape=out.shape, transform=T)
+    out[~inside_buf] = np.nan
+    prof = {"driver": "GTiff", "dtype": "float32", "count": 1, "height": height, "width": width,
+            "crs": UTM, "transform": T, "nodata": -9999.0, "compress": "deflate", "tiled": True}
+    o = out.copy()
+    o[np.isnan(o)] = -9999.0
+    with rasterio.open(prep / "dem.tif", "w", **prof) as dst:
+        dst.write(o, 1)
+    log(f"DEM grid {width} x {height} cells; valid cells {int(np.isfinite(out).sum())}; "
+        f"elevation {np.nanmin(out):.0f} to {np.nanmax(out):.0f} m")
+    record("dem", True, name="Copernicus DEM GLO-30 (AWS open data)", licence="Copernicus DEM licence",
+           note=f"{len(tiles)} tile(s); grid {width} x {height} at 30 m, EPSG:32642",
+           url="https://registry.opendata.aws/copernicus-dem/")
+    return prep / "dem.tif"
+
+
+# ------------------------------------------------------------------ crop helper
+def crop_remote(url, dest, band=1):
+    """Read the pilot window of a remote cloud-optimised raster and save it locally."""
+    import rasterio
+    from rasterio.warp import transform_bounds
+    from rasterio.windows import from_bounds
+    with rasterio.Env(GDAL_HTTP_USERAGENT=UA["User-Agent"], GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+                      CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.vrt,.tiff"):
+        with rasterio.open(url) as src:
+            b = transform_bounds("EPSG:4326", src.crs, *bbox_ll())
+            win = from_bounds(*b, transform=src.transform).round_offsets().round_lengths()
+            a = src.read(band, window=win)
+            prof = src.profile.copy()
+            prof.update(driver="GTiff", height=a.shape[0], width=a.shape[1],
+                        transform=src.window_transform(win), count=1, compress="deflate", tiled=False)
+            prof.pop("blockxsize", None); prof.pop("blockysize", None)
+    with rasterio.open(dest, "w", **prof) as dst:
+        dst.write(a, 1)
+    return a, prof
+
+
+# ------------------------------------------------------------------ land cover
+def landcover(prep):
+    # ESA WorldCover v200 (2021), 3 x 3 degree tiles named by their SW corner
+    lat0 = int(math.floor(TILE["south"] / 3) * 3)
+    lon0 = int(math.floor(TILE["west"] / 3) * 3)
+    name = f"ESA_WorldCover_10m_2021_v200_N{lat0:02d}E{lon0:03d}_Map.tif"
+    url = f"/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/{name}"
+    a, _ = crop_remote(url, prep / "landcover.tif")
+    record("landcover", True, name="ESA WorldCover 10 m v200 (2021)", licence="CC BY 4.0",
+           note=f"classes present: {sorted(int(v) for v in np.unique(a))}",
+           url="https://esa-worldcover.org")
+    return prep / "landcover.tif"
+
+
+# ------------------------------------------------------------------ soil texture
+def usda_texture(clay, sand):
+    """USDA texture class from clay and sand percent (silt = 100 - clay - sand).
+    Codes follow OpenLandMap: 1 Cl, 2 SiCl, 3 SaCl, 4 ClLo, 5 SiClLo, 6 SaClLo, 7 Lo, 8 SiLo, 9 SaLo, 10 Si, 11 LoSa, 12 Sa."""
+    silt = 100 - clay - sand
+    c = np.zeros(clay.shape, np.uint8)
+    rules = [
+        (12, (silt + 1.5 * clay) < 15),
+        (11, ((silt + 1.5 * clay) >= 15) & ((silt + 2 * clay) < 30)),
+        (9, (((clay >= 7) & (clay < 20) & (sand > 52) & ((silt + 2 * clay) >= 30)) |
+             ((clay < 7) & (silt < 50) & ((silt + 2 * clay) >= 30)))),
+        (7, (clay >= 7) & (clay < 27) & (silt >= 28) & (silt < 50) & (sand <= 52)),
+        (8, ((silt >= 50) & (clay >= 12) & (clay < 27)) | ((silt >= 50) & (silt < 80) & (clay < 12))),
+        (10, (silt >= 80) & (clay < 12)),
+        (6, (clay >= 20) & (clay < 35) & (silt < 28) & (sand > 45)),
+        (4, (clay >= 27) & (clay < 40) & (sand > 20) & (sand <= 45)),
+        (5, (clay >= 27) & (clay < 40) & (sand <= 20)),
+        (3, (clay >= 35) & (sand > 45)),
+        (2, (clay >= 40) & (silt >= 40)),
+        (1, (clay >= 40) & (sand <= 45) & (silt < 40)),
+    ]
+    for code, m in rules:
+        c[(c == 0) & m] = code
+    return c
+
+
+def soil(prep):
+    import rasterio
+    vals = {}
+    for prop in ("clay", "sand"):
+        url = f"/vsicurl/https://files.isric.org/soilgrids/latest/data/{prop}/{prop}_5-15cm_mean.vrt"
+        a, prof = crop_remote(url, prep / f"soil_{prop}.tif")
+        vals[prop] = np.where(a > 0, a / 10.0, np.nan)          # g/kg -> percent
+    tex = usda_texture(np.nan_to_num(vals["clay"], nan=-1), np.nan_to_num(vals["sand"], nan=-1))
+    tex[np.isnan(vals["clay"]) | np.isnan(vals["sand"])] = 0
+    prof.update(dtype="uint8", nodata=0)
+    with rasterio.open(prep / "soil.tif", "w", **prof) as dst:
+        dst.write(tex, 1)
+    u, n = np.unique(tex, return_counts=True)
+    record("soil", True, name="SoilGrids 250 m v2.0, clay and sand 5-15 cm, converted to USDA texture class",
+           licence="CC BY 4.0", note=f"texture classes (code: cells) {dict(zip(u.tolist(), n.tolist()))}",
+           url="https://docs.isric.org/globaldata/soilgrids/")
+    return prep / "soil.tif"
+
+
+# ------------------------------------------------------------------ rainfall
+def chirps(raw, prep, years=range(2014, 2024)):
+    import rasterio
+    from rasterio.io import MemoryFile
+    from rasterio.windows import from_bounds
+    days = []
+    import datetime as dt
+    for y in years:
+        d = dt.date(y, 1, 1)
+        while d.year == y:
+            days.append(d)
+            d += dt.timedelta(days=1)
+    base = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_daily/tifs/p05"
+    W = {}
+
+    def one(d):
+        url = f"{base}/{d.year}/chirps-v2.0.{d:%Y.%m.%d}.tif.gz"
+        r = get(url, timeout=120, tries=4)
+        if r is None:
+            return d, None, None
+        with MemoryFile(gzip.decompress(r.content)) as mf, mf.open() as src:
+            win = from_bounds(*bbox_ll(0.3), transform=src.transform).round_offsets().round_lengths()
+            a = src.read(1, window=win).astype(np.float32)
+            a[a < 0] = np.nan
+            return d, a, (src.window_transform(win), src.crs)
+
+    t0 = time.time()
+    stack, geo, failed = {}, None, 0
+    with cf.ThreadPoolExecutor(24) as ex:
+        for d, a, g in ex.map(one, days):
+            if a is None:
+                failed += 1
+                continue
+            stack[d] = a
+            geo = geo or g
+    log(f"CHIRPS: {len(stack)} days read, {failed} failed, {time.time() - t0:.0f} s")
+    if len(stack) < 0.9 * len(days):
+        raise RuntimeError(f"only {len(stack)} of {len(days)} CHIRPS days available")
+    arr = np.stack([stack[d] for d in sorted(stack)])
+    n_years = len(set(d.year for d in stack))
+    mean_annual = np.nansum(arr, axis=0) / n_years
+    p99 = np.nanpercentile(arr, 99, axis=0)
+    T, crs = geo
+    prof = {"driver": "GTiff", "dtype": "float32", "count": 1, "height": arr.shape[1], "width": arr.shape[2],
+            "crs": crs, "transform": T, "nodata": -9999.0}
+    for name, a in (("precip_mean", mean_annual), ("precip_p99", p99)):
+        with rasterio.open(prep / f"{name}.tif", "w", **prof) as dst:
+            dst.write(np.nan_to_num(a, nan=-9999.0).astype(np.float32), 1)
+    note = (f"{years[0]}-{years[-1]}, {len(stack)} days; mean annual {np.nanmin(mean_annual):.0f} to "
+            f"{np.nanmax(mean_annual):.0f} mm; 99th percentile daily {np.nanmin(p99):.1f} to {np.nanmax(p99):.1f} mm")
+    record("precipitation", True, name="CHIRPS v2.0 daily, 0.05 degree", licence="CC0 (data.gov record)",
+           note=note, url="https://www.chc.ucsb.edu/data/chirps")
+    return prep / "precip_mean.tif", prep / "precip_p99.tif"
+
+
+# ------------------------------------------------------------------ World Bank SFRARR
+def worldbank_files(dataset_id):
+    """Find downloadable file URLs for a World Bank Data Catalog dataset."""
+    urls = set()
+    for api in (f"https://datacatalogapi.worldbank.org/ddhxext/DatasetView?dataset_unique_id={dataset_id}",
+                f"https://datacatalogapi.worldbank.org/ddhxext/DatasetDownload?dataset_unique_id={dataset_id}",
+                f"https://datacatalog.worldbank.org/search/dataset/{dataset_id}"):
+        r = get(api, timeout=60, tries=2)
+        if r is None:
+            continue
+        found = re.findall(r"https://datacatalogfiles\.worldbank\.org/[^\"'\s<>\\]+", r.text)
+        log(f"{api}: {len(found)} file links; first 300 chars: {r.text[:300]!r}")
+        urls.update(u.rstrip(").,") for u in found)
+        if urls:
+            break
+    return sorted(urls)
+
+
+def sfrarr_pga(raw, prep):
+    import rasterio
+    urls = [u for u in worldbank_files("0064172") if u.lower().endswith(".zip")]
+    if not urls:
+        raise RuntimeError("no zip link found for dataset 0064172")
+    z = download(urls[0], raw / "sfrarr_pga.zip")
+    with zipfile.ZipFile(z) as zf:
+        names = [n for n in zf.namelist() if n.lower().endswith((".tif", ".tiff"))]
+        log(f"SFRARR PGA zip contains: {names}")
+        pick = [n for n in names if "475" in n] or [n for n in names if re.search(r"\b10\D?(pc|%|perc)", n.lower())]
+        if not pick:
+            raise RuntimeError("no 475-year file identified in the PGA zip")
+        zf.extract(pick[0], raw / "sfrarr_pga")
+    src_path = raw / "sfrarr_pga" / pick[0]
+    with rasterio.open(src_path) as src:
+        a = src.read(1, masked=True)
+        vmax = float(a.max())
+        units = "g"
+        scale = 1.0
+        if vmax > 50:
+            units, scale = "cm/s2 converted to g", 1 / 981.0
+        elif vmax > 3:
+            units, scale = "m/s2 converted to g", 1 / 9.81
+        prof = src.profile.copy()
+        data = (a.filled(np.nan) * scale).astype(np.float32)
+    prof.update(dtype="float32", nodata=-9999.0, driver="GTiff")
+    with rasterio.open(prep / "pga.tif", "w", **prof) as dst:
+        dst.write(np.nan_to_num(data, nan=-9999.0), 1)
+    record("pga", True, name=f"SFRARR PSHA PGA, 475-year return period ({pick[0]})", licence="CC BY 4.0",
+           note=f"raw maximum {vmax:.3f}; units read as {units}; cell size {abs(prof['transform'].a)}",
+           url="https://datacatalog.worldbank.org/search/dataset/0064172")
+    return prep / "pga.tif"
+
+
+def sfrarr_inventory(raw, prep):
+    import geopandas as gpd
+    from shapely.geometry import box
+    urls = [u for u in worldbank_files("0064180") if u.lower().endswith(".zip")]
+    if not urls:
+        raise RuntimeError("no zip link found for dataset 0064180")
+    z = download(urls[0], raw / "sfrarr_inventory.zip")
+    with zipfile.ZipFile(z) as zf:
+        shp = [n for n in zf.namelist() if n.lower().endswith(".shp")]
+        log(f"inventory zip shapefiles: {shp}")
+    g = gpd.read_file(f"zip://{z}!{shp[0]}")
+    log(f"inventory: {len(g)} features, CRS {g.crs}, columns {list(g.columns)[:15]}")
+    g = g.to_crs(4326)
+    g = g[g.intersects(box(TILE["west"], TILE["south"], TILE["east"], TILE["north"]))]
+    pts = gpd.GeoDataFrame(geometry=g.to_crs(UTM).representative_point().to_crs(4326), crs=4326)
+    pts.to_file(prep / "inventory_points.geojson", driver="GeoJSON")
+    record("inventory", True, name="SFRARR Central Asia landslide inventory (dataset 0064180)", licence="CC BY 4.0",
+           note=f"{len(g)} polygons in the pilot tile, used as representative points",
+           url="https://datacatalog.worldbank.org/search/dataset/0064180")
+    return prep / "inventory_points.geojson"
+
+
+# ------------------------------------------------------------------ OSM
+def osm(raw):
+    p = download("https://download.geofabrik.de/asia/tajikistan-latest-free.shp.zip",
+                 raw / "tajikistan-latest-free.shp.zip", timeout=900)
+    if p is None:
+        raise RuntimeError("Geofabrik Tajikistan shapefile extract not available")
+    with zipfile.ZipFile(p) as zf:
+        layers = [n for n in zf.namelist() if n.endswith(".shp")]
+    log(f"OSM layers: {layers}")
+    record("osm", True, name="OpenStreetMap via Geofabrik (Tajikistan free shapefile extract)", licence="ODbL 1.0",
+           note="roads, POIs (schools, hospitals, clinics), bridges", url="https://download.geofabrik.de/asia/tajikistan.html")
+    return p, layers
+
+
+# ------------------------------------------------------------------ population
+def population(prep):
+    candidates = [
+        "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TJK/v1/100m/constrained/tjk_pop_2025_CN_100m_R2025A_v1.tif",
+        "https://data.worldpop.org/GIS/Population/Global_2000_2020_Constrained/2020/BSGM/TJK/tjk_ppp_2020_UNadj_constrained.tif",
+        "https://data.worldpop.org/GIS/Population/Global_2000_2020_Constrained/2020/maxar_v1/TJK/tjk_ppp_2020_UNadj_constrained.tif",
+    ]
+    for url in candidates:
+        try:
+            a, _ = crop_remote("/vsicurl/" + url, prep / "population.tif")
+            tot = float(np.nansum(np.where(a > 0, a, 0)))
+            record("population", True, name=Path(url).name, licence="WorldPop terms (CC BY 4.0, UNVERIFIED for this release)",
+                   note=f"people in the read window (incl. pad and Afghanistan): {tot:,.0f}", url=url)
+            return prep / "population.tif"
+        except Exception as e:
+            log(f"population source failed: {url}: {e}")
+    raise RuntimeError("no WorldPop raster readable")
+
+
+# ------------------------------------------------------------------ main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    out = Path(args.out).resolve()
+    raw, prep = out / "raw", out / "prep"
+    raw.mkdir(parents=True, exist_ok=True)
+    prep.mkdir(parents=True, exist_ok=True)
+
+    b = boundaries(raw)                             # required
+    dem_path = dem(raw, prep, b["ADM0"])            # required
+
+    def attempt(key, fn, *a):
+        try:
+            return fn(*a)
+        except Exception as e:
+            traceback.print_exc()
+            record(key, False, note=f"{type(e).__name__}: {e}")
+            return None
+
+    lc = attempt("landcover", landcover, prep)
+    so = attempt("soil", soil, prep)
+    pr = attempt("precipitation", chirps, raw, prep) or (None, None)
+    pga = attempt("pga", sfrarr_pga, raw, prep)
+    inv = attempt("inventory", sfrarr_inventory, raw, prep)
+    o = attempt("osm", osm, raw)
+    pop = attempt("population", population, prep)
+    record("faults", False, note="Not included in the pilot: the CC BY fault database (Mohadjer et al. 2016) has no "
+           "direct download link; the GEM global fault file is CC BY-SA. Weight renormalised.")
+    record("energy_trackers", False, note="Global Energy Monitor trackers need a download form; not in the pilot.")
+    record("buildings", False, note="Not in the pilot.")
+
+    def rel(p):
+        return None if p is None else str(Path(p).resolve())
+
+    exposure = {}
+    if o:
+        zp, layers = o
+        lay = {Path(n).stem: n for n in layers}
+        if "gis_osm_roads_free_1" in lay:
+            exposure["roads"] = {"path": f"zip://{zp}!{lay['gis_osm_roads_free_1']}", "class_field": "fclass",
+                                 "bridge_field": "bridge", "name_field": "name"}
+        exposure["pois"] = [{"path": f"zip://{zp}!{lay[k]}", "class_field": "fclass", "name_field": "name"}
+                            for k in ("gis_osm_pois_free_1", "gis_osm_pois_a_free_1") if k in lay]
+    exposure["gem"] = []
+    exposure["buildings"] = None
+    exposure["population"] = rel(pop)
+
+    cfg = {
+        "name": "khorog-rushon-pilot", "synthetic": False, "pilot_adm2": None,
+        "inputs": {"dem": rel(dem_path), "landcover": rel(lc), "soil": rel(so),
+                   "precip_mean": rel(pr[0]), "precip_p99": rel(pr[1]), "pga": rel(pga),
+                   "faults": None, "fault_distance": None, "upa": None,
+                   "inventory": rel(inv), "nasa_susceptibility": None},
+        "boundaries": {"adm1": rel(b["ADM1"]), "adm2": rel(b["ADM2"]), "adm0": rel(b["ADM0"]),
+                       "name_field": "shapeName", "id_field": "shapeID"},
+        "exposure": exposure,
+        "work_dir": str(out / "work"),
+        "web_data_dir": str(out / "web-data"),
+    }
+    import yaml
+    (out / "pilot.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    (out / "sources.json").write_text(json.dumps(SOURCES, indent=1), encoding="utf-8")
+    log("config written: " + str(out / "pilot.yaml"))
+    log("summary: " + ", ".join(f"{k}={'ok' if v['ok'] else 'missing'}" for k, v in SOURCES.items()))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
