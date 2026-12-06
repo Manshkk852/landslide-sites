@@ -48,6 +48,7 @@ import avalanche_probe as probe
 ALPHA_DEG = 22.0
 VMAX = 0.0   # 0 = no velocity cap: pure travel-angle (alpha) runout, as in the road probe
 ELEV_MIN = 1500.0
+MIN_FRAC = 1e-6   # UNVERIFIED: chosen so that 4 km paths are not dropped
 LARGE_KM2 = 0.05
 CATALOGUE = [  # IWPHE road sections, paths per km (Pirov, unpublished)
     {"km_from": 45.0, "km_to": 49.0, "paths_per_km": "10-12"},
@@ -163,7 +164,9 @@ def main():
     filled, order, _, _ = lstk.hydrology(dem, cs, R["fill_epsilon_m"]["value"])
     h_max = VMAX ** 2 / (2 * lstk.G) if VMAX > 0 else 1e9
     tan_a = math.tan(math.radians(ALPHA_DEG))
-    expo, minf = float(R["routing"]["holmgren_exponent"]), float(R["min_flow_fraction"]["value"])
+    # The debris-flow flux threshold (3e-4) cut off long avalanche paths: on open slopes the routed share falls
+    # below it within about 100 cells (3 km), shorter than the 3.25-4.05 km paths in the IWPHE table.
+    expo, minf = float(R["routing"]["holmgren_exponent"]), MIN_FRAC
     big = np.flatnonzero(large.ravel()).astype(np.int64)
     allsrc = np.flatnonzero((cls >= 4).ravel()).astype(np.int64)
     reach_big, _, _ = lstk.propagate(filled, order, big, cs, tan_a, h_max, True, expo, minf)
