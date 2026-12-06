@@ -211,7 +211,10 @@
     filterClasses: function () {
       var self = this, map = this.map;
       var L = (this.manifest.layers || []).filter(function (x) { return x.id === "susceptibility"; })[0];
-      if (!map || !L || !map.getSource("r-susceptibility")) { return; }
+      if (!map || !L) { return; }
+      var ready = false;
+      try { ready = !!map.getStyle() && !!map.getSource("r-susceptibility"); } catch (e) { ready = false; }
+      if (!ready) { map.once("idle", function () { self.filterClasses(); }); return; }  // style still loading
       var apply = function () {
         var o = self._susOrig, out = new ImageData(new Uint8ClampedArray(o.data), o.width, o.height), d = out.data;
         var off = self.manifest.class_colors.map(function (hex, i) {
