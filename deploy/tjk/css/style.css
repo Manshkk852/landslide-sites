@@ -121,3 +121,27 @@ body.doc header{position:sticky;top:0;z-index:20;background:var(--ink)}
 .maplibregl-popup-content{border-radius:10px;font-family:"IBM Plex Sans",sans-serif;padding:12px 14px;max-width:300px}
 .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:30px}
 @media (max-width:900px){.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:36px}}
+
+/* area exposure report */
+.lv{display:inline-block;border-radius:5px;padding:1px 6px;font-weight:600;font-size:11px;border:1px solid rgba(0,0,0,.25);white-space:nowrap}
+.lv.l1{background:var(--c1)}.lv.l2{background:var(--c3)}.lv.l3{background:var(--c4);color:#fff}.lv.l4{background:var(--c5);color:#fff}
+table.rp-in input{width:100%;box-sizing:border-box;font:inherit;padding:3px 5px;border:1px solid var(--line);border-radius:5px}
+table.rp-in input.bad{border-color:#b00020;outline:2px solid #b00020}
+#reportView{display:none;position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;padding:0 0 40px}
+body.show-report #reportView{display:block}
+.rv-bar{position:sticky;top:0;background:#f4f6f8;border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.rp{max-width:1000px;margin:0 auto;padding:16px;font-size:13px;color:#111}
+.rp h2{font-size:20px;margin:6px 0}.rp h3{font-size:15px;margin:18px 0 6px}
+.rp-meta{color:#333;margin-bottom:8px}
+table.rp-t{margin:6px 0;font-size:12px}
+table.rp-t th,table.rp-t td{border:1px solid #c8ccd0;padding:4px 6px;text-align:left}
+table.rp-t td.num,table.rp-t th.num{text-align:right}
+@media print{
+  body.show-report > *:not(#reportView){display:none!important}
+  body.show-report{overflow:visible!important;background:#fff}
+  body.show-report #reportView{position:static;overflow:visible}
+  .rv-bar{display:none}
+  .lv{border:1px solid #000;background:#fff!important;color:#000!important}
+  table.rp-t{page-break-inside:auto}table.rp-t tr{page-break-inside:avoid}
+}
+.rp-x{overflow-x:auto;-webkit-overflow-scrolling:touch}

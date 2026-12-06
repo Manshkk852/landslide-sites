@@ -46,6 +46,7 @@
         self.refreshText();
         if (window.Query) { window.Query.init(); }
         if (window.LLM) { window.LLM.init(); }
+        if (window.Report) { window.Report.init(); }
         self.initMap();
         window.addEventListener("resize", function () { self.setTop(); });
         window.__APP_READY__ = true;
@@ -439,6 +440,7 @@
     },
 
     onMapClick: function (e) {
+      if (this.drawing) { return; }  // report box drawing owns the clicks
       var map = this.map;
       var ids = ["facilities", "roads"].filter(function (id) { return map.getLayer(id); });
       var box = [[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]];
