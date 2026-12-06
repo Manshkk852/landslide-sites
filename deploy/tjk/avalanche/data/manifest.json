@@ -104,18 +104,31 @@
    "config": "varzob-avalanche",
    "synthetic": false,
    "hazard": "snow_avalanche",
-   "params_version": "avalanche-0.1.0",
+   "params_version": "avalanche-0.2.0",
+   "index_breaks_5_4_3_2": [
+    1.0,
+    0.9915,
+    0.8543,
+    0.3954
+   ],
+   "class_shares": [
+    0.1,
+    0.15,
+    0.2,
+    0.25
+   ],
    "cell_size_m": 30.0,
    "crs": "EPSG:32642",
-   "class_rule": "5: 30-45 deg in release areas >= 0.05 km2; 4: 30-45 deg smaller areas or 45-60 deg; 3: 28-30 deg; 2: 25-28 deg; eligible: >= 1,500 m, not tree cover, built-up or water",
+   "class_rule": "Quantiles of a fuzzy release index (slope membership a=8, b=3, c=40 after Veitinger et al. 2016; elevation ramp 1,500-2,200 m; Werners fuzzy AND); shares 10/15/20/25 % of cells with index >= 0.05",
    "class_cell_counts": {
-    "2": 250090,
-    "3": 204851,
-    "4": 246794,
-    "5": 1315102
+    "1": 1633258,
+    "2": 472087,
+    "3": 377669,
+    "4": 283221,
+    "5": 188865
    },
-   "release_areas": 8398,
-   "release_areas_large": 690
+   "release_areas": 38776,
+   "release_areas_large": 217
   },
   "runout": {
    "author": "Oliver Fletcher-Burgess",
@@ -125,8 +138,8 @@
    "max_velocity_m_s": 15.0,
    "min_flow_fraction": 0.0003,
    "area_km2": {
-    "large_path": 1973.2113,
-    "any_path": 2104.6383
+    "large_path": 88.2243,
+    "any_path": 1462.851
    },
    "hazard_types": {
     "debris_flow": {
@@ -138,12 +151,12 @@
      "meaning": "small-path avalanche runout only"
     }
    },
-   "seconds": 5.4
+   "seconds": 4.4
   },
   "validation": {
    "method": "road check against the IWPHE path catalogue",
-   "spearman_share_large": -0.623,
-   "spearman_share_any": -0.547
+   "spearman_share_large": -0.339,
+   "spearman_share_any": -0.688
   }
  },
  "relief": {
