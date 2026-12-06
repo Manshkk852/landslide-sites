@@ -237,5 +237,6 @@
  "level.2": "2 Moderate",
  "level.3": "3 High",
  "level.4": "4 Very high",
- "report.val_noarea": "Values are entered, but none can be applied to assets in this area: check that each asset type present here has a value or people figure and that the damage or casualty share is set for its exposure level."
+ "report.val_noarea": "Values are entered, but none can be applied to assets in this area: check that each asset type present here has a value or people figure and that the damage or casualty share is set for its exposure level.",
+ "nav.other": "Avalanche test site"
 }

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Avalanche test site: methodology and data sources. Author: Oliver Fletcher-Burgess -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="author" content="Oliver Fletcher-Burgess"/>
+<meta name="robots" content="noindex"/>
+<title data-i18n="meth.title">Methodology and data sources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="../css/style.css" rel="stylesheet"/>
+</head>
+<body class="doc">
+<header>
+  <div class="mark">TJ</div>
+  <div><h1 data-i18n="meth.title">Methodology and data sources</h1>
+    <div class="sub" data-i18n="app.title">Varzob gorge snow avalanche test site</div></div>
+  <div class="right">
+    <a class="nav" href="index.html"><span data-i18n="nav.map">Back to the map</span></a>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" type="button">EN</button>
+      <button id="lang-ru" type="button">RU</button>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="box"><span data-i18n="disc.body"></span></div>
+  <div class="box"><span data-i18n="un.disclaimer">The boundaries and names shown and the designations used on this map do not imply official endorsement or acceptance by the United Nations.</span></div>
+  <div class="box" id="ruBox" style="display:none"><span data-i18n="banner.ru_unreviewed"></span></div>
+  <h2 data-i18n="ameth.h_layers">What the layers show</h2>
+  <p data-i18n="ameth.layers1">Release potential (classes 2-5): terrain where snow slabs can start. Class 5 = slopes of 30-45 degrees in connected areas of 0.05 km2 or more; class 4 = 30-45 degrees in smaller areas, or 45-60 degrees; class 3 = 28-30 degrees; class 2 = 25-28 degrees. Cells below 1,500 m, under tree cover, built-up or water are excluded.</p>
+  <p data-i18n="ameth.layers2">Avalanche runout: cells reached by flow routed downslope from class 4 and 5 cells until the energy line with a 22 degree travel angle meets the ground, with speed capped at 15 m/s. Dark: reach from class 5 areas; light: additional reach from smaller areas.</p>
+  <p data-i18n="ameth.layers3">IWPHE catalogue road sections: stretches of the M34 for which the IWPHE text gives a count of avalanche paths per km. They are shown as 120 m wide bands for comparison with the model.</p>
+  <h2 data-i18n="ameth.h_basis">Basis for the settings</h2>
+  <p data-i18n="ameth.basis1">Slope bands: the IWPHE paper by Niyazov and Vasidov classes 30-45 degrees as dangerous and cites release at 28-50 degrees (McClung and Schaerer 1993). The IWPHE text by Pirov notes that very steep slopes shed snow in small portions during snowfall, so 45-60 degrees is class 4, not 5.</p>
+  <p data-i18n="ameth.basis2">Speed cap: the IWPHE text gives 10-15 m/s for fresh-snow avalanches and 5-8 m/s for spring avalanches in the Varzob basin. The 22 degree travel angle, the 1,500 m floor and the 0.05 km2 split are project choices (UNVERIFIED); a road test on 6 December 2026 gave the same pattern for travel angles of 18-26 degrees.</p>
+  <p data-i18n="ameth.basis3">Routing uses the same energy-line code as the landslide site (multiple flow direction, Holmgren exponent 4, after Horton et al. 2013). Flow-Py (D'Amboise et al. 2022) and AutoATES v2.0 (Toft et al. 2024) are the open avalanche tools to compare against next.</p>
+  <h2 data-i18n="ameth.h_road">Road check</h2>
+  <div id="roadInfo"></div>
+  <h2 data-i18n="ameth.h_limits">Main limitations</h2>
+  <ul><li data-i18n="ameth.l1"></li><li data-i18n="ameth.l2"></li><li data-i18n="ameth.l3"></li></ul>
+  <h2 data-i18n="ameth.h_sources">Data sources</h2>
+  <table><thead><tr><th>Source</th><th>Use</th><th>Licence</th></tr></thead><tbody>
+    <tr><td><a href="https://doi.org/10.5270/ESA-c5d3d65" rel="noopener">Copernicus DEM GLO-30</a></td><td>Elevation, slope, routing</td><td>Produced using Copernicus WorldDEM-30 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</td></tr>
+    <tr><td><a href="https://esa-worldcover.org" rel="noopener">ESA WorldCover v200</a></td><td>Tree cover, built-up and water masks</td><td>CC BY 4.0. &copy; ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</td></tr>
+    <tr><td><a href="https://download.geofabrik.de/asia/tajikistan.html" rel="noopener">OpenStreetMap, Geofabrik extract</a></td><td>Roads, bridges, facilities, M34 line and tunnel</td><td>ODbL 1.0. &copy; OpenStreetMap contributors</td></tr>
+    <tr><td><a href="https://www.worldpop.org" rel="noopener">WorldPop</a></td><td>Population</td><td>CC BY 4.0</td></tr>
+    <tr><td><a href="https://www.geoboundaries.org" rel="noopener">geoBoundaries</a></td><td>Administrative units</td><td>ODbL 1.0</td></tr>
+    <tr><td>IWPHE NAST: Pirov A., texts on Varzob avalanches; Niyazov J. and Vasidov F., avalanche GIS paper</td><td>Path density per km, slope bands, speeds</td><td>Unpublished; used with the sender's permission (to confirm before public release)</td></tr>
+    <tr><td><a href="https://doi.org/10.5194/nhess-13-869-2013" rel="noopener">Horton et al. 2013 (Flow-R)</a></td><td>Energy-line routing</td><td>Method citation</td></tr>
+  </tbody></table>
+</div>
+
+<script src="config.js"></script>
+<script src="../js/i18n.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CFG = window.APP_CONFIG || {};
+  var rc = null;
+  function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function render() {
+    var t = function (k, v) { return I18N.t(k, v); };
+    document.getElementById("ruBox").style.display = (I18N.lang === "ru" && I18N.unreviewed > 0) ? "" : "none";
+    var el = document.getElementById("roadInfo");
+    if (!rc) { el.innerHTML = "<p>" + esc(t("road.missing")) + "</p>"; return; }
+    var pct = function (v) { return v === null || v === undefined ? "n/a" : Math.round(100 * v) + " %"; };
+    el.innerHTML = "<p>" + esc(t("road.intro")) + "</p><table><thead><tr><th>" + esc(t("road.km")) + "</th><th>" + esc(t("road.ref")) + "</th><th>" +
+      esc(t("road.share_large")) + "</th><th>" + esc(t("road.share_any")) + "</th></tr></thead><tbody>" +
+      rc.sections.map(function (s) { return "<tr><td>" + esc(s.km) + "</td><td>" + esc(s.reference_paths_per_km) + "</td><td>" + pct(s.share_large) + "</td><td>" + pct(s.share_any) + "</td></tr>"; }).join("") +
+      "</tbody></table><p>" + esc(t("road.rho_large")) + ": " + esc(rc.spearman_share_large) + "; " + esc(t("road.rho_any")) + ": " + esc(rc.spearman_share_any) +
+      (rc.d8_probe ? "; " + esc(t("road.rho_d8")) + ": " + esc(rc.d8_probe.spearman) : "") + "</p><p>" + esc(t("road.caveat", { off: rc.km_offset })) + "</p>";
+  }
+  document.getElementById("lang-en").onclick = function () { I18N.setLang("en"); };
+  document.getElementById("lang-ru").onclick = function () { I18N.setLang("ru"); };
+  I18N.init(CFG.defaultLang).then(function () {
+    I18N.onChange(render);
+    return fetch((CFG.dataBaseUrl || "./data/") + "road_check.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }).then(function (d) { rc = d; render(); window.__METH_READY__ = true; });
+})();
+</script>
+</body>
+</html>

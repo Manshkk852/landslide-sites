@@ -181,6 +181,13 @@ def main():
         if best:
             rc["d8_probe"] = {"paths_per_km": best[0]["amin_0.05"]["per_km"], "sections": best[0]["amin_0.05"]["sections"],
                               "spearman": best[0]["amin_0.05"]["spearman_vs_reference"]}
+            # modelled path entry points on the road, for the map (steepest-descent probe, release area >= 0.05 km2)
+            import geopandas as gpd
+            pts = [line.interpolate((k - off) * 1000.0) for k in best[0]["amin_0.05"]["path_km"]]
+            gp = gpd.GeoDataFrame({"km": best[0]["amin_0.05"]["path_km"]}, geometry=pts, crs=32642).to_crs(4326)
+            webp = Path(lstk.cpath(cfg, cfg["web_data_dir"]))
+            webp.mkdir(parents=True, exist_ok=True)
+            gp.to_file(webp / "paths.geojson", driver="GeoJSON", COORDINATE_PRECISION=5)
     (work / "road_check.json").write_text(json.dumps(rc, indent=1), encoding="utf-8")
     web = Path(lstk.cpath(cfg, cfg["web_data_dir"]))
     web.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,1075 @@
+{
+ "_note": "Draft Russian strings. reviewed=false means the string has NOT been checked by a Russian speaker. Set reviewed to true after review. The UN map disclaimer should be checked against the official UN Russian wording.",
+ "app.title": {
+  "text": "Тестовый сайт: снежные лавины Варзобского ущелья",
+  "reviewed": false
+ },
+ "app.subtitle": {
+  "text": "Зоны зарождения лавин, зоны выноса и подверженные объекты на автодороге Душанбе-Худжанд",
+  "reviewed": false
+ },
+ "app.tag": {
+  "text": "Демо. Не система оповещения",
+  "reviewed": false
+ },
+ "nav.methodology": {
+  "text": "Методика и источники данных",
+  "reviewed": false
+ },
+ "nav.query": {
+  "text": "Запрос",
+  "reviewed": false
+ },
+ "nav.layers": {
+  "text": "Слои",
+  "reviewed": false
+ },
+ "nav.map": {
+  "text": "Вернуться к карте",
+  "reviewed": false
+ },
+ "banner.synthetic": {
+  "text": "СИНТЕТИЧЕСКИЕ ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ. Рельеф, слои опасности и объекты созданы компьютером как условный пример и не отражают реальную обстановку.",
+  "reviewed": false
+ },
+ "banner.ru_unreviewed": {
+  "text": "Русский текст интерфейса является черновиком и ещё не проверен русскоязычным редактором.",
+  "reviewed": false
+ },
+ "query.title": {
+  "text": "Запрос по объектам под угрозой",
+  "reviewed": false
+ },
+ "query.region": {
+  "text": "Область или район",
+  "reviewed": false
+ },
+ "query.asset": {
+  "text": "Тип объекта",
+  "reviewed": false
+ },
+ "query.hazard": {
+  "text": "Слой опасности",
+  "reviewed": false
+ },
+ "query.minclass": {
+  "text": "Минимальный класс зарождения",
+  "reviewed": false
+ },
+ "query.run": {
+  "text": "Выполнить запрос",
+  "reviewed": false
+ },
+ "query.reset": {
+  "text": "Сбросить",
+  "reviewed": false
+ },
+ "query.allarea": {
+  "text": "Вся обработанная территория",
+  "reviewed": false
+ },
+ "query.adm1": {
+  "text": "Области (ADM1)",
+  "reviewed": false
+ },
+ "query.adm2": {
+  "text": "Районы (ADM2)",
+  "reviewed": false
+ },
+ "asset.all": {
+  "text": "Все объекты",
+  "reviewed": false
+ },
+ "asset.road": {
+  "text": "Дороги",
+  "reviewed": false
+ },
+ "asset.bridge": {
+  "text": "Мосты",
+  "reviewed": false
+ },
+ "asset.hospital": {
+  "text": "Больницы",
+  "reviewed": false
+ },
+ "asset.clinic": {
+  "text": "Поликлиники и медпункты",
+  "reviewed": false
+ },
+ "asset.school": {
+  "text": "Школы",
+  "reviewed": false
+ },
+ "asset.energy": {
+  "text": "Объекты энергетики",
+  "reviewed": false
+ },
+ "assettype.road": {
+  "text": "Дорога",
+  "reviewed": false
+ },
+ "assettype.bridge": {
+  "text": "Мост",
+  "reviewed": false
+ },
+ "assettype.hospital": {
+  "text": "Больница",
+  "reviewed": false
+ },
+ "assettype.clinic": {
+  "text": "Поликлиника или медпункт",
+  "reviewed": false
+ },
+ "assettype.school": {
+  "text": "Школа",
+  "reviewed": false
+ },
+ "assettype.energy": {
+  "text": "Объект энергетики",
+  "reviewed": false
+ },
+ "hazard.any": {
+  "text": "Класс зарождения или любая зона выноса",
+  "reviewed": false
+ },
+ "hazard.susceptibility": {
+  "text": "Класс потенциала зарождения",
+  "reviewed": false
+ },
+ "hazard.debris_flow": {
+  "text": "Зона выноса крупных лавин",
+  "reviewed": false
+ },
+ "hazard.mudflow": {
+  "text": "Любая зона выноса лавин",
+  "reviewed": false
+ },
+ "class.1": {
+  "text": "1 Очень низкий",
+  "reviewed": false
+ },
+ "class.2": {
+  "text": "2 Низкий",
+  "reviewed": false
+ },
+ "class.3": {
+  "text": "3 Средний",
+  "reviewed": false
+ },
+ "class.4": {
+  "text": "4 Высокий",
+  "reviewed": false
+ },
+ "class.5": {
+  "text": "5 Очень высокий",
+  "reviewed": false
+ },
+ "results.title": {
+  "text": "Результаты",
+  "reviewed": false
+ },
+ "results.empty": {
+  "text": "Задайте фильтры и нажмите «Выполнить запрос». Найденные объекты появятся в этом списке и будут выделены на карте.",
+  "reviewed": false
+ },
+ "results.csv": {
+  "text": "Копировать CSV",
+  "reviewed": false
+ },
+ "results.count": {
+  "text": "объектов: {n}",
+  "reviewed": false
+ },
+ "results.none": {
+  "text": "Нет объектов, соответствующих этим фильтрам.",
+  "reviewed": false
+ },
+ "results.summary": {
+  "text": "Найдено объектов: {n}. Дороги в списке: всего {km} км, под угрозой {kmx} км.",
+  "reviewed": false
+ },
+ "results.truncated": {
+  "text": "В таблице показаны первые {n} строк; файл CSV содержит все строки.",
+  "reviewed": false
+ },
+ "col.name": {
+  "text": "Название",
+  "reviewed": false
+ },
+ "col.type": {
+  "text": "Тип",
+  "reviewed": false
+ },
+ "col.district": {
+  "text": "Район",
+  "reviewed": false
+ },
+ "col.class": {
+  "text": "Макс. класс зарождения",
+  "reviewed": false
+ },
+ "col.runout": {
+  "text": "Вынос",
+  "reviewed": false
+ },
+ "col.km": {
+  "text": "км",
+  "reviewed": false
+ },
+ "runout.df": {
+  "text": "крупный очаг",
+  "reviewed": false
+ },
+ "runout.mf": {
+  "text": "малый очаг",
+  "reviewed": false
+ },
+ "llm.title": {
+  "text": "Сводка ИИ (необязательно)",
+  "reviewed": false
+ },
+ "llm.summarise": {
+  "text": "Составить сводку с помощью ИИ",
+  "reviewed": false
+ },
+ "llm.provider": {
+  "text": "Провайдер",
+  "reviewed": false
+ },
+ "llm.key": {
+  "text": "Ваш ключ API",
+  "reviewed": false
+ },
+ "llm.save": {
+  "text": "Использовать в этом сеансе",
+  "reviewed": false
+ },
+ "llm.clear": {
+  "text": "Удалить ключ",
+  "reviewed": false
+ },
+ "llm.note": {
+  "text": "Ключ хранится только в этой вкладке браузера (sessionStorage) и отправляется только вместе с запросом на сводку. ИИ получает таблицу результатов и составляет краткое описание. Он не создаёт и не изменяет данные карты.",
+  "reviewed": false
+ },
+ "llm.haskey": {
+  "text": "Ключ сохранён на время этого сеанса.",
+  "reviewed": false
+ },
+ "llm.nokey": {
+  "text": "Ключ не сохранён.",
+  "reviewed": false
+ },
+ "llm.working": {
+  "text": "Запрашивается сводка…",
+  "reviewed": false
+ },
+ "llm.generated": {
+  "text": "Сводка составлена ИИ по таблице выше. Сверьте её с таблицей. Данные карты созданы без участия ИИ.",
+  "reviewed": false
+ },
+ "llm.error": {
+  "text": "Не удалось получить сводку.",
+  "reviewed": false
+ },
+ "district.title": {
+  "text": "Сводка по району",
+  "reviewed": false
+ },
+ "district.select": {
+  "text": "Административная единица",
+  "reviewed": false
+ },
+ "district.choose": {
+  "text": "Выберите единицу",
+  "reviewed": false
+ },
+ "district.none": {
+  "text": "Выберите область или район в списке либо щёлкните район на карте.",
+  "reviewed": false
+ },
+ "district.partial": {
+  "text": "Обработанная территория покрывает только {pct}% этого района. Итоги относятся к покрытой части.",
+  "reviewed": false
+ },
+ "district.roads": {
+  "text": "Длина дорог по классу зарождения (км)",
+  "reviewed": false
+ },
+ "district.roadclass": {
+  "text": "Класс дороги",
+  "reviewed": false
+ },
+ "district.road_total": {
+  "text": "Дороги, всего",
+  "reviewed": false
+ },
+ "district.road_exposed": {
+  "text": "Дороги под угрозой",
+  "reviewed": false
+ },
+ "district.road_df": {
+  "text": "Дороги в зоне выноса крупных лавин",
+  "reviewed": false
+ },
+ "district.road_mf": {
+  "text": "Дороги в любой зоне выноса лавин",
+  "reviewed": false
+ },
+ "district.facilities": {
+  "text": "Объекты под угрозой",
+  "reviewed": false
+ },
+ "district.x_of_y": {
+  "text": "{x} из {y}",
+  "reviewed": false
+ },
+ "district.population": {
+  "text": "Население и здания",
+  "reviewed": false
+ },
+ "district.pop_total": {
+  "text": "Население, всего",
+  "reviewed": false
+ },
+ "district.pop_exposed": {
+  "text": "Население под угрозой",
+  "reviewed": false
+ },
+ "district.pop_df": {
+  "text": "Население в зоне выноса крупных лавин",
+  "reviewed": false
+ },
+ "district.pop_mf": {
+  "text": "Население в любой зоне выноса лавин",
+  "reviewed": false
+ },
+ "district.bld": {
+  "text": "Здания под угрозой",
+  "reviewed": false
+ },
+ "district.exposed_def": {
+  "text": "Подверженный означает: наибольший класс зарождения {c} или выше либо расположение в зоне выноса лавин.",
+  "reviewed": false
+ },
+ "roadgroup.primary": {
+  "text": "Магистральные и главные",
+  "reviewed": false
+ },
+ "roadgroup.secondary": {
+  "text": "Второстепенные",
+  "reviewed": false
+ },
+ "roadgroup.tertiary": {
+  "text": "Местные",
+  "reviewed": false
+ },
+ "roadgroup.other": {
+  "text": "Прочие",
+  "reviewed": false
+ },
+ "disc.head": {
+  "text": "Прочтите перед использованием.",
+  "reviewed": false
+ },
+ "disc.body": {
+  "text": "Это исследовательский тест на основе глобальных открытых данных и одного неопубликованного каталога автодороги. Классы показывают, где рельеф позволяет лавинам зарождаться и двигаться; о текущем состоянии снега они ничего не говорят. Не используйте его для решений о поездках, лавинного предупреждения или проектирования объектов. Следуйте указаниям Агентства по гидрометеорологии и КЧС и ГО.",
+  "reviewed": false
+ },
+ "layers.title": {
+  "text": "Управление слоями",
+  "reviewed": false
+ },
+ "layers.outdoors": {
+  "text": "Рельеф",
+  "reviewed": false
+ },
+ "layers.satellite": {
+  "text": "Спутник",
+  "reviewed": false
+ },
+ "layers.opacity": {
+  "text": "Непрозрачность",
+  "reviewed": false
+ },
+ "layers.lahar": {
+  "text": "Вулканические лахары (отключено: в Таджикистане нет голоценовых вулканов)",
+  "reviewed": false
+ },
+ "layer.susceptibility": {
+  "text": "Потенциал зарождения",
+  "reviewed": false
+ },
+ "layer.runout": {
+  "text": "Зоны выноса лавин",
+  "reviewed": false
+ },
+ "layer.roads": {
+  "text": "Дороги по максимальному классу",
+  "reviewed": false
+ },
+ "layer.facilities": {
+  "text": "Социальные объекты и энергетика",
+  "reviewed": false
+ },
+ "layer.adm2": {
+  "text": "Границы районов",
+  "reviewed": false
+ },
+ "layer.inventory": {
+  "text": "Участки дороги из каталога ИВП ГЭ",
+  "reviewed": false
+ },
+ "legend.title": {
+  "text": "Условные обозначения",
+  "reviewed": false
+ },
+ "legend.susceptibility": {
+  "text": "Класс потенциала зарождения",
+  "reviewed": false
+ },
+ "legend.notdrawn": {
+  "text": "(не отображается)",
+  "reviewed": false
+ },
+ "legend.runout": {
+  "text": "Зоны выноса лавин (угол пробега 22°)",
+  "reviewed": false
+ },
+ "legend.debris_flow": {
+  "text": "Вынос из очагов площадью от 0,05 км2",
+  "reviewed": false
+ },
+ "legend.mudflow": {
+  "text": "Дополнительный вынос из меньших очагов",
+  "reviewed": false
+ },
+ "legend.assets": {
+  "text": "Объекты",
+  "reviewed": false
+ },
+ "legend.exposed": {
+  "text": "Чёрный контур: объект под угрозой",
+  "reviewed": false
+ },
+ "legend.roads": {
+  "text": "Дорога окрашена по максимальному классу",
+  "reviewed": false
+ },
+ "legend.highlight": {
+  "text": "Результат запроса",
+  "reviewed": false
+ },
+ "foot.demo": {
+  "text": "Только демонстрация.",
+  "reviewed": false
+ },
+ "foot.official": {
+  "text": "В чрезвычайной ситуации следуйте официальным указаниям.",
+  "reviewed": false
+ },
+ "un.disclaimer": {
+  "text": "Границы и названия, показанные на этой карте, а также используемые на ней обозначения не означают официального одобрения или признания со стороны Организации Объединенных Наций.",
+  "reviewed": false
+ },
+ "error.data": {
+  "text": "Не удалось загрузить файлы данных. Проверьте параметр dataBaseUrl в файле config.js.",
+  "reviewed": false
+ },
+ "map.nolib": {
+  "text": "Не удалось загрузить картографическую библиотеку. Форма запроса и таблицы продолжают работать.",
+  "reviewed": false
+ },
+ "map.notoken": {
+  "text": "Токен Mapbox не задан. Скопируйте config.example.js в config.js и укажите свой публичный токен. Форма запроса и таблицы работают и без карты.",
+  "reviewed": false
+ },
+ "map.failed": {
+  "text": "Не удалось запустить карту.",
+  "reviewed": false
+ },
+ "map.attribution": {
+  "text": "Слои опасности: демо, см. «Методика». Дороги и объекты © участники OpenStreetMap (ODbL). Объекты энергетики: Global Energy Monitor (CC BY 4.0). Рельеф: Copernicus DEM. Границы: geoBoundaries.",
+  "reviewed": false
+ },
+ "popup.maxclass": {
+  "text": "Наибольший класс зарождения",
+  "reviewed": false
+ },
+ "popup.df": {
+  "text": "В зоне выноса крупных лавин",
+  "reviewed": false
+ },
+ "popup.mf": {
+  "text": "В любой зоне выноса лавин",
+  "reviewed": false
+ },
+ "popup.length": {
+  "text": "Длина",
+  "reviewed": false
+ },
+ "popup.length_exposed": {
+  "text": "Длина под угрозой",
+  "reviewed": false
+ },
+ "popup.status": {
+  "text": "Статус",
+  "reviewed": false
+ },
+ "popup.capacity": {
+  "text": "Мощность",
+  "reviewed": false
+ },
+ "popup.district": {
+  "text": "Район",
+  "reviewed": false
+ },
+ "popup.unnamed": {
+  "text": "Без названия",
+  "reviewed": false
+ },
+ "popup.source": {
+  "text": "Источник",
+  "reviewed": false
+ },
+ "yes": {
+  "text": "Да",
+  "reviewed": false
+ },
+ "no": {
+  "text": "Нет",
+  "reviewed": false
+ },
+ "meth.title": {
+  "text": "Методика и источники данных",
+  "reviewed": false
+ },
+ "meth.status_head": {
+  "text": "Только демонстрация.",
+  "reviewed": false
+ },
+ "meth.status_body": {
+  "text": "Этот сайт является технической демонстрацией. Его нельзя использовать для оперативного раннего оповещения, планирования эвакуации, выдачи разрешений на землепользование или инженерных решений по конкретным участкам. Официальные бюллетени и указания национальных органов всегда имеют приоритет.",
+  "reviewed": false
+ },
+ "meth.h_layers": {
+  "text": "Что показывают слои",
+  "reviewed": false
+ },
+ "meth.layer_sus": {
+  "text": "Подверженность зон зарождения (5 классов): относительный индекс того, насколько рельеф, растительный покров, почвы, режим осадков и сейсмические условия благоприятствуют нарушению устойчивости склонов. Границы классов заданы квантилями по обработанной территории, поэтому класс является относительным для этой территории.",
+  "reviewed": false
+ },
+ "meth.layer_run": {
+  "text": "Зоны выноса: ячейки, которых может достичь грязекаменный сель (угол пути 11 градусов) или грязевой сель (угол пути 7 градусов), начавшийся в ячейке зарождения. Они рассчитаны путём трассировки потока вниз по склону на цифровой модели рельефа до достижения энергетического предела.",
+  "reviewed": false
+ },
+ "meth.layer_exp": {
+  "text": "Экспозиция: для каждой дороги, моста, больницы, поликлиники, школы и объекта энергетики указаны максимальный класс подверженности в месте расположения и попадание в зону выноса. Сводки по районам дополнены численностью населения и количеством зданий.",
+  "reviewed": false
+ },
+ "meth.h_method": {
+  "text": "Краткое описание методики",
+  "reviewed": false
+ },
+ "meth.m1": {
+  "text": "Исходные данные экспортируются из Google Earth Engine или загружаются у поставщиков и приводятся к единой сетке (UTM, зона 42N; 30 м для пилотного района, 90 м для страны).",
+  "reviewed": false
+ },
+ "meth.m2": {
+  "text": "Каждый фактор оценивается по шкале от 0 до 1. Индекс равен взвешенной сумме оценок, умноженной на коэффициент уклона, который растёт от 0 при 10 градусах до 1 при 30 градусах.",
+  "reviewed": false
+ },
+ "meth.m3": {
+  "text": "Ячейки зарождения селей должны иметь уклон не менее 15 градусов, площадь водосбора не менее 0,01 км2, уклон выше кривой «уклон – площадь», вогнутую плановую кривизну и класс подверженности 3 или выше.",
+  "reviewed": false
+ },
+ "meth.m4": {
+  "text": "Поток из ячеек зарождения трассируется по правилу множественных направлений стока. Движение прекращается там, где энергетическая линия с выбранным углом пути пересекает поверхность; скорость ограничена 15 м/с.",
+  "reviewed": false
+ },
+ "meth.m5": {
+  "text": "Объекты накладываются на две сетки опасности. Объект считается находящимся под угрозой, если его максимальный класс равен 4 или 5 либо если он расположен в зоне выноса.",
+  "reviewed": false
+ },
+ "meth.params_note": {
+  "text": "Все веса и пороговые значения с указанием источника и статуса проверки приведены в файлах docs/METHODOLOGY.md и processing/params.json проектного пакета. Значения с пометкой UNVERIFIED являются исходными экспертными оценками и требуют калибровки.",
+  "reviewed": false
+ },
+ "meth.h_build": {
+  "text": "Текущая сборка",
+  "reviewed": false
+ },
+ "meth.build_none": {
+  "text": "Манифест данных не найден.",
+  "reviewed": false
+ },
+ "meth.b_name": {
+  "text": "Набор данных",
+  "reviewed": false
+ },
+ "meth.b_date": {
+  "text": "Дата создания",
+  "reviewed": false
+ },
+ "meth.b_synth": {
+  "text": "Синтетические демонстрационные данные",
+  "reviewed": false
+ },
+ "meth.b_cell": {
+  "text": "Размер ячейки",
+  "reviewed": false
+ },
+ "meth.b_factors": {
+  "text": "Использованные факторы и веса",
+  "reviewed": false
+ },
+ "meth.b_missing": {
+  "text": "Отсутствующие факторы",
+  "reviewed": false
+ },
+ "meth.b_nonemissing": {
+  "text": "нет",
+  "reviewed": false
+ },
+ "meth.b_routing": {
+  "text": "Параметры расчёта зон выноса",
+  "reviewed": false
+ },
+ "meth.b_auc": {
+  "text": "Проверка (AUC, 95%-й интервал)",
+  "reviewed": false
+ },
+ "meth.b_auc_na": {
+  "text": "не приводится: на сетке только {n} точек каталога",
+  "reviewed": false
+ },
+ "meth.b_auc_none": {
+  "text": "каталог не задан",
+  "reviewed": false
+ },
+ "meth.h_sources": {
+  "text": "Источники данных, лицензии и указание авторства",
+  "reviewed": false
+ },
+ "meth.col_dataset": {
+  "text": "Набор данных",
+  "reviewed": false
+ },
+ "meth.col_use": {
+  "text": "Назначение",
+  "reviewed": false
+ },
+ "meth.col_licence": {
+  "text": "Лицензия",
+  "reviewed": false
+ },
+ "meth.licence_note": {
+  "text": "Два набора исходных данных распространяются с условием некоммерческого использования (GEM Global Seismic Hazard Map; MERIT Hydro в варианте CC BY-NC), ещё два содержат условие «с сохранением условий» (ShareAlike). Сайт должен оставаться некоммерческим; перед дальнейшим распространением производных слоёв проверьте их лицензию.",
+  "reviewed": false
+ },
+ "meth.h_limits": {
+  "text": "Основные ограничения",
+  "reviewed": false
+ },
+ "meth.l1": {
+  "text": "Веса являются исходными экспертными оценками и не калибровались по национальному каталогу оползней.",
+  "reviewed": false
+ },
+ "meth.l2": {
+  "text": "Глобальные данные об осадках и почвах имеют грубое разрешение и ненадёжны в высокогорье. Снеготаяние, таяние мерзлоты и прорывы ледниковых озёр, вызывающие многие сели на Памире, не моделируются.",
+  "reviewed": false
+ },
+ "meth.l3": {
+  "text": "Модели рельефа с разрешением 30 м и 90 м не отображают русла, мосты, насыпи и защитные сооружения, поэтому зоны выноса являются ориентировочными.",
+  "reviewed": false
+ },
+ "meth.l4": {
+  "text": "Данные OpenStreetMap в сельских районах Таджикистана неполны. Объект, отсутствующий на карте, также может находиться под угрозой.",
+  "reviewed": false
+ },
+ "meth.l5": {
+  "text": "Слои показывают, где нарушение устойчивости склонов относительно более или менее вероятно. Они не содержат сведений о времени события и его масштабе.",
+  "reviewed": false
+ },
+ "src.dem": {
+  "text": "Высоты, уклон, кривизна, трассировка стока",
+  "reviewed": false
+ },
+ "src.upa": {
+  "text": "Площадь водосбора выше по течению",
+  "reviewed": false
+ },
+ "src.lc": {
+  "text": "Земной покров",
+  "reviewed": false
+ },
+ "src.soil": {
+  "text": "Косвенный показатель почв",
+  "reviewed": false
+ },
+ "src.rain": {
+  "text": "Среднегодовые осадки и 99-й процентиль суточных осадков",
+  "reviewed": false
+ },
+ "src.pga": {
+  "text": "Пиковое ускорение грунта",
+  "reviewed": false
+ },
+ "src.faults": {
+  "text": "Расстояние до активных разломов",
+  "reviewed": false
+ },
+ "src.nasa": {
+  "text": "Проверка и сравнение",
+  "reviewed": false
+ },
+ "src.gem": {
+  "text": "Электростанции, гидроэнергетика, трубопроводы",
+  "reviewed": false
+ },
+ "src.osm": {
+  "text": "Дороги, мосты, больницы, поликлиники, школы",
+  "reviewed": false
+ },
+ "src.bld": {
+  "text": "Контуры зданий",
+  "reviewed": false
+ },
+ "src.pop": {
+  "text": "Население",
+  "reviewed": false
+ },
+ "src.adm": {
+  "text": "Административные единицы (по данным OpenStreetMap)",
+  "reviewed": false
+ },
+ "src.gvp": {
+  "text": "Проверка наличия голоценовых вулканов (для Таджикистана не указаны)",
+  "reviewed": false
+ },
+ "src.mapbox": {
+  "text": "Картографическая основа",
+  "reviewed": false
+ },
+ "results.copied": {
+  "text": "CSV скопирован",
+  "reviewed": false
+ },
+ "results.copyfail": {
+  "text": "Копирование заблокировано",
+  "reviewed": false
+ },
+ "foot.preview": {
+  "text": "Тестовая версия: Варзобское ущелье, 38,70-39,25 с.ш., 68,55-69,05 в.д. Модель лавин только по рельефу, без калибровки; см. Методологию.",
+  "reviewed": false
+ },
+ "report.card": {
+  "text": "Отчёт о подверженности территории",
+  "reviewed": false
+ },
+ "report.area": {
+  "text": "Территория",
+  "reviewed": false
+ },
+ "report.draw": {
+  "text": "Нарисовать прямоугольник на карте",
+  "reviewed": false
+ },
+ "report.draw_hint": {
+  "text": "Щёлкните по карте, чтобы задать первый угол прямоугольника.",
+  "reviewed": false
+ },
+ "report.draw_hint2": {
+  "text": "Щёлкните противоположный угол.",
+  "reviewed": false
+ },
+ "report.draw_first": {
+  "text": "Сначала нарисуйте прямоугольник на карте.",
+  "reviewed": false
+ },
+ "report.drawn_ok": {
+  "text": "Прямоугольник задан (З, Ю, В, С): {b}",
+  "reviewed": false
+ },
+ "report.area_drawn": {
+  "text": "Прямоугольник на карте",
+  "reviewed": false
+ },
+ "report.area_box": {
+  "text": "Прямоугольник (З, Ю, В, С) {b}",
+  "reviewed": false
+ },
+ "report.run": {
+  "text": "Сформировать отчёт",
+  "reviewed": false
+ },
+ "report.assump": {
+  "text": "Стоимость и численность людей (необязательно)",
+  "reviewed": false
+ },
+ "report.assump_intro": {
+  "text": "Необязательно. Оставьте пустым, чтобы получить только данные о подверженности. Значения являются вашими допущениями; сайт их не задаёт. Ущерб = стоимость x доля ущерба для уровня. Пострадавшие = число людей x доля пострадавших для уровня. Сохраняется только в этом браузере.",
+  "reviewed": false
+ },
+ "report.value_usd": {
+  "text": "Стоимость (долл. США)",
+  "reviewed": false
+ },
+ "report.people": {
+  "text": "Число людей",
+  "reviewed": false
+ },
+ "report.per_km": {
+  "text": "(на км)",
+  "reviewed": false
+ },
+ "report.level": {
+  "text": "Уровень подверженности",
+  "reviewed": false
+ },
+ "report.damage_pct": {
+  "text": "Доля ущерба (% стоимости)",
+  "reviewed": false
+ },
+ "report.casualty_pct": {
+  "text": "Доля пострадавших (% людей)",
+  "reviewed": false
+ },
+ "report.overrides": {
+  "text": "Значения по объектам (CSV: asset_id, value_usd, people)",
+  "reviewed": false
+ },
+ "report.overrides_n": {
+  "text": "Загружено значений по объектам: {n}. Они заменяют значения по типу для этих объектов.",
+  "reviewed": false
+ },
+ "report.overrides_err": {
+  "text": "Файл не прочитан: {e}",
+  "reviewed": false
+ },
+ "report.clear": {
+  "text": "Очистить все значения",
+  "reviewed": false
+ },
+ "report.title": {
+  "text": "Отчёт о подверженности лавинной опасности",
+  "reviewed": false
+ },
+ "report.date": {
+  "text": "Дата",
+  "reviewed": false
+ },
+ "report.data": {
+  "text": "параметры модели {v}",
+  "reviewed": false
+ },
+ "report.caveat": {
+  "text": "Тестовая версия на основе глобальных открытых данных и некалиброванной модели рельефа. Уровни показывают, куда рельеф позволяет лавинам дойти, а не как часто. Их нельзя использовать для решений о поездках, предупреждения или на уровне объекта.",
+  "reviewed": false
+ },
+ "report.levels_h": {
+  "text": "Объекты по уровню подверженности",
+  "reviewed": false
+ },
+ "report.levels_rule": {
+  "text": "Правило уровня: 4 Очень высокий = в зоне выноса из очага площадью от 0,05 км2 или класс зарождения 5; 3 Высокий = класс 4 или только в зоне выноса малых очагов; 2 Умеренный = класс 3; 1 Низкий = класс 2 или ниже вне зон выноса. Для точечных объектов класс является наибольшим в окне 3 x 3 ячейки (около 90 м); для дорог это наибольший класс вдоль участка.",
+  "reviewed": false
+ },
+ "report.total": {
+  "text": "Всего",
+  "reviewed": false
+ },
+ "report.km": {
+  "text": "км",
+  "reviewed": false
+ },
+ "report.road_note": {
+  "text": "Дороги учитываются по длине. Участок дороги получает уровень своей наиболее подверженной части, поэтому длина по уровням завышает подверженную длину.",
+  "reviewed": false
+ },
+ "report.val_h": {
+  "text": "Возможный ущерб и пострадавшие (допущения пользователя)",
+  "reviewed": false
+ },
+ "report.val_none": {
+  "text": "Значения не введены. Откройте 'Стоимость и численность людей', чтобы задать стоимость объектов в долл. США, число людей и доли ущерба и пострадавших по уровням.",
+  "reviewed": false
+ },
+ "report.damage_usd": {
+  "text": "Возможный ущерб (долл. США)",
+  "reviewed": false
+ },
+ "report.casualties": {
+  "text": "Возможные пострадавшие",
+  "reviewed": false
+ },
+ "report.val_note": {
+  "text": "Ущерб рассчитан для {a} из {n} объектов, пострадавшие для {b} из {n}; объекты без введённых значений исключены. Расчёт предполагает, что опасность затрагивает все объекты одновременно, поэтому это верхняя оценка для скрининга, а не ожидаемый годовой ущерб.",
+  "reviewed": false
+ },
+ "report.top_h": {
+  "text": "Наиболее подверженные объекты (первые {n})",
+  "reviewed": false
+ },
+ "report.none": {
+  "text": "На этой территории объектов нет.",
+  "reviewed": false
+ },
+ "report.sources": {
+  "text": "Источники: объекты из OpenStreetMap (ODbL); рельеф Copernicus GLO-30; растительность ESA WorldCover; модель лавин из тестового расчёта сайта. См. раздел 'Методология'.",
+  "reviewed": false
+ },
+ "report.print": {
+  "text": "Печать или сохранение в PDF",
+  "reviewed": false
+ },
+ "report.dl_html": {
+  "text": "Скачать HTML",
+  "reviewed": false
+ },
+ "report.dl_csv": {
+  "text": "Скачать CSV (все объекты)",
+  "reviewed": false
+ },
+ "report.close": {
+  "text": "Закрыть",
+  "reviewed": false
+ },
+ "level.1": {
+  "text": "1 Низкий",
+  "reviewed": false
+ },
+ "level.2": {
+  "text": "2 Умеренный",
+  "reviewed": false
+ },
+ "level.3": {
+  "text": "3 Высокий",
+  "reviewed": false
+ },
+ "level.4": {
+  "text": "4 Очень высокий",
+  "reviewed": false
+ },
+ "report.val_noarea": {
+  "text": "Значения введены, но ни одно не применимо к объектам этой территории: проверьте, что для каждого типа объектов здесь задана стоимость или число людей и что для его уровня задана доля ущерба или пострадавших.",
+  "reviewed": false
+ },
+ "nav.other": {
+  "text": "Сайт по оползням",
+  "reviewed": false
+ },
+ "road.title": {
+  "text": "Проверка по каталогу лавинных очагов ИВП ГЭ",
+  "reviewed": false
+ },
+ "road.loading": {
+  "text": "Загрузка проверки по дороге.",
+  "reviewed": false
+ },
+ "road.missing": {
+  "text": "Файл проверки по дороге для этой версии не найден.",
+  "reviewed": false
+ },
+ "road.intro": {
+  "text": "Две характеристики по участкам в сравнении с числом лавинных очагов на 1 км по данным ИВП ГЭ: доля дороги M34 (45 м с каждой стороны) в моделируемой зоне выноса и число моделируемых путей, выходящих на дорогу.",
+  "reviewed": false
+ },
+ "road.km": {
+  "text": "Км дороги",
+  "reviewed": false
+ },
+ "road.ref": {
+  "text": "Очагов на 1 км (ИВП ГЭ)",
+  "reviewed": false
+ },
+ "road.share_large": {
+  "text": "В выносе крупных",
+  "reviewed": false
+ },
+ "road.share_any": {
+  "text": "В любом выносе",
+  "reviewed": false
+ },
+ "road.d8": {
+  "text": "Пробные очаги на 1 км",
+  "reviewed": false
+ },
+ "road.rho_large": {
+  "text": "Ранговая корреляция по км, доля крупных",
+  "reviewed": false
+ },
+ "road.rho_any": {
+  "text": "Ранговая корреляция по км, любой вынос",
+  "reviewed": false
+ },
+ "road.rho_d8": {
+  "text": "Ранговая корреляция по км, пробные очаги",
+  "reviewed": false
+ },
+ "road.caveat": {
+  "text": "Источник: один неопубликованный текст ИВП ГЭ (Пиров); км 49-57 не оцениваются. Километраж задан от южного портала туннеля Истиклол как км 74 (смещение {off} км). Это первая проверка, а не валидация.",
+  "reviewed": false
+ },
+ "ameth.h_layers": {
+  "text": "Что показывают слои",
+  "reviewed": false
+ },
+ "ameth.layers1": {
+  "text": "Потенциал зарождения (классы 2-5): рельеф, где могут зарождаться снежные доски. Класс 5 = склоны 30-45 градусов на связанных участках от 0,05 км2; класс 4 = 30-45 градусов на меньших участках или 45-60 градусов; класс 3 = 28-30 градусов; класс 2 = 25-28 градусов. Ячейки ниже 1 500 м, под лесом, застройкой или водой исключены.",
+  "reviewed": false
+ },
+ "ameth.layers2": {
+  "text": "Зоны выноса: ячейки, которых достигает поток, направленный вниз по склону от ячеек классов 4 и 5, пока энергетическая линия с углом пробега 22 градуса не встретит поверхность; скорость ограничена 15 м/с. Тёмный цвет: вынос из очагов класса 5; светлый: дополнительный вынос из меньших очагов.",
+  "reviewed": false
+ },
+ "ameth.layers3": {
+  "text": "Участки дороги из каталога ИВП ГЭ: отрезки M34, для которых текст ИВП ГЭ приводит число лавинных очагов на 1 км. Показаны полосами шириной 120 м для сравнения с моделью.",
+  "reviewed": false
+ },
+ "ameth.h_basis": {
+  "text": "Обоснование параметров",
+  "reviewed": false
+ },
+ "ameth.basis1": {
+  "text": "Диапазоны уклона: статья ИВП ГЭ (Ниязов, Васидов) относит 30-45 градусов к опасным и ссылается на зарождение при 28-50 градусах (McClung, Schaerer 1993). Текст ИВП ГЭ (Пиров) отмечает, что на очень крутых склонах снег сходит небольшими порциями во время снегопада, поэтому 45-60 градусов отнесены к классу 4, а не 5.",
+  "reviewed": false
+ },
+ "ameth.basis2": {
+  "text": "Ограничение скорости: текст ИВП ГЭ приводит 10-15 м/с для лавин свежевыпавшего снега и 5-8 м/с для весенних лавин в бассейне Варзоба. Угол пробега 22 градуса, нижний предел 1 500 м и порог 0,05 км2 являются решениями проекта (НЕ ПРОВЕРЕНО); проверка по дороге 6 декабря 2026 г. дала ту же картину при углах 18-26 градусов.",
+  "reviewed": false
+ },
+ "ameth.basis3": {
+  "text": "Маршрутизация использует тот же код энергетической линии, что и сайт по оползням (многонаправленный сток, показатель Холмгрена 4, по Horton et al. 2013). Flow-Py (D'Amboise et al. 2022) и AutoATES v2.0 (Toft et al. 2024) являются открытыми инструментами для следующего сравнения.",
+  "reviewed": false
+ },
+ "ameth.h_road": {
+  "text": "Проверка по дороге",
+  "reviewed": false
+ },
+ "ameth.h_limits": {
+  "text": "Основные ограничения",
+  "reviewed": false
+ },
+ "ameth.l1": {
+  "text": "Данные о снеге не используются. Слои показывают, где рельеф допускает лавины, а не их повторяемость или текущую опасность.",
+  "reviewed": false
+ },
+ "ameth.l2": {
+  "text": "Единственный источник для сравнения является неопубликованным текстом; он не сверен с датированными событиями, спутниковыми отложениями или реестром очагов Агентства по гидрометеорологии.",
+  "reviewed": false
+ },
+ "ameth.l3": {
+  "text": "Модель рельефа 30 м не различает лога уже примерно 60 м, противолавинные галереи и защитные сооружения.",
+  "reviewed": false
+ },
+ "ameth.h_sources": {
+  "text": "Источники данных",
+  "reviewed": false
+ },
+ "road.paths_note": {
+  "text": "Голубые точки на карте: места выхода моделируемых лавинных путей на дорогу (пробный расчёт по линии наибольшего уклона, площадь очага от 0,05 км2). Число путей лучше согласуется с каталогом, чем доля в зоне выноса, так как почти вся дорога находится в досягаемости какого-либо склона.",
+  "reviewed": false
+ }
+}
