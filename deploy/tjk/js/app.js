@@ -12,7 +12,7 @@
   var LAYER_IDS = {
     susceptibility: ["r-susceptibility"], runout: ["r-runout"],
     roads: ["hl-roads", "roads-case", "roads"], facilities: ["facilities", "hl-points"],
-    adm2: ["adm1-line", "adm2-fill", "adm2-line", "adm2-sel"], inventory: ["inventory"]
+    adm2: ["adm1-line", "adm2-fill", "adm2-line", "adm2-sel"], inventory: ["inventory", "inventory-fill", "inventory-line"]
   };
 
   function esc(s) {
@@ -26,6 +26,7 @@
     data: { facilities: null, roads: null, adm2: null, adm1: null, inventory: null },
     state: {
       base: "outdoors", district: "",
+      classes: { 1: false, 2: true, 3: true, 4: true, 5: true },
       visible: { susceptibility: true, runout: true, roads: true, facilities: true, adm2: true, inventory: false },
       opacity: { susceptibility: 75, runout: 75, roads: 100 },
       highlight: []
@@ -172,9 +173,16 @@
     renderLegend: function () {
       var m = this.manifest, h = "";
       h += '<div class="subh" style="margin-top:0">' + esc(t("legend.susceptibility")) + "</div>";
+      var filt = this.classFilterAvailable();
+      if (filt) { h += '<div class="note" style="margin:0 0 4px">' + esc(t("legend.classfilter")) + "</div>"; }
       for (var c = 5; c >= 1; c--) {
-        h += '<div class="li"><span class="sw" style="background:' + m.class_colors[c - 1] + (c === 1 ? ";opacity:.45" : "") + '"></span>' +
-          esc(t("class." + c)) + (c === 1 ? " " + esc(t("legend.notdrawn")) : "") + "</div>";
+        var drawn = c > 1, sw = '<span class="sw" style="background:' + m.class_colors[c - 1] + (c === 1 ? ";opacity:.45" : "") + '"></span>';
+        if (filt && drawn) {
+          h += '<div class="li"><input type="checkbox" class="clsf" id="clsf-' + c + '" data-c="' + c + '"' + (this.state.classes[c] ? " checked" : "") + ">" +
+            sw + '<label for="clsf-' + c + '">' + esc(t("class." + c)) + "</label></div>";
+        } else {
+          h += '<div class="li">' + sw + esc(t("class." + c)) + (c === 1 ? " " + esc(t("legend.notdrawn")) : "") + "</div>";
+        }
       }
       h += '<div class="subh">' + esc(t("legend.runout")) + "</div>";
       h += '<div class="li"><span class="sw" style="background:' + m.runout_colors.debris_flow + '"></span>' + esc(t("legend.debris_flow")) + "</div>";
@@ -187,6 +195,52 @@
       h += '<div class="li"><span class="ln" style="border-color:#f03b20"></span>' + esc(t("legend.roads")) + "</div>";
       h += '<div class="li"><span class="ln" style="border-color:#00e5ff"></span>' + esc(t("legend.highlight")) + "</div>";
       document.getElementById("legend").innerHTML = h;
+      var self = this;
+      document.querySelectorAll("#legend input.clsf").forEach(function (el) {
+        el.onchange = function () { self.state.classes[+el.getAttribute("data-c")] = el.checked; self.filterClasses(); };
+      });
+    },
+
+    /* Per-class display filter for the susceptibility image: recolours a copy of the palette PNG in a canvas
+       (classes switched off become transparent). Only for image overlays; tiled modes show all classes. */
+    classFilterAvailable: function () {
+      var L = (this.manifest.layers || []).filter(function (x) { return x.id === "susceptibility"; })[0];
+      return !!(L && L.image && (CFG.rasterMode || "image") === "image" && typeof document.createElement("canvas").getContext === "function");
+    },
+
+    filterClasses: function () {
+      var self = this, map = this.map;
+      var L = (this.manifest.layers || []).filter(function (x) { return x.id === "susceptibility"; })[0];
+      if (!map || !L || !map.getSource("r-susceptibility")) { return; }
+      var apply = function () {
+        var o = self._susOrig, out = new ImageData(new Uint8ClampedArray(o.data), o.width, o.height), d = out.data;
+        var off = self.manifest.class_colors.map(function (hex, i) {
+          return self.state.classes[i + 1] ? null : [parseInt(hex.substr(1, 2), 16), parseInt(hex.substr(3, 2), 16), parseInt(hex.substr(5, 2), 16)];
+        }).filter(Boolean);
+        if (off.length) {
+          for (var p = 0; p < d.length; p += 4) {
+            if (!d[p + 3]) { continue; }
+            for (var k = 0; k < off.length; k++) {
+              if (d[p] === off[k][0] && d[p + 1] === off[k][1] && d[p + 2] === off[k][2]) { d[p + 3] = 0; break; }
+            }
+          }
+        }
+        self._susCtx.putImageData(out, 0, 0);
+        map.getSource("r-susceptibility").updateImage({ url: self._susCanvas.toDataURL("image/png"), coordinates: L.image.coordinates });
+      };
+      if (this._susOrig) { apply(); return; }
+      var img = new Image();
+      img.onload = function () {
+        var cv = document.createElement("canvas");
+        cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+        var ctx = cv.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        self._susCanvas = cv; self._susCtx = ctx;
+        self._susOrig = ctx.getImageData(0, 0, cv.width, cv.height);
+        apply();
+      };
+      img.onerror = function () { console.warn("class filter: image not loaded"); };
+      img.src = this.dataUrl(L.image.url);
     },
 
     /* Height of the header plus banner, used by the CSS to place the side panels. */
@@ -361,7 +415,12 @@
       }
       if (d.inventory) {
         src("inventory", { type: "geojson", data: d.inventory });
-        lyr({ id: "inventory", type: "circle", source: "inventory",
+        // points as circles; polygons and lines as outlines (a circle layer would put a dot on every vertex)
+        lyr({ id: "inventory-fill", type: "fill", source: "inventory", filter: ["==", ["geometry-type"], "Polygon"],
+              paint: { "fill-color": "#000", "fill-opacity": 0.12 } });
+        lyr({ id: "inventory-line", type: "line", source: "inventory", filter: ["!=", ["geometry-type"], "Point"],
+              paint: { "line-color": "#000", "line-width": 2, "line-dasharray": [3, 2] } });
+        lyr({ id: "inventory", type: "circle", source: "inventory", filter: ["==", ["geometry-type"], "Point"],
               paint: { "circle-radius": 3.5, "circle-color": "#000", "circle-stroke-color": "#fff", "circle-stroke-width": 1 } });
       }
       if (d.facilities) {

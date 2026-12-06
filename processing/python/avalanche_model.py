@@ -6,22 +6,22 @@ Snow-avalanche release areas and runout for the Varzob gorge test site. Writes t
 
 Author: Oliver Fletcher-Burgess
 
-Release potential (class.tif, 0 = none). Eligible cells: elevation >= 1,500 m, not WorldCover tree cover (10),
-built-up (50) or water (80), slope <= 60 degrees.
-  5  slope 30-45 degrees, in a connected release area of at least 0.05 km2
-  4  slope 30-45 degrees in smaller release areas, or slope 45-60 degrees
-  3  slope 28-30 degrees
-  2  slope 25-28 degrees
-Sources for the bands: Niyazov and Vasidov (IWPHE, unpublished) class 30-45 degrees as dangerous and cite
-McClung and Schaerer (1993) for release at 28-50 degrees; Pirov (IWPHE, unpublished) notes that on very steep
-slopes snow falls in small portions during snowfall, hence class 4 for 45-60 degrees. The 1,500 m floor
-follows the road test of 6 December 2026 (valley floor near 1,550 m at km 45-50). The 0.05 km2 split and the
-class 2-3 bands are UNVERIFIED project choices.
+Release potential (class.tif). A fuzzy release index (0-1) per cell:
+  mu_slope = 1 / (1 + |(slope - 40) / 8|^6)        Cauchy membership, a = 8, b = 3, c = 40
+                                                   (Veitinger et al. 2016, NHESS 16:2211, p. 2214)
+  mu_elev  = 0 at 1,500 m rising linearly to 1 at 2,200 m (snow supply proxy; IWPHE: release from 2,200 m)
+  index    = fuzzy AND of mu_slope and mu_elev (Werners operator, Veitinger et al. 2016, Eqs. 18-19, p. 2218),
+             set to 0 under WorldCover tree cover (10), built-up (50) or water (80).
+Roughness and wind shelter (also in Veitinger et al.) are not used: they need a finer DEM and a wind direction.
+Classes are quantiles of the index over cells with index >= 0.05 (SHARES below, UNVERIFIED project choice),
+so they rank terrain within this box; they are not probabilities.
+  5 Most severe (top 10 %), 4 Moderately severe (next 15 %), 3 Moderate (next 20 %), 2 Low (next 25 %),
+  1 Little to no potential (rest, and index < 0.05).
 
 Runout (runout.tif): energy-line routing from lstk.propagate (multiple flow direction, Holmgren exponent from
 params.json), travel angle ALPHA and velocity cap VMAX.
-  2  reached from class 5 release areas ("large-path runout")
-  1  reached only from class 4 release areas ("small-path runout")
+  2  reached from class 5 release areas of at least 0.05 km2 ("large-path runout")
+  1  reached only from other class 4-5 release cells ("small-path runout")
 ALPHA = 22 degrees is UNVERIFIED (the road test gave the same pattern at 18-26 degrees). VMAX = 15 m/s from
 Pirov (IWPHE): fresh-snow avalanches in the Varzob basin reach 10-15 m/s.
 
@@ -56,20 +56,36 @@ CATALOGUE = [  # IWPHE road sections, paths per km (Pirov, unpublished)
 ]
 
 
+SHARES = (0.10, 0.15, 0.20, 0.25)   # classes 5, 4, 3, 2 as shares of cells with index >= 0.05
+
+
+def release_index(dem, slope, lc):
+    mu_s = 1.0 / (1.0 + np.abs((slope - 40.0) / 8.0) ** 6)
+    mu_e = np.clip((dem - ELEV_MIN) / (2200.0 - ELEV_MIN), 0, 1)
+    lo = np.minimum(mu_s, mu_e)
+    gamma = 1.0 - lo
+    idx = gamma * lo + (1 - gamma) * (mu_s + mu_e) / 2.0
+    idx[np.isin(lc, [10, 50, 80]) | np.isnan(dem) | (dem < ELEV_MIN)] = 0.0
+    return np.nan_to_num(idx, nan=0.0).astype(np.float32)
+
+
 def classify(dem, slope, lc, cs):
     from scipy.ndimage import label
-    valid = ~np.isnan(dem)
-    ok = valid & (dem >= ELEV_MIN) & ~np.isin(lc, [10, 50, 80]) & (slope <= 60)
-    core = ok & (slope >= 30) & (slope <= 45)
-    lab, n = label(core, structure=np.ones((3, 3)))
+    idx = release_index(dem, slope, lc)
+    elig = idx >= 0.05
+    v = np.sort(idx[elig])[::-1]
+    cum = np.cumsum(SHARES)
+    breaks = [float(v[min(len(v) - 1, int(round(c * len(v))) - 1)]) for c in cum] if v.size else [1, 1, 1, 1]
+    cls = np.ones(dem.shape, np.uint8)
+    cls[elig & (idx >= breaks[3])] = 2
+    cls[elig & (idx >= breaks[2])] = 3
+    cls[elig & (idx >= breaks[1])] = 4
+    cls[elig & (idx >= breaks[0])] = 5
+    cls[np.isnan(dem)] = 0
+    lab, n = label(cls == 5, structure=np.ones((3, 3)))
     sizes = np.bincount(lab.ravel()) * cs * cs / 1e6
-    large = core & (sizes[lab] >= LARGE_KM2)
-    cls = np.zeros(dem.shape, np.uint8)
-    cls[ok & (slope >= 25) & (slope < 28)] = 2
-    cls[ok & (slope >= 28) & (slope < 30)] = 3
-    cls[(core & ~large) | (ok & (slope > 45))] = 4
-    cls[large] = 5
-    return cls, int(n), int((sizes[1:] >= LARGE_KM2).sum())
+    large = (cls == 5) & (sizes[lab] >= LARGE_KM2)
+    return cls, idx, large, breaks, int(n), int((sizes[1:] >= LARGE_KM2).sum())
 
 
 def road_check(cfg, raw, runout, prof):
@@ -138,15 +154,16 @@ def main():
     t0 = time.time()
     slope, _, _ = lstk.derivatives(np.where(valid, dem, np.nanmean(dem)), cs, 1)
     slope = np.where(valid, slope, np.nan)
-    cls, n_areas, n_large = classify(dem, slope, lc, cs)
-    counts = {str(c): int((cls == c).sum()) for c in range(2, 6)}
+    cls, idx, large, breaks, n_areas, n_large = classify(dem, slope, lc, cs)
+    counts = {str(c): int((cls == c).sum()) for c in range(1, 6)}
+    lstk.log(f"index breaks for classes 5/4/3/2: {[round(b, 3) for b in breaks]}")
     lstk.log(f"release classes (cells): {counts}; release areas {n_areas}, of which >= {LARGE_KM2} km2: {n_large}")
 
     filled, order, _, _ = lstk.hydrology(dem, cs, R["fill_epsilon_m"]["value"])
     h_max = VMAX ** 2 / (2 * lstk.G)
     tan_a = math.tan(math.radians(ALPHA_DEG))
     expo, minf = float(R["routing"]["holmgren_exponent"]), float(R["min_flow_fraction"]["value"])
-    big = np.flatnonzero((cls == 5).ravel()).astype(np.int64)
+    big = np.flatnonzero(large.ravel()).astype(np.int64)
     allsrc = np.flatnonzero((cls >= 4).ravel()).astype(np.int64)
     reach_big, _, _ = lstk.propagate(filled, order, big, cs, tan_a, h_max, True, expo, minf)
     reach_all, _, _ = lstk.propagate(filled, order, allsrc, cs, tan_a, h_max, True, expo, minf)
@@ -159,11 +176,13 @@ def main():
     lstk.write_grid(str(work / "class.tif"), cls, prof, "uint8", 0)
     lstk.write_grid(str(work / "runout.tif"), run, prof, "uint8", 0)
     lstk.write_grid(str(work / "slope.tif"), slope.astype(np.float32), prof, "float32", -9999.0)
+    lstk.write_grid(str(work / "si.tif"), idx, prof, "float32", -9999.0)
     (work / "susceptibility_meta.json").write_text(json.dumps({
         "author": "Oliver Fletcher-Burgess", "config": cfg.get("name"), "synthetic": False, "hazard": "snow_avalanche",
-        "params_version": "avalanche-0.1.0", "cell_size_m": cs, "crs": str(prof["crs"]),
-        "class_rule": "5: 30-45 deg in release areas >= 0.05 km2; 4: 30-45 deg smaller areas or 45-60 deg; 3: 28-30 deg; "
-                      "2: 25-28 deg; eligible: >= 1,500 m, not tree cover, built-up or water",
+        "params_version": "avalanche-0.2.0", "index_breaks_5_4_3_2": [round(b, 4) for b in breaks],
+        "class_shares": list(SHARES), "cell_size_m": cs, "crs": str(prof["crs"]),
+        "class_rule": "Quantiles of a fuzzy release index (slope membership a=8, b=3, c=40 after Veitinger et al. 2016; "
+                      "elevation ramp 1,500-2,200 m; Werners fuzzy AND); shares 10/15/20/25 % of cells with index >= 0.05",
         "class_cell_counts": counts, "release_areas": n_areas, "release_areas_large": n_large}, indent=2), encoding="utf-8")
     (work / "runout_meta.json").write_text(json.dumps({
         "author": "Oliver Fletcher-Burgess", "routing": "mfd", "holmgren_exponent": expo, "travel_angle_deg": ALPHA_DEG,

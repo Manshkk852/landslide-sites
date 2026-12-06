@@ -145,3 +145,31 @@ table.rp-t td.num,table.rp-t th.num{text-align:right}
   table.rp-t{page-break-inside:auto}table.rp-t tr{page-break-inside:avoid}
 }
 .rp-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* Header in the style of the GOV.UK Design System (MIT-licensed patterns): solid black bar, blue rule,
+   Arial. The GOV.UK crown, wordmark and GDS Transport typeface are not used: they are reserved for
+   government services on gov.uk domains, and this is an independent research site. */
+header{background:#0b0c0c;border-bottom:8px solid #1d70b8;padding:10px 16px 8px;gap:14px;
+  font-family:Arial,"Helvetica Neue",Helvetica,sans-serif}
+header .mark{background:none;border:2px solid #fff;border-radius:0;width:30px;height:30px;font-size:13px;letter-spacing:.02em}
+header h1{font-size:17px;font-weight:700;line-height:1.2;letter-spacing:0}
+header .sub{font-size:13px;color:#fff;opacity:.92}
+header .tag{color:#fff;border:2px solid #fff;border-radius:0;font-weight:700;letter-spacing:.04em;padding:3px 8px}
+header a.nav{color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:1px}
+header a.nav:hover{text-decoration-thickness:3px}
+header a.nav:focus,header button:focus,.lang button:focus{outline:3px solid transparent;background:#fd0;color:#0b0c0c;box-shadow:0 -2px #fd0,0 4px #0b0c0c;text-decoration:none}
+.lang{border:2px solid #fff;border-radius:0}
+.lang button{color:#fff;font-family:Arial,sans-serif;font-size:14px;padding:4px 10px}
+.lang button.on{background:#fff;color:#0b0c0c}
+.iconbtn{border:2px solid #fff;border-radius:0;font-family:Arial,sans-serif;font-weight:700}
+/* phase banner: semi-transparent background, fully opaque text */
+.phase-banner{background:rgba(255,255,255,.72);color:#0b0c0c;font-family:Arial,sans-serif;font-size:14px;line-height:1.35;
+  padding:6px 16px;border-bottom:1px solid rgba(11,12,12,.25)}
+.phase-tag{display:inline-block;background:#1d70b8;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:2px 8px;margin-right:8px;text-transform:uppercase}
+body.doc header{background:#0b0c0c}
+@media (max-width:900px){
+  header h1{font-size:14px}
+  header a.nav{font-size:13px}
+  .phase-banner{font-size:12px;padding:5px 10px}
+}
+.legend .li input.clsf{margin:0 4px 0 0;accent-color:#1d70b8}
