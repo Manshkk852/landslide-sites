@@ -33,7 +33,7 @@ def init_points(adm0_path, path):
     w, s, e, n = area.bounds
     lats = np.round(np.arange(np.floor(s / STEP) * STEP + STEP / 2, n, STEP), 3)
     lons = np.round(np.arange(np.floor(w / STEP) * STEP + STEP / 2, e, STEP), 3)
-    rows = [{"lat": la, "lon": lo, "done": 0, "precip_mean_mm": "", "precip_p99_mm": "", "days": ""}
+    rows = [{"lat": la, "lon": lo, "done": 0, "precip_mean_mm": np.nan, "precip_p99_mm": np.nan, "days": np.nan}
             for la in lats for lo in lons if area.contains(Point(lo, la))]
     df = pd.DataFrame(rows)
     df.to_csv(path, index=False)
@@ -66,6 +66,8 @@ def main():
         df = pd.read_csv(path)
     else:
         df = init_points(pp.boundaries(raw)["ADM0"], path)
+    for c in ("precip_mean_mm", "precip_p99_mm", "days"):
+        df[c] = pd.to_numeric(df[c], errors="coerce").astype(float)
     todo = df.index[df["done"] == 0][:a.points]
     n_years = YEARS[1] - YEARS[0] + 1
     for i in range(0, len(todo), 8):
