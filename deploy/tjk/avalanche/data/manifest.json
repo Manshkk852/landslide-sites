@@ -135,11 +135,11 @@
    "routing": "mfd",
    "holmgren_exponent": 4.0,
    "travel_angle_deg": 22.0,
-   "max_velocity_m_s": 15.0,
+   "max_velocity_m_s": 0.0,
    "min_flow_fraction": 0.0003,
    "area_km2": {
-    "large_path": 88.2243,
-    "any_path": 1462.851
+    "large_path": 93.5235,
+    "any_path": 1548.549
    },
    "hazard_types": {
     "debris_flow": {
@@ -151,7 +151,7 @@
      "meaning": "small-path avalanche runout only"
     }
    },
-   "seconds": 4.4
+   "seconds": 5.1
   },
   "validation": {
    "method": "road check against the IWPHE path catalogue",
