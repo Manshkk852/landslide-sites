@@ -22,8 +22,9 @@ Runout (runout.tif): energy-line routing from lstk.propagate (multiple flow dire
 params.json), travel angle ALPHA and velocity cap VMAX.
   2  reached from class 5 release areas of at least 0.05 km2 ("large-path runout")
   1  reached only from other class 4-5 release cells ("small-path runout")
-ALPHA = 22 degrees is UNVERIFIED (the road test gave the same pattern at 18-26 degrees). VMAX = 15 m/s from
-Pirov (IWPHE): fresh-snow avalanches in the Varzob basin reach 10-15 m/s.
+ALPHA = 22 degrees is UNVERIFIED (the road test gave the same pattern at 18-26 degrees). No velocity cap:
+a 15 m/s cap (Pirov, IWPHE, fresh-snow speeds) stopped flows on the first gentler stretch below each source,
+while the IWPHE table records paths of 3.25-4.05 km reaching the road (overall angles about 25-28 degrees).
 
 Road check (road_check.json): share of each M34 kilometre (km 45-73) inside the runout, compared with the
 IWPHE path density per km by rank correlation. Kilometre posts as in avalanche_probe.py.
@@ -45,7 +46,7 @@ import lstk
 import avalanche_probe as probe
 
 ALPHA_DEG = 22.0
-VMAX = 15.0
+VMAX = 0.0   # 0 = no velocity cap: pure travel-angle (alpha) runout, as in the road probe
 ELEV_MIN = 1500.0
 LARGE_KM2 = 0.05
 CATALOGUE = [  # IWPHE road sections, paths per km (Pirov, unpublished)
@@ -160,7 +161,7 @@ def main():
     lstk.log(f"release classes (cells): {counts}; release areas {n_areas}, of which >= {LARGE_KM2} km2: {n_large}")
 
     filled, order, _, _ = lstk.hydrology(dem, cs, R["fill_epsilon_m"]["value"])
-    h_max = VMAX ** 2 / (2 * lstk.G)
+    h_max = VMAX ** 2 / (2 * lstk.G) if VMAX > 0 else 1e9
     tan_a = math.tan(math.radians(ALPHA_DEG))
     expo, minf = float(R["routing"]["holmgren_exponent"]), float(R["min_flow_fraction"]["value"])
     big = np.flatnonzero(large.ravel()).astype(np.int64)
