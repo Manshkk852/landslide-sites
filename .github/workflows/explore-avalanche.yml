@@ -1,0 +1,47 @@
+# Exploration: avalanche path probe on the M34 in the Varzob gorge. Manual dispatch only.
+# Author: Oliver Fletcher-Burgess
+name: Explore avalanche probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: explore-avalanche
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: processing/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: processing/python/requirements.txt
+      - name: Install
+        run: python -m pip install -r requirements.txt requests
+      - name: Restore downloaded inputs
+        uses: actions/cache/restore@v4
+        with:
+          path: processing/python/work-pilot/raw
+          key: pilot-raw-v1-explore-${{ github.run_id }}
+          restore-keys: pilot-raw-v1-
+      - name: Run probe
+        run: python avalanche_probe.py --raw work-pilot/raw --out ../../exploration/avalanche-varzob
+      - name: Commit results
+        working-directory: .
+        run: |
+          git config user.name "calibration-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add exploration
+          git diff --cached --quiet && exit 0
+          git commit -m "Avalanche probe results (run ${{ github.run_number }})"
+          git pull --rebase && git push
