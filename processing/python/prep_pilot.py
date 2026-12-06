@@ -176,12 +176,25 @@ def crop_remote(url, dest, band=1):
 
 # ------------------------------------------------------------------ land cover
 def landcover(prep):
-    # ESA WorldCover v200 (2021), 3 x 3 degree tiles named by their SW corner
-    lat0 = int(math.floor(TILE["south"] / 3) * 3)
-    lon0 = int(math.floor(TILE["west"] / 3) * 3)
-    name = f"ESA_WorldCover_10m_2021_v200_N{lat0:02d}E{lon0:03d}_Map.tif"
-    url = f"/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/{name}"
-    a, _ = crop_remote(url, prep / "landcover.tif")
+    # ESA WorldCover v200 (2021), 3 x 3 degree tiles named by their SW corner. A window that spans two
+    # tiles is read from each and combined (0 is the no-data value of the tiles).
+    w, s_, e, n = bbox_ll()
+    a = prof = None
+    for lat0 in sorted({int(math.floor(s_ / 3) * 3), int(math.floor(n / 3) * 3)}):
+        for lon0 in sorted({int(math.floor(w / 3) * 3), int(math.floor(e / 3) * 3)}):
+            name = f"ESA_WorldCover_10m_2021_v200_N{lat0:02d}E{lon0:03d}_Map.tif"
+            url = f"/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/{name}"
+            b, pb = crop_remote(url, prep / "landcover_part.tif")
+            if a is None:
+                a, prof = b, pb
+            else:
+                h, w2 = min(a.shape[0], b.shape[0]), min(a.shape[1], b.shape[1])
+                a = np.where(a[:h, :w2] > 0, a[:h, :w2], b[:h, :w2])  # tiles share the 10 m lattice
+                prof.update(height=h, width=w2)
+    import rasterio
+    with rasterio.open(prep / "landcover.tif", "w", **prof) as dst:
+        dst.write(a, 1)
+    (prep / "landcover_part.tif").unlink(missing_ok=True)
     record("landcover", True, name="ESA WorldCover 10 m v200 (2021)", licence="CC BY 4.0",
            note=f"classes present: {sorted(int(v) for v in np.unique(a))}",
            url="https://esa-worldcover.org")
@@ -499,7 +512,14 @@ def population(prep):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--tile", help="west,south,east,north in degrees; default is the Khorog-Rushon pilot tile")
+    ap.add_argument("--skip", default="", help="comma list of optional inputs to skip: soil,precipitation,pga,inventory,population")
+    ap.add_argument("--name", default="khorog-rushon-pilot")
     args = ap.parse_args()
+    if args.tile:
+        w, s_, e, n = (float(v) for v in args.tile.split(","))
+        TILE.update(west=w, south=s_, east=e, north=n)
+    skip = {v.strip() for v in args.skip.split(",") if v.strip()}
     out = Path(args.out).resolve()
     raw, prep = out / "raw", out / "prep"
     raw.mkdir(parents=True, exist_ok=True)
@@ -509,6 +529,9 @@ def main():
     dem_path = dem(raw, prep, b["ADM0"])            # required
 
     def attempt(key, fn, *a):
+        if key in skip:
+            record(key, False, note="Not used for this build.")
+            return None
         try:
             return fn(*a)
         except Exception as e:
@@ -546,7 +569,7 @@ def main():
     exposure["population"] = rel(pop)
 
     cfg = {
-        "name": "khorog-rushon-pilot", "synthetic": False, "pilot_adm2": None,
+        "name": args.name, "synthetic": False, "pilot_adm2": None,
         "inputs": {"dem": rel(dem_path), "landcover": rel(lc), "soil": rel(so),
                    "precip_mean": rel(pr[0]), "precip_p99": rel(pr[1]), "pga": rel(pga),
                    "faults": None, "fault_distance": None, "upa": None,

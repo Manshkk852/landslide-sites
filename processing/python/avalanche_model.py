@@ -1,0 +1,203 @@
+"""
+avalanche_model.py
+Snow-avalanche release areas and runout for the Varzob gorge test site. Writes the same work files as
+01_susceptibility.py and 02_runout.py (class.tif, runout.tif, *_meta.json), so 03_exposure.py,
+05_build_web_data.py and pilot_post.py run unchanged and the site front end is shared.
+
+Author: Oliver Fletcher-Burgess
+
+Release potential (class.tif, 0 = none). Eligible cells: elevation >= 1,500 m, not WorldCover tree cover (10),
+built-up (50) or water (80), slope <= 60 degrees.
+  5  slope 30-45 degrees, in a connected release area of at least 0.05 km2
+  4  slope 30-45 degrees in smaller release areas, or slope 45-60 degrees
+  3  slope 28-30 degrees
+  2  slope 25-28 degrees
+Sources for the bands: Niyazov and Vasidov (IWPHE, unpublished) class 30-45 degrees as dangerous and cite
+McClung and Schaerer (1993) for release at 28-50 degrees; Pirov (IWPHE, unpublished) notes that on very steep
+slopes snow falls in small portions during snowfall, hence class 4 for 45-60 degrees. The 1,500 m floor
+follows the road test of 6 December 2026 (valley floor near 1,550 m at km 45-50). The 0.05 km2 split and the
+class 2-3 bands are UNVERIFIED project choices.
+
+Runout (runout.tif): energy-line routing from lstk.propagate (multiple flow direction, Holmgren exponent from
+params.json), travel angle ALPHA and velocity cap VMAX.
+  2  reached from class 5 release areas ("large-path runout")
+  1  reached only from class 4 release areas ("small-path runout")
+ALPHA = 22 degrees is UNVERIFIED (the road test gave the same pattern at 18-26 degrees). VMAX = 15 m/s from
+Pirov (IWPHE): fresh-snow avalanches in the Varzob basin reach 10-15 m/s.
+
+Road check (road_check.json): share of each M34 kilometre (km 45-73) inside the runout, compared with the
+IWPHE path density per km by rank correlation. Kilometre posts as in avalanche_probe.py.
+
+The raster field names in the asset files stay those of the landslide schema (in_runout_debris_flow = large-path
+runout, in_runout_mudflow = small-path runout); the avalanche site's language files carry the meaning.
+
+Usage: python avalanche_model.py --config work-ava/pilot.yaml --raw work-pilot/raw
+"""
+import argparse
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+
+import lstk
+import avalanche_probe as probe
+
+ALPHA_DEG = 22.0
+VMAX = 15.0
+ELEV_MIN = 1500.0
+LARGE_KM2 = 0.05
+CATALOGUE = [  # IWPHE road sections, paths per km (Pirov, unpublished)
+    {"km_from": 45.0, "km_to": 49.0, "paths_per_km": "10-12"},
+    {"km_from": 57.0, "km_to": 62.0, "paths_per_km": "6-8"},
+    {"km_from": 62.0, "km_to": 74.0, "paths_per_km": "3-4"},
+    {"km_from": 48.1, "km_to": 49.9, "paths_per_km": "6 catalogued paths"},
+]
+
+
+def classify(dem, slope, lc, cs):
+    from scipy.ndimage import label
+    valid = ~np.isnan(dem)
+    ok = valid & (dem >= ELEV_MIN) & ~np.isin(lc, [10, 50, 80]) & (slope <= 60)
+    core = ok & (slope >= 30) & (slope <= 45)
+    lab, n = label(core, structure=np.ones((3, 3)))
+    sizes = np.bincount(lab.ravel()) * cs * cs / 1e6
+    large = core & (sizes[lab] >= LARGE_KM2)
+    cls = np.zeros(dem.shape, np.uint8)
+    cls[ok & (slope >= 25) & (slope < 28)] = 2
+    cls[ok & (slope >= 28) & (slope < 30)] = 3
+    cls[(core & ~large) | (ok & (slope > 45))] = 4
+    cls[large] = 5
+    return cls, int(n), int((sizes[1:] >= LARGE_KM2).sum())
+
+
+def road_check(cfg, raw, runout, prof):
+    import rasterio.features
+    from shapely.geometry import Point
+    line, portal_s, tun_len, _, _ = probe.road_and_galleries(raw)
+    off = 74.0 - portal_s / 1000.0
+    mask = rasterio.features.rasterize([(line.buffer(45), 1)], out_shape=runout.shape, transform=prof["transform"],
+                                       dtype="uint8").astype(bool)
+    rr, cc = np.nonzero(mask)
+    xs, ys = rasterio.transform.xy(prof["transform"], rr, cc)
+    km = np.array([line.project(Point(x, y)) / 1000.0 + off for x, y in zip(xs, ys)])
+    code = runout[rr, cc]
+    rows = []
+    for k in range(45, 74):
+        sel = (km >= k) & (km < k + 1)
+        n = int(sel.sum())
+        rows.append({"km": k, "cells": n,
+                     "share_large": round(float((code[sel] == 2).mean()), 3) if n else None,
+                     "share_any": round(float((code[sel] >= 1).mean()), 3) if n else None,
+                     "reference_per_km": probe.ref_mid(k)})
+    pairs = [(r["share_large"], r["reference_per_km"]) for r in rows if r["reference_per_km"] is not None and r["share_large"] is not None]
+    pairs_any = [(r["share_any"], r["reference_per_km"]) for r in rows if r["reference_per_km"] is not None and r["share_any"] is not None]
+    sect = []
+    for c in CATALOGUE[:3]:
+        sel = [r for r in rows if c["km_from"] <= r["km"] < c["km_to"] and r["share_large"] is not None]
+        sect.append({"km": f"{c['km_from']:g}-{c['km_to']:g}", "reference_paths_per_km": c["paths_per_km"],
+                     "share_large": round(float(np.mean([r["share_large"] for r in sel])), 3),
+                     "share_any": round(float(np.mean([r["share_any"] for r in sel])), 3)})
+    return line, off, {
+        "km_offset": round(off, 3), "tunnel_m": round(tun_len), "rows": rows, "sections": sect,
+        "spearman_share_large": probe.spearman([a for a, _ in pairs], [b for _, b in pairs]),
+        "spearman_share_any": probe.spearman([a for a, _ in pairs_any], [b for _, b in pairs_any]),
+        "note": "Share of 30 m road-band cells (45 m each side of the OSM M34 line) inside the modelled runout, per km. "
+                "Reference: IWPHE path density per km (Pirov, unpublished); km 49-57 not scored."}
+
+
+def catalogue_polygons(line, off, path):
+    import geopandas as gpd
+    from shapely.ops import substring
+    feats = []
+    for c in CATALOGUE:
+        seg = substring(line, (c["km_from"] - off) * 1000, (c["km_to"] - off) * 1000)
+        feats.append({"section": f"km {c['km_from']:g}-{c['km_to']:g}", "paths_per_km": c["paths_per_km"],
+                      "source": "IWPHE NAST (Pirov), unpublished", "geometry": seg.buffer(120)})
+    g = gpd.GeoDataFrame(feats, crs=32642).to_crs(4326)
+    g.to_file(path, driver="GeoJSON")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--raw", required=True)
+    args = ap.parse_args()
+    cfg = lstk.load_config(args.config)
+    P = lstk.load_params()
+    R = P["runout"]
+    work = Path(lstk.cpath(cfg, cfg["work_dir"]))
+    work.mkdir(parents=True, exist_ok=True)
+
+    dem, prof = lstk.read_grid(lstk.cpath(cfg, cfg["inputs"]["dem"]))
+    cs = lstk.cell_size(prof)
+    valid = ~np.isnan(dem)
+    lc = lstk.read_on_grid(lstk.cpath(cfg, cfg["inputs"]["landcover"]), prof, "nearest")
+    lc = np.nan_to_num(lc, nan=0).astype(np.int16)
+    t0 = time.time()
+    slope, _, _ = lstk.derivatives(np.where(valid, dem, np.nanmean(dem)), cs, 1)
+    slope = np.where(valid, slope, np.nan)
+    cls, n_areas, n_large = classify(dem, slope, lc, cs)
+    counts = {str(c): int((cls == c).sum()) for c in range(2, 6)}
+    lstk.log(f"release classes (cells): {counts}; release areas {n_areas}, of which >= {LARGE_KM2} km2: {n_large}")
+
+    filled, order, _, _ = lstk.hydrology(dem, cs, R["fill_epsilon_m"]["value"])
+    h_max = VMAX ** 2 / (2 * lstk.G)
+    tan_a = math.tan(math.radians(ALPHA_DEG))
+    expo, minf = float(R["routing"]["holmgren_exponent"]), float(R["min_flow_fraction"]["value"])
+    big = np.flatnonzero((cls == 5).ravel()).astype(np.int64)
+    allsrc = np.flatnonzero((cls >= 4).ravel()).astype(np.int64)
+    reach_big, _, _ = lstk.propagate(filled, order, big, cs, tan_a, h_max, True, expo, minf)
+    reach_all, _, _ = lstk.propagate(filled, order, allsrc, cs, tan_a, h_max, True, expo, minf)
+    run = np.zeros(dem.shape, np.uint8)
+    run[reach_all & valid] = 1
+    run[reach_big & valid] = 2
+    secs = round(time.time() - t0, 1)
+    lstk.log(f"runout km2: large {reach_big.sum() * cs * cs / 1e6:.1f}, any {reach_all.sum() * cs * cs / 1e6:.1f}; {secs} s")
+
+    lstk.write_grid(str(work / "class.tif"), cls, prof, "uint8", 0)
+    lstk.write_grid(str(work / "runout.tif"), run, prof, "uint8", 0)
+    lstk.write_grid(str(work / "slope.tif"), slope.astype(np.float32), prof, "float32", -9999.0)
+    (work / "susceptibility_meta.json").write_text(json.dumps({
+        "author": "Oliver Fletcher-Burgess", "config": cfg.get("name"), "synthetic": False, "hazard": "snow_avalanche",
+        "params_version": "avalanche-0.1.0", "cell_size_m": cs, "crs": str(prof["crs"]),
+        "class_rule": "5: 30-45 deg in release areas >= 0.05 km2; 4: 30-45 deg smaller areas or 45-60 deg; 3: 28-30 deg; "
+                      "2: 25-28 deg; eligible: >= 1,500 m, not tree cover, built-up or water",
+        "class_cell_counts": counts, "release_areas": n_areas, "release_areas_large": n_large}, indent=2), encoding="utf-8")
+    (work / "runout_meta.json").write_text(json.dumps({
+        "author": "Oliver Fletcher-Burgess", "routing": "mfd", "holmgren_exponent": expo, "travel_angle_deg": ALPHA_DEG,
+        "max_velocity_m_s": VMAX, "min_flow_fraction": minf,
+        "area_km2": {"large_path": float(reach_big.sum() * cs * cs / 1e6), "any_path": float(reach_all.sum() * cs * cs / 1e6)},
+        "hazard_types": {"debris_flow": {"raster_code": 2, "meaning": "large-path avalanche runout"},
+                         "mudflow": {"raster_code": 1, "meaning": "small-path avalanche runout only"}},
+        "seconds": secs}, indent=2), encoding="utf-8")
+
+    line, off, rc = road_check(cfg, Path(args.raw), run, prof)
+    probe_file = Path(__file__).resolve().parents[2] / "exploration" / "avalanche-varzob" / "probe_results.json"
+    if probe_file.exists():
+        pr = json.loads(probe_file.read_text())
+        best = [r for r in pr["runs"] if r["band_m"] == 45 and r["elev_min_m"] == 1500 and r["slope_min_deg"] == 30 and r["alpha_deg"] == 22]
+        if best:
+            rc["d8_probe"] = {"paths_per_km": best[0]["amin_0.05"]["per_km"], "sections": best[0]["amin_0.05"]["sections"],
+                              "spearman": best[0]["amin_0.05"]["spearman_vs_reference"]}
+    (work / "road_check.json").write_text(json.dumps(rc, indent=1), encoding="utf-8")
+    web = Path(lstk.cpath(cfg, cfg["web_data_dir"]))
+    web.mkdir(parents=True, exist_ok=True)
+    (web / "road_check.json").write_text(json.dumps(rc), encoding="utf-8")
+    (work / "validation.json").write_text(json.dumps({"method": "road check against the IWPHE path catalogue",
+                                                      "spearman_share_large": rc["spearman_share_large"],
+                                                      "spearman_share_any": rc["spearman_share_any"]}, indent=1), encoding="utf-8")
+    lstk.log(f"road check: rho large {rc['spearman_share_large']}, any {rc['spearman_share_any']}; sections {rc['sections']}")
+
+    cat = work / "iwphe_catalogue_sections.geojson"
+    catalogue_polygons(line, off, cat)
+    import yaml
+    cfgp = Path(args.config)
+    y = yaml.safe_load(cfgp.read_text(encoding="utf-8"))
+    y["inputs"]["inventory"] = str(cat.resolve())
+    cfgp.write_text(yaml.safe_dump(y, sort_keys=False), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
