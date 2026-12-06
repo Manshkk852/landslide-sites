@@ -1,0 +1,91 @@
+# Calibration stage S1: one 1-degree tile and one rainfall chunk per run, every 3 hours.
+# When every tile and rainfall point is done, it starts S2 and later runs exit within a minute.
+# Author: Oliver Fletcher-Burgess
+name: Calibration S1 samples
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: calib-s1
+  cancel-in-progress: false
+
+jobs:
+  s1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: processing/python
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything left?
+        id: check
+        run: |
+          python3 - <<'PY'
+          import csv, json, os, pathlib
+          c = pathlib.Path("../../calibration")
+          s = json.loads((c / "s1_status.json").read_text()) if (c / "s1_status.json").exists() else {"left": 1}
+          rp = c / "rain_points.csv"
+          rain_left = 1 if not rp.exists() else sum(1 for r in csv.DictReader(rp.open()) if r["done"] == "0")
+          done = s["left"] == 0 and rain_left == 0
+          print("left tiles", s["left"], "rain points left", rain_left)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"work={'no' if done else 'yes'}\n")
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.work == 'yes'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: processing/python/requirements.txt
+      - name: Install
+        if: steps.check.outputs.work == 'yes'
+        run: python -m pip install -r requirements.txt requests
+      - name: Restore downloaded inputs
+        if: steps.check.outputs.work == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: processing/python/work-pilot/raw
+          key: pilot-raw-v1-s1-${{ github.run_id }}
+          restore-keys: pilot-raw-v1-
+      - name: Tile samples
+        if: steps.check.outputs.work == 'yes'
+        run: python calib_s1.py --raw work-pilot/raw --work work-calib/tile --out ../../calibration --run ${{ github.run_number }} --tiles 1
+      - name: Rainfall chunk
+        if: steps.check.outputs.work == 'yes'
+        continue-on-error: true
+        run: timeout 900 python calib_rain.py --raw work-pilot/raw --out ../../calibration --points 48
+      - name: Drop DEM tiles from the cache
+        if: always()
+        run: rm -f work-pilot/raw/Copernicus_DSM_*.tif
+      - name: Commit samples
+        if: steps.check.outputs.work == 'yes'
+        working-directory: .
+        run: |
+          git config user.name "calibration-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add calibration
+          git diff --cached --quiet && exit 0
+          git commit -m "Calibration S1 samples (run ${{ github.run_number }})"
+          git pull --rebase && git push
+      - name: Start S2 when S1 is complete
+        if: steps.check.outputs.work == 'yes'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY' > /tmp/complete
+          import csv, json, pathlib
+          c = pathlib.Path("calibration")
+          s = json.loads((c / "s1_status.json").read_text())
+          rain_left = sum(1 for r in csv.DictReader((c / "rain_points.csv").open()) if r["done"] == "0") if (c / "rain_points.csv").exists() else 1
+          print("yes" if s["left"] == 0 and rain_left == 0 and not (c / "s2_report.json").exists() else "no")
+          PY
+          if [ "$(cat /tmp/complete)" = "yes" ]; then gh workflow run calib-s2.yml --ref main; echo "S2 started"; fi

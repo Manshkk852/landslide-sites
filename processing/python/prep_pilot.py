@@ -164,7 +164,7 @@ def crop_remote(url, dest, band=1):
         with rasterio.open(url) as src:
             b = transform_bounds("EPSG:4326", src.crs, *bbox_ll())
             win = from_bounds(*b, transform=src.transform).round_offsets().round_lengths()
-            a = src.read(band, window=win)
+            a = src.read(band, window=win, boundless=True, fill_value=src.nodata if src.nodata is not None else 0)
             prof = src.profile.copy()
             prof.update(driver="GTiff", height=a.shape[0], width=a.shape[1],
                         transform=src.window_transform(win), count=1, compress="deflate", tiled=False)

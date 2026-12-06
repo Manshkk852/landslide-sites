@@ -8,7 +8,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "processing/**"
+      - "processing/python/0*.py"
+      - "processing/python/pilot_post.py"
+      - "processing/python/lstk.py"
+      - "processing/params.json"
       - ".github/workflows/pilot-data.yml"
 
 permissions:

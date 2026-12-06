@@ -1,0 +1,47 @@
+# Calibration stage S2: fit and test on the S1 sample table. Started by S1 when complete, or manually.
+# Author: Oliver Fletcher-Burgess
+name: Calibration S2 fit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: calib-s2
+  cancel-in-progress: false
+
+jobs:
+  s2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: processing/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: processing/python/requirements.txt
+      - name: Install
+        run: python -m pip install -r requirements.txt requests scikit-learn
+      - name: Restore downloaded inputs
+        uses: actions/cache@v4
+        with:
+          path: processing/python/work-pilot/raw
+          key: pilot-raw-v1-s2-${{ github.run_id }}
+          restore-keys: pilot-raw-v1-
+      - name: Fit and cross-validate
+        run: python calib_s2.py --raw work-pilot/raw --calib ../../calibration --repeats 10
+      - name: Commit report
+        working-directory: .
+        run: |
+          git config user.name "calibration-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add calibration
+          git diff --cached --quiet && exit 0
+          git commit -m "Calibration S2 report (run ${{ github.run_number }})"
+          git pull --rebase && git push
