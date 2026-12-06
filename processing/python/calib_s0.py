@@ -185,20 +185,27 @@ def main():
         sf, note = sfrarr_map(raw_dir, prof, tile)
         if sf is not None:
             sf = np.where(land, sf, np.nan).astype(float)
-            vals, counts = np.unique(sf[np.isfinite(sf)], return_counts=True)
+            fin = sf[np.isfinite(sf)]
+            vals_u = np.unique(fin[:200000])
+            continuous = len(vals_u) > 10
             st = cc.geom_stats(geoms, prof, raw["elev"], sf)
             rs = cc.geom_stats(rnd, prof, raw["elev"], sf)
             base_cl = cc.classes(cc.index(raw, P, scores=scores), land, shares)
             m = land & np.isfinite(sf)
+            # SFRARR layer may be a continuous score: put it in the same 5 quantile classes for the cross-table
+            sf_cl = cc.classes(sf.astype(np.float32), m, shares) if continuous else sf
             ct = {}
             for o in range(1, 6):
                 row = base_cl[m] == o
-                ct[str(o)] = {str(int(v)): int(((sf[m] == v) & row).sum()) for v in vals}
+                ct[str(o)] = {str(int(v)): int(((sf_cl[m] == v) & row).sum()) for v in range(0 if not continuous else 1, 6)}
+            value_summary = {"continuous": bool(continuous), "min": round(float(fin.min()), 4), "max": round(float(fin.max()), 4),
+                             "p50": round(float(np.median(fin)), 4), "distinct_values_in_first_200000": int(len(vals_u))}
             from scipy.stats import spearmanr
             idx = np.flatnonzero(m.ravel())
             pick = np.random.default_rng(3).choice(idx, min(200000, len(idx)), replace=False)
             rho = spearmanr(base_cl.ravel()[pick], sf.ravel()[pick]).statistic
-            report["sfrarr"] = {"raster": note, "values_and_cells": dict(zip([str(v) for v in vals], counts.tolist())),
+            vals = None
+            report["sfrarr"] = {"raster": note, "values": value_summary,
                                 "polygon_auc": {k: cc.auc(st[k], rs[k])
                                                 for k in ("max", "upper_mean")},
                                 "cross_table_this_model_rows_sfrarr_columns": ct,
