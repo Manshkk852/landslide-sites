@@ -1,0 +1,298 @@
+{
+ "author": "Oliver Fletcher-Burgess",
+ "stage": "S0",
+ "tile": {
+  "south": 37.0,
+  "north": 38.0,
+  "west": 71.0,
+  "east": 72.0
+ },
+ "inventory_polygons": 51,
+ "random_polygons": 510,
+ "polygon_area_km2": {
+  "median": 0.5329,
+  "max": 10.252
+ },
+ "slope_in_polygons": {
+  "cells": 78194,
+  "share_below_10_deg": 0.124,
+  "share_below_5_deg": 0.042,
+  "median_deg": 23.4,
+  "share_below_10_deg_all_land": 0.075
+ },
+ "variants": {
+  "baseline_gate_10_30": {
+   "max": {
+    "auc": 0.546,
+    "ci95": [
+     0.472,
+     0.618
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "mean": {
+    "auc": 0.407,
+    "ci95": [
+     0.325,
+     0.491
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_max": {
+    "auc": 0.421,
+    "ci95": [
+     0.338,
+     0.501
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_mean": {
+    "auc": 0.384,
+    "ci95": [
+     0.303,
+     0.476
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "share_polygons_max_class_4_or_5": 0.843,
+   "share_polygons_upper_max_class_4_or_5": 0.431,
+   "share_random_max_class_4_or_5": 0.802
+  },
+  "no_slope_gate": {
+   "max": {
+    "auc": 0.543,
+    "ci95": [
+     0.473,
+     0.617
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "mean": {
+    "auc": 0.554,
+    "ci95": [
+     0.479,
+     0.626
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_max": {
+    "auc": 0.554,
+    "ci95": [
+     0.474,
+     0.629
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_mean": {
+    "auc": 0.576,
+    "ci95": [
+     0.495,
+     0.65
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "share_polygons_max_class_4_or_5": 0.902,
+   "share_polygons_upper_max_class_4_or_5": 0.647,
+   "share_random_max_class_4_or_5": 0.839
+  },
+  "gate_5_25": {
+   "max": {
+    "auc": 0.577,
+    "ci95": [
+     0.506,
+     0.645
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "mean": {
+    "auc": 0.447,
+    "ci95": [
+     0.361,
+     0.53
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_max": {
+    "auc": 0.457,
+    "ci95": [
+     0.376,
+     0.528
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_mean": {
+    "auc": 0.429,
+    "ci95": [
+     0.35,
+     0.51
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "share_polygons_max_class_4_or_5": 0.902,
+   "share_polygons_upper_max_class_4_or_5": 0.549,
+   "share_random_max_class_4_or_5": 0.814
+  },
+  "no_pga": {
+   "max": {
+    "auc": 0.569,
+    "ci95": [
+     0.499,
+     0.64
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "mean": {
+    "auc": 0.439,
+    "ci95": [
+     0.362,
+     0.522
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_max": {
+    "auc": 0.454,
+    "ci95": [
+     0.372,
+     0.535
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_mean": {
+    "auc": 0.414,
+    "ci95": [
+     0.333,
+     0.509
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "share_polygons_max_class_4_or_5": 0.843,
+   "share_polygons_upper_max_class_4_or_5": 0.51,
+   "share_random_max_class_4_or_5": 0.812
+  },
+  "no_precipitation": {
+   "max": {
+    "auc": 0.442,
+    "ci95": [
+     0.371,
+     0.515
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "mean": {
+    "auc": 0.347,
+    "ci95": [
+     0.269,
+     0.432
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_max": {
+    "auc": 0.363,
+    "ci95": [
+     0.294,
+     0.434
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_mean": {
+    "auc": 0.334,
+    "ci95": [
+     0.263,
+     0.424
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "share_polygons_max_class_4_or_5": 0.843,
+   "share_polygons_upper_max_class_4_or_5": 0.51,
+   "share_random_max_class_4_or_5": 0.855
+  }
+ },
+ "sfrarr": {
+  "raster": "Central_asia_susceptibility_Map/Central_asia_susceptibility_Map.tif",
+  "values": {
+   "continuous": true,
+   "min": 0.0,
+   "max": 1.0,
+   "p50": 0.4363,
+   "distinct_values_in_first_200000": 19082
+  },
+  "polygon_auc": {
+   "max": {
+    "auc": 0.949,
+    "ci95": [
+     0.914,
+     0.977
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   },
+   "upper_mean": {
+    "auc": 0.953,
+    "ci95": [
+     0.926,
+     0.975
+    ],
+    "n_pos": 50,
+    "n_neg": 510
+   }
+  },
+  "cross_table_this_model_rows_sfrarr_columns": {
+   "1": {
+    "1": 1725654,
+    "2": 729755,
+    "3": 354706,
+    "4": 176908,
+    "5": 110026
+   },
+   "2": {
+    "1": 734321,
+    "2": 429101,
+    "3": 235401,
+    "4": 106097,
+    "5": 43606
+   },
+   "3": {
+    "1": 382618,
+    "2": 220030,
+    "3": 108322,
+    "4": 45860,
+    "5": 17433
+   },
+   "4": {
+    "1": 169572,
+    "2": 110136,
+    "3": 51555,
+    "4": 20032,
+    "5": 6057
+   },
+   "5": {
+    "1": 84885,
+    "2": 59485,
+    "3": 24291,
+    "4": 8360,
+    "5": 1655
+   }
+  },
+  "spearman_rho_cells": 0.102
+ }
+}
