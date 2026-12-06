@@ -136,10 +136,10 @@
    "holmgren_exponent": 4.0,
    "travel_angle_deg": 22.0,
    "max_velocity_m_s": 0.0,
-   "min_flow_fraction": 0.0003,
+   "min_flow_fraction": 1e-06,
    "area_km2": {
-    "large_path": 93.5235,
-    "any_path": 1548.549
+    "large_path": 130.6953,
+    "any_path": 1721.5236
    },
    "hazard_types": {
     "debris_flow": {
@@ -151,12 +151,12 @@
      "meaning": "small-path avalanche runout only"
     }
    },
-   "seconds": 5.1
+   "seconds": 3.8
   },
   "validation": {
    "method": "road check against the IWPHE path catalogue",
-   "spearman_share_large": -0.339,
-   "spearman_share_any": -0.688
+   "spearman_share_large": -0.248,
+   "spearman_share_any": -0.381
   }
  },
  "relief": {
