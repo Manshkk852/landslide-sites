@@ -16,6 +16,7 @@ Usage: python calib_s0.py --config work-pilot/pilot.yaml --raw work-pilot/raw --
 """
 import argparse
 import json
+import shutil
 import zipfile
 from pathlib import Path
 
@@ -84,13 +85,35 @@ def sfrarr_map(raw, prof, tile_box_ll):
         pp.download(urls[0], z, timeout=1800)
     with zipfile.ZipFile(z) as zf:
         tifs = [n for n in zf.namelist() if n.lower().endswith((".tif", ".tiff"))]
-    lstk.log(f"SFRARR susceptibility zip rasters: {tifs}")
+        lstk.log(f"SFRARR susceptibility zip rasters: {tifs}")
+        # random access inside a deflated zip is very slow; extract once to disk
+        for n in tifs:
+            dest = raw / ("sfrarr_" + Path(n).name)
+            if not dest.exists():
+                with zf.open(n) as src_f, open(dest, "wb") as out_f:
+                    shutil.copyfileobj(src_f, out_f, 1 << 22)
     for n in tifs:
-        path = f"/vsizip/{z}/{n}"
+        path = str(raw / ("sfrarr_" + Path(n).name))
         with rasterio.open(path) as src:
+            lstk.log(f"{path}: {src.width} x {src.height}, {src.crs}, dtype {src.dtypes[0]}, nodata {src.nodata}")
             b = transform_bounds(src.crs, "EPSG:4326", *src.bounds)
-            if b[0] <= tile_box_ll.bounds[0] and b[2] >= tile_box_ll.bounds[2] and b[1] <= tile_box_ll.bounds[1] and b[3] >= tile_box_ll.bounds[3]:
-                arr = lstk.read_on_grid(path, prof, "nearest")
+            tb = tile_box_ll.bounds
+            if b[0] <= tb[0] and b[2] >= tb[2] and b[1] <= tb[1] and b[3] >= tb[3]:
+                # crop a window around the tile first, then warp the small crop onto the grid
+                from rasterio.windows import from_bounds
+                wb = transform_bounds("EPSG:4326", src.crs, tb[0] - 0.05, tb[1] - 0.05, tb[2] + 0.05, tb[3] + 0.05)
+                win = from_bounds(*wb, transform=src.transform).round_offsets().round_lengths()
+                a = src.read(1, window=win, boundless=True, fill_value=src.nodata if src.nodata is not None else 0)
+                crop = raw / "sfrarr_susceptibility_crop.tif"
+                pr = src.profile.copy()
+                pr.update(driver="GTiff", width=a.shape[1], height=a.shape[0], transform=src.window_transform(win),
+                          compress="deflate", tiled=False)
+                pr.pop("blockxsize", None); pr.pop("blockysize", None)
+                with rasterio.open(crop, "w", **pr) as dst:
+                    dst.write(a, 1)
+                arr = lstk.read_on_grid(str(crop), prof, "nearest")
+                if src.nodata is not None:
+                    arr = np.where(arr == src.nodata, np.nan, arr)
                 return arr, n
     return None, "no raster covers the tile"
 
