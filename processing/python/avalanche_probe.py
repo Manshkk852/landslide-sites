@@ -196,22 +196,35 @@ def main():
                 entry, L, drop = trace(src, recv, z, roadflat, cs, prof["width"])
                 for alpha in (18.0, 22.0, 26.0):
                     ok = (entry >= 0) & (np.degrees(np.arctan2(drop, np.maximum(L, 1))) >= alpha)
-                    paths = merge_hits(np.sort(np.unique(roadflat[entry[ok]])), 0.06)
-                    per_km = {k: int(np.sum((paths >= k) & (paths < k + 1))) for k in range(44, 75)}
-                    sect = []
-                    for a, b, lo, hi, _ in REFERENCE:
-                        n = sum(per_km[k] for k in range(a, b))
-                        sect.append({"km": f"{a}-{b}", "modelled_per_km": round(n / (b - a), 2), "reference_per_km": f"{lo}-{hi}"})
-                    n4850 = int(np.sum((paths >= 48.1) & (paths < 49.9)))
-                    results["runs"].append({"band_m": band_m, "elev_min_m": elev_min, "slope_min_deg": slo_lo, "alpha_deg": alpha,
-                                            "pra_km2": round(float(pra.sum()) * cs * cs / 1e6, 1),
-                                            "release_cells_reaching": int(ok.sum()),
-                                            "paths_44_75": int(len(paths)), "sections": sect,
-                                            "paths_km48_1_49_9": n4850, "reference_km48_1_49_9": REF_TABLE_48_50,
-                                            "per_km": per_km, "path_km": [round(float(k), 3) for k in paths]})
-                    lstk.log(f"band {band_m} elev>={elev_min} slope>={slo_lo} alpha {alpha}: {len(paths)} paths; " +
-                             "; ".join(f"{s['km']}: {s['modelled_per_km']}/km (ref {s['reference_per_km']})" for s in sect) +
-                             f"; km48.1-49.9: {n4850} (ref 6)")
+                    ent, cnt = np.unique(entry[ok], return_counts=True)
+                    ekm = roadflat[ent]
+                    srt = np.argsort(ekm)
+                    clusters = cluster_area(ekm[srt], cnt[srt].astype(np.float64) * cs * cs / 1e6, 0.035)
+                    run = {"band_m": band_m, "elev_min_m": elev_min, "slope_min_deg": slo_lo, "alpha_deg": alpha,
+                           "pra_km2": round(float(pra.sum()) * cs * cs / 1e6, 1),
+                           "release_km2_reaching": round(float(ok.sum()) * cs * cs / 1e6, 2)}
+                    for amin in (0.01, 0.05):
+                        paths = np.array([c for c, ar in clusters if ar >= amin])
+                        per_km = [int(np.sum((paths >= k) & (paths < k + 1))) for k in range(45, 74)]
+                        ref = [ref_mid(k) for k in range(45, 74)]
+                        sect = []
+                        for a0, b0, lo, hi, _ in REFERENCE:
+                            n = sum(per_km[k - 45] for k in range(a0, b0))
+                            sect.append({"km": f"{a0}-{b0}", "modelled_per_km": round(n / (b0 - a0), 2), "reference_per_km": f"{lo}-{hi}"})
+                        n4850 = int(np.sum((paths >= 48.1) & (paths < 49.9)))
+                        run[f"amin_{amin}"] = {"paths_45_74": int(len(paths)), "sections": sect, "paths_km48_1_49_9": n4850,
+                                               "spearman_vs_reference": spearman([p for p, r in zip(per_km, ref) if r is not None],
+                                                                                 [r for r in ref if r is not None]),
+                                               "per_km": per_km, "path_km": [round(float(k), 3) for k in paths]}
+                        lstk.log(f"band {band_m} elev>={elev_min} slope>={slo_lo} alpha {alpha} Amin {amin}: {len(paths)} paths; " +
+                                 "; ".join(f"{x['km']}: {x['modelled_per_km']}/km (ref {x['reference_per_km']})" for x in sect) +
+                                 f"; km48.1-49.9: {n4850} (ref 6); rho {run[f'amin_{amin}']['spearman_vs_reference']}")
+                    exp = np.zeros(29)
+                    for k in ekm:
+                        if 45 <= k < 74:
+                            exp[int(k) - 45] += 1
+                    run["entry_cells_per_km"] = [int(v) for v in exp]
+                    results["runs"].append(run)
 
     gal_km = []
     for geom in gal.geometry:
@@ -247,6 +260,38 @@ def trace(src, recv, z, roadflat, cs, nc):
                 drop[s] = z0 - z[idx]
                 break
     return entry, L, drop
+
+
+def ref_mid(k):
+    for a, b, lo, hi, _ in REFERENCE:
+        if a <= k < b:
+            return (lo + hi) / 2
+    return None
+
+
+def spearman(x, y):
+    from scipy.stats import spearmanr
+    if len(set(x)) < 2:
+        return None
+    r = spearmanr(x, y)
+    return round(float(r.statistic), 3)
+
+
+def cluster_area(km_sorted, area, gap):
+    """Group road entry cells closer than `gap` km; return (centre km, summed release area km2)."""
+    out = []
+    if km_sorted.size == 0:
+        return out
+    cur_k, cur_a = [km_sorted[0]], area[0]
+    for k, a in zip(km_sorted[1:], area[1:]):
+        if k - cur_k[-1] <= gap:
+            cur_k.append(k)
+            cur_a += a
+        else:
+            out.append((float(np.mean(cur_k)), float(cur_a)))
+            cur_k, cur_a = [k], a
+    out.append((float(np.mean(cur_k)), float(cur_a)))
+    return out
 
 
 def merge_hits(km_sorted, gap):
