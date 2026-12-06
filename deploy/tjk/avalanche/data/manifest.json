@@ -138,7 +138,7 @@
      "meaning": "small-path avalanche runout only"
     }
    },
-   "seconds": 4.5
+   "seconds": 5.4
   },
   "validation": {
    "method": "road check against the IWPHE path catalogue",
