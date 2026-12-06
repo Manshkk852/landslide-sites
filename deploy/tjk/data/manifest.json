@@ -3,7 +3,7 @@
  "author": "Oliver Fletcher-Burgess",
  "name": "khorog-rushon-pilot",
  "synthetic": false,
- "generated": "2026-12-05",
+ "generated": "2026-12-06",
  "pilot_adm2": null,
  "bounds": [
   70.97347,
@@ -121,7 +121,7 @@
    "contributing_area_source": "D8 on the depression-filled DEM",
    "class_breaks_si": [
     0.4121280312538147,
-    0.49047037959098816,
+    0.49047043919563293,
     0.5559322237968445,
     0.6092102527618408
    ],
@@ -167,8 +167,8 @@
    "cells": 11507788,
    "numba": true,
    "seconds": {
-    "terrain_and_hydrology": 4.51,
-    "propagation_two_runs": 2.14
+    "terrain_and_hydrology": 5.74,
+    "propagation_two_runs": 2.94
    }
   },
   "validation": {
@@ -252,7 +252,7 @@
    "ok": true,
    "name": "ESA WorldCover 10 m v200 (2021)",
    "licence": "CC BY 4.0",
-   "note": "classes present: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]",
+   "note": "classes present: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]",
    "url": "https://esa-worldcover.org"
   },
   "soil": {
