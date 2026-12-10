@@ -1,0 +1,4 @@
+tile,poly_id,area_km2,cells,H_m,L_m,travel_angle_deg,length_width_ratio,median_slope_deg,share_below_10_deg
+N37E073,36,0.41839,463,308.7,1090.8,15.8,1.97,16.5,0.216
+N37E073,93,0.06015,66,180.2,342.1,27.78,1.11,27.3,0.0
+N37E073,118,0.03142,20,90.4,161.6,29.22,1.0,31.4,0.0
