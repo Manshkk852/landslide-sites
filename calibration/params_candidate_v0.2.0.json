@@ -1,0 +1,226 @@
+{
+ "_about": "Single source of truth for every weight, threshold and parameter. The GEE scripts repeat these values; keep them in sync. 'status' is CITED (value read from the source at the given page/section), PARTLY CITED (anchor values cited, functional form is a project choice) or UNVERIFIED (expert judgement, needs calibration or checking). See docs/METHODOLOGY.md.",
+ "author": "Oliver Fletcher-Burgess",
+ "version": "0.2.0-candidate",
+ "crs": "EPSG:32642",
+ "cell_size_m": {
+  "pilot": 30,
+  "national": 90
+ },
+ "susceptibility": {
+  "slope_gate": {
+   "ramp_deg": [
+    0,
+    0.001
+   ],
+   "status": "REPLACED",
+   "source": "S2 chose an additive slope score (ramp 10 to 45 degrees, weight 0.1066); 01_susceptibility.py needs the matching change before S4."
+  },
+  "weights": {
+   "plan_curvature": 0.0,
+   "profile_curvature": 0.323,
+   "contributing_area": 0.0,
+   "land_cover": 0.3815,
+   "soil": 0.0,
+   "precip_mean": 0.0834,
+   "precip_p99": 0.0,
+   "pga": 0.1054,
+   "fault_distance": 0.0,
+   "status": "FITTED",
+   "source": "Non-negative logistic regression on 171997 S1 samples (2830 SFRARR polygons); model M2; spatial CV AUC 0.59. calibration/s2_report.json"
+  },
+  "curvature_smoothing_window_cells": {
+   "value": 3,
+   "status": "UNVERIFIED",
+   "source": "The DEM passes through a 3 x 3 mean filter before plan and profile curvature are computed, to suppress cell-level noise in GLO-30. Slope uses the unsmoothed DEM. Project choice. To check: sensitivity of classes to window size 1, 3 and 5."
+  },
+  "plan_curvature_ramp_per_m": {
+   "value": [
+    0.0,
+    -0.005
+   ],
+   "status": "PARTLY CITED",
+   "source": "Horton et al. (2013), NHESS 13:869-885, sec. 2.1 pp. 871-872: optimum about -2/100 m^-1 on a 10 m DEM in western Switzerland; -1.5 to -0.5/100 m^-1 in Norway; threshold depends on DEM resolution. -0.5/100 m^-1 is used at 30 m. To check: tune on GLO-30 against mapped gullies."
+  },
+  "profile_curvature_ramp_per_m": {
+   "value": [
+    0.0,
+    0.005
+   ],
+   "status": "UNVERIFIED",
+   "source": "Project choice: convex profile breaks score higher. To check: literature value for 30 m DEMs."
+  },
+  "contributing_area_ramp_log10_km2": {
+   "value": [
+    -3.0,
+    -1.0
+   ],
+   "status": "PARTLY CITED",
+   "source": "Horton et al. (2013), sec. 2.1 p. 871: about 0.01 km2 upslope area is a reasonable initiation threshold in the central Alps. The ramp from 0.001 to 0.1 km2 centred on that value is a project choice."
+  },
+  "land_cover_scores": {
+   "10": 0.3,
+   "20": 0.6,
+   "30": 0.7,
+   "40": 0.6,
+   "50": 0.5,
+   "60": 0.9,
+   "70": 0.2,
+   "80": 0.0,
+   "90": 0.1,
+   "95": 0.1,
+   "100": 0.6,
+   "status": "UNVERIFIED",
+   "source": "ESA WorldCover v200 class codes (10 tree, 20 shrub, 30 grass, 40 crop, 50 built, 60 bare/sparse, 70 snow/ice, 80 water, 90 wetland, 95 mangrove, 100 moss/lichen). Scores are expert judgement. To check: frequency ratio per class against an inventory."
+  },
+  "soil_scores_usda_texture": {
+   "1": 0.5,
+   "2": 0.6,
+   "3": 0.5,
+   "4": 0.6,
+   "5": 0.7,
+   "6": 0.6,
+   "7": 0.7,
+   "8": 0.8,
+   "9": 0.7,
+   "10": 0.8,
+   "11": 0.6,
+   "12": 0.5,
+   "status": "UNVERIFIED",
+   "source": "OpenLandMap USDA soil texture class at 10 cm (1 Cl, 2 SiCl, 3 SaCl, 4 ClLo, 5 SiClLo, 6 SaClLo, 7 Lo, 8 SiLo, 9 SaLo, 10 Si, 11 LoSa, 12 Sa). Silt-rich (loess-like) classes score higher. To check: class code table in the GEE catalogue entry and scores against an inventory; replace with GLiM lithology when available."
+  },
+  "precip_mean_ramp_mm_per_yr": {
+   "value": [
+    200,
+    1000
+   ],
+   "status": "UNVERIFIED",
+   "source": "Project choice spanning the dry Pamir to the wet southern slopes of the Hisor range. To check: national climatology (Tajik Hydromet)."
+  },
+  "precip_p99_ramp_mm_per_day": {
+   "value": [
+    15,
+    40
+   ],
+   "status": "PARTLY CITED",
+   "source": "Avzalshoev & Uchimura (2023), E3S Web Conf. 415, 03003, abstract: precipitation above 15-20 mm per day typically causes mudflow in arid areas. Lower anchor 15 mm cited; upper anchor 40 mm is a project choice."
+  },
+  "pga_ramp_g": {
+   "value": [
+    0.1,
+    0.4
+   ],
+   "status": "UNVERIFIED",
+   "source": "GEM Global Seismic Hazard Map v2023.1, PGA with 10% probability of exceedance in 50 years on rock (doi:10.5281/zenodo.8409647). Ramp anchors are a project choice. To check: coseismic landslide triggering literature."
+  },
+  "fault_distance_ramp_km": {
+   "value": [
+    0,
+    50
+   ],
+   "status": "UNVERIFIED",
+   "source": "Distance to GEM Global Active Faults (Styron & Pagani 2020, Earthquake Spectra 36(S1):160-180). Stanley & Kirschbaum (2017) sec. 2.3 use distance to faults but publish no maximum distance. 50 km is a project choice."
+  },
+  "class_breaks_cumulative_share": {
+   "value": [
+    0.52,
+    0.78,
+    0.91,
+    0.97
+   ],
+   "status": "CITED",
+   "source": "Stanley & Kirschbaum (2017), sec. 3 p. 11 and Fig. 2 table: classes designed so that each holds about twice as many pixels as the next-highest class (about 52, 26, 13, 7 and 3 per cent). Breaks are quantiles of the index over the processed area, so classes are relative to that area."
+  },
+  "class_labels": [
+   "Very low",
+   "Low",
+   "Moderate",
+   "High",
+   "Very high"
+  ]
+ },
+ "debris_flow_sources": {
+  "min_slope_deg": {
+   "value": 15,
+   "status": "CITED",
+   "source": "Horton et al. (2013), sec. 2.1 p. 871, after Rickenmann & Zimmermann (1993) and Takahashi (1981)."
+  },
+  "min_contributing_area_km2": {
+   "value": 0.01,
+   "status": "CITED",
+   "source": "Horton et al. (2013), sec. 2.1 p. 871 (central Alps; lower values observed in Norway)."
+  },
+  "slope_area_curve": {
+   "name": "extreme",
+   "coef": 0.31,
+   "exp": -0.15,
+   "area_cap_km2": 2.5,
+   "tan_cap": 0.26,
+   "status": "CITED",
+   "source": "Horton et al. (2013), Eq. 2 p. 871 (extreme events): tan(beta) = 0.31 S^-0.15 for S < 2.5 km2, 0.26 otherwise. Fitted for the central Alps. To check: local calibration."
+  },
+  "max_plan_curvature_per_m": {
+   "value": -0.005,
+   "status": "PARTLY CITED",
+   "source": "Same as susceptibility.plan_curvature_ramp_per_m."
+  },
+  "min_susceptibility_class": {
+   "value": 3,
+   "status": "UNVERIFIED",
+   "source": "Project choice linking the two products. To check: sensitivity of runout extent to this value."
+  }
+ },
+ "runout": {
+  "travel_angle_deg": {
+   "debris_flow": 11,
+   "mudflow": 7,
+   "status": "CITED",
+   "source": "Horton et al. (2013), sec. 2.2.2 p. 874: about 11 degrees for coarse- and medium-grained debris flows and about 7 degrees for fine-grained flows (Swiss Alps). To check: back-analysis of documented Tajik events."
+  },
+  "max_velocity_m_s": {
+   "value": 15,
+   "status": "CITED",
+   "source": "Horton et al. (2013), Eq. 10 p. 874: velocity limit often set to 15 m/s."
+  },
+  "routing": {
+   "default": "mfd",
+   "holmgren_exponent": 4,
+   "status": "CITED",
+   "source": "Horton et al. (2013), sec. 2.2.1 p. 872: Holmgren exponent 4 suggested for debris flows (Claessens et al.); D8 gives overly straight, convergent paths and suits quick runout checks."
+  },
+  "min_flow_fraction": {
+   "value": 0.0003,
+   "status": "PARTLY CITED",
+   "source": "Horton et al. (2013), sec. 4.1 p. 878: susceptibility threshold about 3e-4 for 10 m DEMs. Applied here to the maximum routed fraction at 30 m and 90 m. To check: sensitivity at coarser resolution."
+  },
+  "fill_epsilon_m": {
+   "value": 0.001,
+   "status": "UNVERIFIED",
+   "source": "Numerical parameter of the priority-flood depression filling (Barnes et al. 2014, Computers & Geosciences 62:117-127). No physical meaning."
+  }
+ },
+ "exposure": {
+  "exposed_min_class": {
+   "value": 4,
+   "status": "UNVERIFIED",
+   "source": "Project choice: an asset counts as exposed when its maximum class is High or Very high, or when it lies in a runout zone."
+  },
+  "point_search_cells": {
+   "value": 1,
+   "status": "UNVERIFIED",
+   "source": "Point assets take the maximum class within a 3 x 3 cell window to allow for positional error in OSM and GEM coordinates."
+  }
+ },
+ "validation": {
+  "min_points_for_auc": {
+   "value": 30,
+   "status": "UNVERIFIED",
+   "source": "Project choice. Below this count the script reports class counts only."
+  },
+  "background_points": {
+   "value": 5000,
+   "status": "UNVERIFIED",
+   "source": "Random background sample size for the ROC curve."
+  }
+ }
+}

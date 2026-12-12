@@ -1,0 +1,149 @@
+{
+ "factors": [
+  "plan_curvature",
+  "profile_curvature",
+  "contributing_area",
+  "land_cover",
+  "soil",
+  "precip_mean",
+  "precip_p99",
+  "pga"
+ ],
+ "rows": 171997,
+ "presence": 28192,
+ "polygons": 2830,
+ "spatial_cv": {
+  "M0": {
+   "mean": 0.54,
+   "p2_5": 0.498,
+   "p97_5": 0.592,
+   "n_folds": 50
+  },
+  "M1": {
+   "mean": 0.582,
+   "p2_5": 0.541,
+   "p97_5": 0.619,
+   "n_folds": 50
+  },
+  "M2": {
+   "mean": 0.59,
+   "p2_5": 0.545,
+   "p97_5": 0.619,
+   "n_folds": 50
+  },
+  "M3": {
+   "mean": 0.681,
+   "p2_5": 0.582,
+   "p97_5": 0.742,
+   "n_folds": 50
+  },
+  "M4": {
+   "mean": 0.801,
+   "p2_5": 0.764,
+   "p97_5": 0.842,
+   "n_folds": 50
+  }
+ },
+ "random_cv": {
+  "M1": {
+   "mean": 0.589,
+   "p2_5": 0.582,
+   "p97_5": 0.592,
+   "n_folds": 10
+  },
+  "M3": {
+   "mean": 0.719,
+   "p2_5": 0.712,
+   "p97_5": 0.725,
+   "n_folds": 10
+  }
+ },
+ "weights_M1": {
+  "plan_curvature": 0.0,
+  "profile_curvature": 0.5673,
+  "contributing_area": 0.0,
+  "land_cover": 0.2655,
+  "soil": 0.0,
+  "precip_mean": 0.0,
+  "precip_p99": 0.0,
+  "pga": 0.1672
+ },
+ "weights_M2": {
+  "plan_curvature": 0.0,
+  "profile_curvature": 0.323,
+  "contributing_area": 0.0,
+  "land_cover": 0.3815,
+  "soil": 0.0,
+  "precip_mean": 0.0834,
+  "precip_p99": 0.0,
+  "pga": 0.1054,
+  "slope_score_10_45": 0.1066
+ },
+ "website_model": "M2",
+ "leave_one_district_out": {
+  "districts": 37,
+  "median_auc": 0.594,
+  "min_auc": 0.129,
+  "per_district": {
+   "Asht District": 0.718,
+   "Ayni District": 0.474,
+   "Baljuvon District": 0.68,
+   "Danghara District": 0.748,
+   "Darvoz District": 0.629,
+   "Dzhami District": 0.583,
+   "Faizobod District": 0.67,
+   "Ghafurov District": 0.743,
+   "Ghonchi District": 0.645,
+   "Hisor District": 0.479,
+   "Ishkoshim District": 0.497,
+   "Jirgatol District": 0.601,
+   "Khovaling District": 0.594,
+   "Khuroson District": 0.129,
+   "Kuhistoni Mastchoh District": 0.558,
+   "Mastchoh District": 0.696,
+   "Muminobod District": 0.646,
+   "Murghob District": 0.66,
+   "Norak District": 0.689,
+   "Nurobod District": 0.621,
+   "Panjakent District": 0.544,
+   "Rasht District": 0.523,
+   "Roghun District": 0.655,
+   "Roshtqal'a District": 0.556,
+   "Rudaki District": 0.718,
+   "Rushon District": 0.54,
+   "Shahriston District": 0.74,
+   "Sharinav District": 0.652,
+   "Shughnon District": 0.51,
+   "Shuro-obod District": 0.341,
+   "Tavildara District": 0.58,
+   "Temurmalik District": 0.564,
+   "Tursunzoda District": 0.596,
+   "Vahdat District": 0.486,
+   "Vanj District": 0.588,
+   "Varzob District": 0.496,
+   "Yovon District": 0.561
+  }
+ },
+ "runout_from_polygons": {
+  "polygons": 2830,
+  "travel_angle_p10_p50_p90": [
+   12.6,
+   24.4,
+   34.9
+  ],
+  "elongated_polygons_lw_gt_4": 125,
+  "elongated_travel_angle_p10_p50": [
+   9.8,
+   21.9
+  ],
+  "share_polygon_cells_below_10_deg_median": 0.0,
+  "area_km2_p50_p90": [
+   0.0,
+   0.8
+  ]
+ },
+ "targets": {
+  "spatial_auc_0_75": false,
+  "random_minus_spatial_gap": 0.007
+ }
+}
