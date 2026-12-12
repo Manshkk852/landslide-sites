@@ -57,7 +57,7 @@ jobs:
           restore-keys: pilot-raw-v1-
       - name: Tile samples
         if: steps.check.outputs.work == 'yes'
-        run: python calib_s1.py --raw work-pilot/raw --work work-calib/tile --out ../../calibration --run ${{ github.run_number }} --tiles 1
+        run: python calib_s1.py --raw work-pilot/raw --work work-calib/tile --out ../../calibration --run ${{ github.run_number }} --tiles 6
       - name: Rainfall chunk
         if: steps.check.outputs.work == 'yes'
         continue-on-error: true
