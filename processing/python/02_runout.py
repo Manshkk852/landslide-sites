@@ -37,11 +37,14 @@ def main():
     ap.add_argument("--angle-debris", type=float)
     ap.add_argument("--angle-mud", type=float)
     ap.add_argument("--vmax", type=float, help="velocity cap in m/s; 0 disables the cap")
+    ap.add_argument("--min-class", type=int, help="lowest susceptibility class of a source cell; default from params.json")
+    ap.add_argument("--dry-run", action="store_true", help="log the extent only; write nothing")
     args = ap.parse_args()
 
     cfg = lstk.load_config(args.config)
     P = lstk.load_params()
     D, R = P["debris_flow_sources"], P["runout"]
+    min_class = args.min_class or D["min_susceptibility_class"]["value"]
     work = Path(lstk.cpath(cfg, cfg["work_dir"]))
 
     dem, prof = lstk.read_grid(lstk.cpath(cfg, cfg["inputs"]["dem"]))
@@ -64,9 +67,9 @@ def main():
            & (area >= D["min_contributing_area_km2"]["value"])
            & (tan_b >= tan_thr)
            & (plan <= D["max_plan_curvature_per_m"]["value"])
-           & (cls >= D["min_susceptibility_class"]["value"]))
+           & (cls >= min_class))
     sources = np.flatnonzero(src.ravel()).astype(np.int64)
-    lstk.log(f"source cells: {sources.size} ({100 * sources.size / max(valid.sum(), 1):.2f}% of valid cells)")
+    lstk.log(f"source cells (class {min_class} or higher): {sources.size} ({100 * sources.size / max(valid.sum(), 1):.2f}% of valid cells)")
 
     routing = args.routing or R["routing"]["default"]
     vmax = R["max_velocity_m_s"]["value"] if args.vmax is None else args.vmax
@@ -86,6 +89,8 @@ def main():
                  f"({reach[hz].sum() * cs * cs / 1e6:.2f} km2)")
     t_prop = time.time() - t1
 
+    if args.dry_run:
+        return
     out = np.zeros(dem.shape, np.uint8)
     out[reach["mudflow"]] = 1
     out[reach["debris_flow"]] = 2
@@ -97,7 +102,7 @@ def main():
         "routing": routing, "holmgren_exponent": R["routing"]["holmgren_exponent"],
         "travel_angle_deg": angles, "max_velocity_m_s": vmax,
         "min_flow_fraction": R["min_flow_fraction"]["value"],
-        "source_cells": int(sources.size),
+        "source_cells": int(sources.size), "min_source_class": min_class,
         "area_km2": {k: float(v.sum() * cs * cs / 1e6) for k, v in reach.items()},
         "hazard_types": {"debris_flow": {"raster_code": 2, "enabled": True},
                          "mudflow": {"raster_code": 1, "enabled": True, "note": "codes 1 and 2 both lie in mudflow reach"},

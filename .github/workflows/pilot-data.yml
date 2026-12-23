@@ -48,10 +48,13 @@ jobs:
           restore-keys: pilot-raw-v1-
 
       - name: Download and prepare inputs
-        run: python prep_pilot.py --out work-pilot
+        run: python prep_pilot.py --out work-pilot --skip landcover,soil,precipitation,pga
 
-      - name: Susceptibility
-        run: python 01_susceptibility.py --config work-pilot/pilot.yaml
+      - name: Susceptibility (published map)
+        run: python 01_published_map.py --config work-pilot/pilot.yaml --raw work-pilot/raw --sources work-pilot/sources.json
+
+      - name: Runout extent for each lowest source class
+        run: for c in 3 4 5; do python 02_runout.py --config work-pilot/pilot.yaml --min-class $c --dry-run; done
 
       - name: Runout
         run: python 02_runout.py --config work-pilot/pilot.yaml

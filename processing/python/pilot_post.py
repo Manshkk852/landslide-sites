@@ -81,9 +81,12 @@ def finish(cfg, sources, site):
     (web / "manifest.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
 
     site = Path(site)
+    keep = {f: (site / f).read_bytes() for f in ("places.geojson", "names.json") if (site / f).exists()}   # written by places.py
     if site.exists():
         shutil.rmtree(site)
     shutil.copytree(web, site)
+    for f, data in keep.items():
+        (site / f).write_bytes(data)
     sizes = {f.name: round(f.stat().st_size / 2 ** 20, 2) for f in site.iterdir()}
     lstk.log(f"site data files (MiB): {sizes}")
     big = [k for k, v in sizes.items() if v > 24]
