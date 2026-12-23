@@ -77,7 +77,8 @@ body.app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:
 .tabs [role=tab]{border:1px solid transparent;border-bottom:0;background:none;padding:6px 9px;border-radius:3px 3px 0 0;cursor:pointer;color:var(--ink-2)}
 .tabs [role=tab]:hover{background:#e6e6e6}
 .tabs [aria-selected=true]{background:#fff;border-color:var(--line);color:var(--ink);font-weight:600;margin-bottom:-1px}
-.tabs{flex-wrap:nowrap}.tabs .px{align-self:center;flex:0 0 auto}
+.tabs .px{align-self:center;flex:0 0 auto}
+.tabs [role=tab]{min-width:0}
 .panel{padding:12px 14px 20px}
 .panel h2{font-size:15px;font-weight:600;margin-bottom:10px}
 .panel form>div{margin-bottom:9px}
@@ -199,7 +200,7 @@ body.doc header .right{margin-left:auto;display:flex;flex-wrap:wrap;align-items:
 
 /* narrower computers: keep every ribbon button on one line */
 @media (max-width:1250px){.rb{min-width:50px;padding:5px 4px}.rg{padding:5px 5px 2px}.rg.find{width:200px}.title .tag{display:none}}
-@media (max-width:1080px) and (min-width:901px){.pane{width:240px}.tools{width:270px}.ribbon .wide{display:none}}
+@media (max-width:1080px) and (min-width:901px){.pane{width:240px}.tools{width:280px}.tabs [role=tab]{padding:6px 5px;font-size:12px}.ribbon .wide{display:none}}
 
 /* phone: ribbon becomes a button grid, one pane at a time opens as a sheet over the lower part of the map */
 @media (max-width:900px){
@@ -221,5 +222,7 @@ body.doc header .right{margin-left:auto;display:flex;flex-wrap:wrap;align-items:
   .status{padding:0}.status span{padding:2px 8px;font-size:11px}
   #st-pos,#st-sel{display:none}
   .px{padding:9px}
+  .tabs [role=tab]{padding:8px 7px}
 }
+@media (max-width:380px){.rb{font-size:10px;letter-spacing:-.01em;padding:5px 0}.tabs [role=tab]{padding:8px 4px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
