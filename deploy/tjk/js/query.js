@@ -121,7 +121,7 @@
           document.body.classList.remove("show-dock");
           window.App.showPopup(window.Names.anchor(f), f.properties);
         };
-        tr.onkeydown = function (e) { if (e.key === "Enter") { tr.onclick(); } };
+        tr.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); tr.onclick(); } };   // without preventDefault the same key press closes the popup
       });
     },
 

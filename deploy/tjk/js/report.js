@@ -178,19 +178,27 @@
       if (!map) { return; }
       window.App.drawing = true;
       this.drawStart = null;
-      document.getElementById("r-drawnote").textContent = window.I18N.t("report.draw_hint");
+      if (window.App.popup) { window.App.popup.remove(); window.App.popup = null; }
+      var phone = document.body.classList.contains("show-dock");         // the panel covers the map on a phone: hide it while drawing
+      document.body.classList.remove("show-dock");
+      window.App.hint(window.I18N.t("report.draw_hint"));
+      if (this.drawHandler) { map.off("click", this.drawHandler); }      // second press restarts the drawing
       map.getCanvas().style.cursor = "crosshair";
       var handler = function (e) {
-        if (!self.drawStart) { self.drawStart = [e.lngLat.lng, e.lngLat.lat]; document.getElementById("r-drawnote").textContent = window.I18N.t("report.draw_hint2"); return; }
+        if (!self.drawStart) { self.drawStart = [e.lngLat.lng, e.lngLat.lat]; window.App.hint(window.I18N.t("report.draw_hint2")); return; }
         var a = self.drawStart, b = [e.lngLat.lng, e.lngLat.lat];
         self.area.bbox = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
         map.off("click", handler);
+        self.drawHandler = null;
+        window.App.hint("");
+        if (phone) { document.body.classList.add("show-dock"); }
         map.getCanvas().style.cursor = "";
         setTimeout(function () { window.App.drawing = false; }, 0);
         self.showBox();
         document.getElementById("r-area").value = "bbox:";
         self.setAreaFromSelect();
       };
+      this.drawHandler = handler;
       map.on("click", handler);
     },
 

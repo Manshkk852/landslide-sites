@@ -188,3 +188,21 @@ tr.row:focus{outline:3px solid #fd0;outline-offset:-3px}
 .rev-table textarea.bad{border:2px solid #b00020}.rev-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}
 .rev-bar label.f{font-size:13px}
 @media (max-width:640px){.rev-table thead{display:none}.rev-table tr,.rev-table td{display:block;border:0}.rev-table tr{border-bottom:2px solid #c8ccd0;padding:8px 0}}
+
+/* panel and control positions follow the measured header and footer heights */
+.dock{bottom:calc(var(--foot,44px) + 8px)}
+.lc{max-height:calc(100% - var(--top,46px) - var(--foot,44px) - 22px)}
+.foot{gap:2px 14px}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:var(--foot,30px)}
+@media (min-width:901px){body.app .maplibregl-ctrl-bottom-right{right:280px}}
+@media (max-width:900px){
+  .dock{bottom:calc(var(--foot,40px) + 6px)}
+  .lc{max-height:50%}
+  .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:calc(var(--foot,36px) + 4px)}
+  header{flex-wrap:wrap}
+  header>div:nth-child(2){flex:1;min-width:0}
+  header .right{flex-wrap:wrap;gap:6px 12px;justify-content:flex-start}
+  .iconbtn{padding:6px 12px}
+}
+#maphint{display:none;position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top,46px) + 14px);z-index:16;background:#0b0c0c;color:#fff;
+  font-size:15px;font-weight:700;padding:10px 16px;border-left:6px solid #fd0;max-width:calc(100% - 24px);pointer-events:none}

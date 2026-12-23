@@ -136,7 +136,7 @@
       document.getElementById("find-note").textContent = hit ? "" : t("find.none");
       if (!hit || !this.map) { return; }
       document.body.classList.remove("show-dock");                       // on a phone the panel would cover the result
-      this.map.flyTo({ center: hit.geometry.coordinates, zoom: 13, padding: this.pad, duration: 900 });
+      this.fitGeo([hit]);
     },
 
     /* Rebuild every piece of text that is not a static data-i18n element. */
@@ -263,10 +263,19 @@
       img.src = this.dataUrl(L.image.url);
     },
 
+    /* Short instruction over the map; an empty text hides it. */
+    hint: function (text) {
+      var el = document.getElementById("maphint");
+      el.textContent = text;
+      el.style.display = text ? "block" : "none";
+    },
+
     /* Height of the header plus banner, used by the CSS to place the side panels. */
     setTop: function () {
       var el = document.getElementById("top");
-      if (el) { document.documentElement.style.setProperty("--top", el.offsetHeight + "px"); }
+      var foot = document.querySelector(".foot"), st = document.documentElement.style;
+      if (el) { st.setProperty("--top", el.offsetHeight + "px"); }
+      if (foot) { st.setProperty("--foot", foot.offsetHeight + "px"); }   // Tajik and Russian lines are longer than English
     },
 
     /* ---------------------------------------------------------------- district summary */
@@ -341,8 +350,8 @@
     initMap: function () {
       var self = this, m = this.manifest;
       if (typeof mapboxgl === "undefined") { this.mapMessage(t("map.nolib")); return; }
-      var wide = window.innerWidth > 900;
-      this.pad = wide ? { top: 90, bottom: 60, left: 400, right: 290 } : { top: 70, bottom: 50, left: 16, right: 16 };
+      var wide = window.innerWidth > 900, top = document.getElementById("top").offsetHeight, foot = document.querySelector(".foot").offsetHeight;
+      this.pad = wide ? { top: top + 15, bottom: foot + 15, left: 400, right: 290 } : { top: top + 10, bottom: foot + 10, left: 16, right: 16 };
       var map;
       try {
         map = new mapboxgl.Map({
@@ -439,11 +448,11 @@
               filter: ["in", ["get", "asset_id"], ["literal", []]] });
         lyr({ id: "facilities", type: "circle", source: "facilities",
               paint: {
-                "circle-radius": 6,
+                "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 3.5, 11, 6],
                 "circle-color": ["match", ["get", "asset_type"], "hospital", ASSET_COLORS.hospital, "clinic", ASSET_COLORS.clinic,
                                  "school", ASSET_COLORS.school, "bridge", ASSET_COLORS.bridge, "energy", ASSET_COLORS.energy, "#888888"],
                 "circle-stroke-color": ["case", ["==", ["get", "exposed"], true], "#000000", "#ffffff"],
-                "circle-stroke-width": ["case", ["==", ["get", "exposed"], true], 3, 1.5]
+                "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, ["case", ["==", ["get", "exposed"], true], 1.5, 0.8], 11, ["case", ["==", ["get", "exposed"], true], 3, 1.5]]
               } });
       }
       if (d.places) {

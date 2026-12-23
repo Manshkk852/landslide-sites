@@ -51,7 +51,8 @@ A.overrides = R.parseOverrides("﻿asset_id,value_usd,people\r\nh1,\"\",\nh1,300
 const vo = R.valuate(F[0], A);
 ok(vo.damage === 1200000 && vo.casualties === 2, "override 3,000,000 x 40 % and 20 x 10 %");
 ok(R.parseOverrides("asset_id,value_usd\nx,1 000\n").x.value === 1000, "spaces in numbers");
-ok(R.parseOverrides("asset_id,value_usd\nx,-5\n").x.value === null, "negative rejected");
+ok(R.parseOverrides("asset_id,value_usd\nx,-5\n").x === undefined, "negative rejected, line ignored");
+ok(R.parseOverrides("asset_id;value_usd;people\nx;1 000,5;2\n").x.value === 1000.5, "file saved by Excel in Russian or Tajik");
 assert.throws(() => R.parseOverrides("id,value\n1,2"), /asset_id/); n++;
 
 // ranking and totals

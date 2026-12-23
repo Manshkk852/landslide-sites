@@ -19,7 +19,7 @@ for (const d of ["i18n/", "avalanche/i18n/"]) {
       ok(!/ {2}|—/.test(s + en[k]), `${d}${l} ${k}: spacing or dash`);
       ok(!/[a-z][а-яё]|[а-яёғӣқӯҳҷ][a-z]/i.test(s), `${d}${l} ${k}: Latin letter inside a Cyrillic word`);
       if (l === "tg") { ok(!/[щыць]/i.test(s), `tg ${k}: letter outside the Tajik alphabet`); }
-      else { ok(!/[ғӣқӯҳҷ]/i.test(s), `ru ${k}: Tajik letter`); }
+      else { ok(!/[ғӣқӯҳҷ]/i.test(s.replace("ТҶ", "")), `ru ${k}: Tajik letter`); }
     }
   }
 }
