@@ -3,7 +3,7 @@
  "author": "Oliver Fletcher-Burgess",
  "name": "khorog-rushon-pilot",
  "synthetic": false,
- "generated": "2026-12-06",
+ "generated": "2026-12-23",
  "pilot_adm2": null,
  "bounds": [
   70.97347,
@@ -103,36 +103,24 @@
    "author": "Oliver Fletcher-Burgess",
    "config": "khorog-rushon-pilot",
    "synthetic": false,
+   "published_map": "Rosi et al. 2023, doi.org/10.5194/nhess-23-2229-2023",
+   "raster": "Central_asia_susceptibility_Map.tif",
+   "class_limits": [
+    0.25,
+    0.35,
+    0.45,
+    0.6
+   ],
    "cell_size_m": 30.0,
    "crs": "EPSG:32642",
-   "factors_used": {
-    "plan_curvature": 0.11111111111111112,
-    "profile_curvature": 0.05555555555555556,
-    "contributing_area": 0.11111111111111112,
-    "land_cover": 0.16666666666666666,
-    "soil": 0.11111111111111112,
-    "precip_mean": 0.11111111111111112,
-    "precip_p99": 0.16666666666666666,
-    "pga": 0.16666666666666666
-   },
-   "factors_missing": [
-    "fault_distance"
-   ],
-   "contributing_area_source": "D8 on the depression-filled DEM",
-   "class_breaks_si": [
-    0.4121280312538147,
-    0.49047043919563293,
-    0.5559322237968445,
-    0.6092102527618408
-   ],
+   "covered_share": 1.0,
    "class_cell_counts": {
-    "1": 3290628,
-    "2": 1645315,
-    "3": 822656,
-    "4": 379687,
-    "5": 189846
-   },
-   "params_version": "0.1.0-demo"
+    "1": 383549,
+    "2": 1362699,
+    "3": 1785261,
+    "4": 2500867,
+    "5": 295756
+   }
   },
   "runout": {
    "author": "Oliver Fletcher-Burgess",
@@ -144,10 +132,11 @@
    },
    "max_velocity_m_s": 15,
    "min_flow_fraction": 0.0003,
-   "source_cells": 321802,
+   "source_cells": 310361,
+   "min_source_class": 3,
    "area_km2": {
-    "debris_flow": 1996.5537,
-    "mudflow": 2052.7353
+    "debris_flow": 1630.6173,
+    "mudflow": 1676.0826
    },
    "hazard_types": {
     "debris_flow": {
@@ -167,8 +156,8 @@
    "cells": 11507788,
    "numba": true,
    "seconds": {
-    "terrain_and_hydrology": 5.74,
-    "propagation_two_runs": 2.94
+    "terrain_and_hydrology": 5.47,
+    "propagation_two_runs": 1.13
    }
   },
   "validation": {
@@ -178,18 +167,18 @@
     "file": "inventory_points.geojson",
     "points_on_grid": 50,
     "class_counts": {
-     "1": 30,
-     "2": 13,
-     "3": 5,
-     "4": 0,
-     "5": 2
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 16,
+     "5": 33
     },
-    "share_in_high_or_very_high": 0.04,
+    "share_in_high_or_very_high": 0.98,
     "radius_m": 60.0,
-    "auc": 0.454,
+    "auc": 0.944,
     "auc_ci95": [
-     0.384,
-     0.529
+     0.915,
+     0.968
     ]
    }
   }
@@ -217,6 +206,12 @@
   "note": "Shaded relief of Copernicus DEM GLO-30, shown in place of a basemap"
  },
  "sources": {
+  "susceptibility_map": {
+   "ok": true,
+   "name": "Central Asia landslide susceptibility map (Rosi et al. 2023; World Bank 0064175)",
+   "licence": "CC BY 4.0",
+   "url": "https://datacatalog.worldbank.org/search/dataset/0064175"
+  },
   "boundaries_adm0": {
    "ok": true,
    "name": "geoBoundaries gbOpen TJK ADM0",
@@ -249,32 +244,20 @@
    "url": "https://registry.opendata.aws/copernicus-dem/"
   },
   "landcover": {
-   "ok": true,
-   "name": "ESA WorldCover 10 m v200 (2021)",
-   "licence": "CC BY 4.0",
-   "note": "classes present: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]",
-   "url": "https://esa-worldcover.org"
+   "ok": false,
+   "note": "Not used for this build."
   },
   "soil": {
-   "ok": true,
-   "name": "SoilGrids 250 m v2.0, clay and sand 5-15 cm, converted to USDA texture class",
-   "licence": "CC BY 4.0",
-   "note": "texture classes (code: cells) {0: 50709, 1: 138, 2: 21, 4: 132531, 5: 439, 7: 229308, 8: 260}",
-   "url": "https://docs.isric.org/globaldata/soilgrids/"
+   "ok": false,
+   "note": "Not used for this build."
   },
   "precipitation": {
-   "ok": true,
-   "name": "Open-Meteo historical weather API, daily precipitation_sum (ERA5 family reanalysis), 0.2 degree point grid",
-   "licence": "CC BY 4.0 per Open-Meteo (UNVERIFIED for this use)",
-   "note": "2014-2023, 64 points; mean annual 392 to 1210 mm; 99th percentile daily 11.4 to 28.1 mm. Used because the CHIRPS server refused connections from the build runner. Reanalysis smooths convective peaks, so the p99 factor is likely biased low.",
-   "url": "https://open-meteo.com/en/docs/historical-weather-api"
+   "ok": false,
+   "note": "Not used for this build."
   },
   "pga": {
-   "ok": true,
-   "name": "SFRARR PSHA PGA, 10 % in 50 years = 475-year return period (hazard_map-mean.PGA-0.1.mask.tif)",
-   "licence": "CC BY 4.0",
-   "note": "raw maximum 0.536; units read as g; cell size 0.08",
-   "url": "https://datacatalog.worldbank.org/search/dataset/0064172"
+   "ok": false,
+   "note": "Not used for this build."
   },
   "inventory": {
    "ok": true,
