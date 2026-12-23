@@ -97,7 +97,7 @@
   "inventory": "inventory.geojson"
  },
  "summary": "summary.json",
- "exposed_min_class": 4,
+ "exposed_min_class": 5,
  "meta": {
   "susceptibility": {
    "author": "Oliver Fletcher-Burgess",
@@ -156,7 +156,7 @@
    "cells": 11507788,
    "numba": true,
    "seconds": {
-    "terrain_and_hydrology": 4.62,
+    "terrain_and_hydrology": 4.72,
     "propagation_two_runs": 0.63
    }
   },
@@ -180,7 +180,24 @@
      0.915,
      0.968
     ]
-   }
+   },
+   "road_bias": {
+    "points": 50,
+    "map_auc": 0.939,
+    "distance_auc": 0.808,
+    "distance_auc_ci95": [
+     0.769,
+     0.847
+    ],
+    "matched_auc": 0.865,
+    "matched_auc_ci95": [
+     0.815,
+     0.915
+    ],
+    "near_road_share_class_4_5": 0.98,
+    "far_from_road_share_class_4_5": 0.302
+   },
+   "independent": false
   }
  },
  "relief": {
