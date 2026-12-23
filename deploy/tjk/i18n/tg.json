@@ -1415,5 +1415,13 @@
  "meth.b_match": {
   "text": "Харита дар масофаи баробар аз роҳ (AUC, фосилаи 95%)",
   "reviewed": false
+ },
+ "sub.pedestrian": {
+  "text": "Кӯчаи пиёдагард",
+  "reviewed": false
+ },
+ "sub.emergency_access_point": {
+  "text": "Нуқтаи дастрасии фавқулодда",
+  "reviewed": false
  }
 }

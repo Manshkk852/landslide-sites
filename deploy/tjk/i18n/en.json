@@ -352,5 +352,7 @@
  "meth.b_map": "Landslide map",
  "meth.b_limits": "Class limits",
  "meth.b_dist": "Closeness to a road alone (AUC, 95% interval)",
- "meth.b_match": "Map at equal road distance (AUC, 95% interval)"
+ "meth.b_match": "Map at equal road distance (AUC, 95% interval)",
+ "sub.pedestrian": "Pedestrian street",
+ "sub.emergency_access_point": "Emergency access point"
 }
