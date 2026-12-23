@@ -156,8 +156,8 @@
    "cells": 11507788,
    "numba": true,
    "seconds": {
-    "terrain_and_hydrology": 4.72,
-    "propagation_two_runs": 0.63
+    "terrain_and_hydrology": 4.49,
+    "propagation_two_runs": 0.64
    }
   },
   "validation": {
