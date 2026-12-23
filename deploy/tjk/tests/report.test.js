@@ -1,6 +1,7 @@
 // Known-answer tests for js/report.js pure functions. Run: node tests/report.test.js
 const assert = require("assert");
 global.window = {};
+window.Files = require("../js/files.js");
 const R = require("../js/report.js");
 const pt = (id, type, cls, df, mf, adm2, xy) => ({ type: "Feature", geometry: { type: "Point", coordinates: xy || [71.5, 37.5] },
   properties: { asset_id: id, asset_type: type, max_class: cls, runout_code: df ? 2 : (mf ? 1 : 0), in_runout_debris_flow: df, in_runout_mudflow: mf, adm2: adm2 || "A", adm1: "GBAO", name: id } });

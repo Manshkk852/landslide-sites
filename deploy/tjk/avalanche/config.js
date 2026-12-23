@@ -1,10 +1,11 @@
-/* Artifact preview configuration. Author: Oliver Fletcher-Burgess.
-   No token: the map uses a blank local style and a shaded-relief image of the synthetic DEM. */
+/* Site configuration. Author: Oliver Fletcher-Burgess.
+   No map token is needed: the map uses the shaded-relief image in data/ and place names from OpenStreetMap. */
 window.APP_CONFIG = {
-  mapboxToken: "",
   styleOverride: "blank",
   dataBaseUrl: "./data/",
   rasterMode: "image",
-  defaultLang: "en",
+  defaultLang: "en",              // used when the browser asks for none of en, ru, tg
+  i18n: ["../i18n/", "i18n/"],       // later folders override earlier ones
+  serviceWorker: "../sw.js",
   llm: { enabled: false }
 };

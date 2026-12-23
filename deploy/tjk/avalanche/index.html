@@ -13,8 +13,6 @@
 <meta name="robots" content="noindex"/>
 <title data-i18n="app.title">Varzob gorge snow avalanche test site</title>
 <link href="../css/maplibre-gl.css" rel="stylesheet"/>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="../css/style.css" rel="stylesheet"/>
 </head>
 <body class="app">
@@ -31,21 +29,39 @@
   <div class="right">
     <span class="tag" data-i18n="app.tag">Demo. Not a warning system</span>
     <a class="nav" href="../index.html"><span data-i18n="nav.other">Landslide site</span></a>
+    <a class="nav" href="../help.html"><span data-i18n="nav.help">How to use</span></a>
     <a class="nav" href="methodology.html" id="methLink"><span data-i18n="nav.methodology">Methodology and data sources</span></a>
-    <div class="lang" role="group" aria-label="Language">
-      <button id="lang-en" type="button">EN</button>
-      <button id="lang-ru" type="button">RU</button>
+    <div class="lang" role="group" aria-label="Language / Язык / Забон">
+      <button data-lang="en" lang="en" title="English" type="button">EN</button>
+      <button data-lang="ru" lang="ru" title="Русский" type="button">RU</button>
+      <button data-lang="tg" lang="tg" title="Тоҷикӣ" type="button">ТҶ</button>
     </div>
     <button class="iconbtn" id="toggleDock" type="button" data-i18n="nav.query">Query</button>
     <button class="iconbtn" id="toggleLc" type="button" data-i18n="nav.layers">Layers</button>
   </div>
 </header>
 <div class="phase-banner" role="region" aria-label="Beta"><strong class="phase-tag" data-i18n="beta.tag">BETA</strong> <span data-i18n="beta.text">This site is in beta. Its methodology is still under review and results may change.</span></div>
-<div class="banner" id="synthBanner" data-i18n="banner.synthetic">SYNTHETIC SAMPLE DATA. Terrain, hazard layers and assets shown here are computer-generated placeholders and do not describe real conditions.</div>
+<div class="banner" id="synthBanner" data-review="../review.html"></div>
 </div>
 
 <!-- LEFT DOCK: query form, results, district summary -->
 <div class="dock" id="dock">
+  <div class="card">
+    <div class="bd">
+      <div class="disc"><b data-i18n="disc.head">Read before use.</b> <span data-i18n="disc.body"></span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="bd">
+      <form id="findForm">
+        <label class="f" for="find-in" data-i18n="find.label">Find a settlement</label>
+        <div class="findrow"><input type="text" id="find-in" list="find-list" autocomplete="off"/><datalist id="find-list"></datalist>
+        <button class="btn" type="submit" data-i18n="find.go">Show</button></div>
+        <div class="note" id="find-note" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
   <div class="card">
     <div class="hd"><span data-i18n="query.title">Query exposed assets</span></div>
     <div class="bd">
@@ -56,6 +72,7 @@
             <select id="q-asset">
               <option value="all" data-i18n="asset.all">All assets</option>
               <option value="road" data-i18n="asset.road">Roads</option>
+              <option value="motor" data-i18n="asset.motor">Roads without footpaths</option>
               <option value="bridge" data-i18n="asset.bridge">Bridges</option>
               <option value="hospital" data-i18n="asset.hospital">Hospitals</option>
               <option value="clinic" data-i18n="asset.clinic">Clinics</option>
@@ -107,6 +124,7 @@
         <button class="btn ghost" type="button" id="r-draw" data-i18n="report.draw">Draw a box on the map</button>
       </div>
       <div class="note" id="r-drawnote" aria-live="polite"></div>
+      <label class="chk"><input type="checkbox" id="r-nopaths" checked/> <span data-i18n="report.nopaths">Leave out footpaths and steps</span></label>
       <div class="btnrow">
         <button class="btn" type="button" id="r-run" data-i18n="report.run">Produce report</button>
         <button class="btn ghost" type="button" id="r-assump" data-i18n="report.assump">Values and occupancy (optional)</button>
@@ -147,22 +165,12 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="bd">
-      <div class="disc"><b data-i18n="disc.head">Read before use.</b> <span data-i18n="disc.body">This is a demonstration built from global open data. Classes are relative screening values, not probabilities or forecasts. Do not use it for operational early warning, evacuation or site-level decisions. Official instructions always take precedence.</span></div>
-    </div>
-  </div>
 </div>
 
 <!-- RIGHT: layer control and legend -->
 <div class="card lc" id="lc">
   <div class="hd"><span data-i18n="layers.title">Layer control</span></div>
   <div class="bd">
-    <div class="seg" style="display:none">
-      <button id="base-outdoors" class="on" type="button" data-i18n="layers.outdoors">Terrain</button>
-      <button id="base-satellite" type="button" data-i18n="layers.satellite">Satellite</button>
-    </div>
-    <div class="sep"></div>
     <div id="layerRows"></div>
     <div class="sep"></div>
     <div class="subh" data-i18n="legend.title">Legend</div>
@@ -170,7 +178,7 @@
   </div>
 </div>
 
-<div id="reportView" tabindex="-1" role="dialog" aria-modal="true" aria-label="Report">
+<div id="reportView" tabindex="-1" role="dialog" aria-modal="true" data-i18n-label="report.view" aria-label="Report">
   <div class="rv-bar">
     <button class="btn" type="button" id="rv-print" data-i18n="report.print">Print or save as PDF</button>
     <button class="btn ghost" type="button" id="rv-html" data-i18n="report.dl_html">Download HTML</button>
@@ -183,16 +191,19 @@
 <div class="foot">
   <span data-i18n="foot.preview">Pilot build: open data for one tile around Khorog and Rushon (37-38 N, 71-72 E). Uncalibrated research model; see Methodology for sources and gaps.</span>
   <span><b data-i18n="foot.demo">Demo only.</b> <span data-i18n="foot.official">In an emergency follow official instructions.</span></span>
-  <span data-i18n="un.disclaimer">The boundaries and names shown and the designations used on this map do not imply official endorsement or acceptance by the United Nations.</span>
+  <span data-i18n="un.disclaimer"></span>
 </div>
 
-<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="../js/vendor/maplibre-gl-5.24.1.js"></script>
 <script>
-/* Artifact preview: MapLibre GL JS stands in for Mapbox GL JS (same API for the calls used here). */
+/* MapLibre GL JS stands in for Mapbox GL JS (same API for the calls used here). */
 if (window.maplibregl) { window.mapboxgl = Object.assign({}, window.maplibregl); }
 </script>
 <script src="config.js"></script>
 <script src="../js/i18n.js"></script>
+<script src="../js/files.js"></script>
+<script src="../js/names.js"></script>
+<script src="../js/offline.js"></script>
 <script src="../js/app.js"></script>
 <script src="../js/query.js"></script>
 <script src="../js/llm.js"></script>

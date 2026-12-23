@@ -27,11 +27,8 @@
     return a;
   }
 
-  function numOrNull(v) {
-    if (v === "" || v === null || v === undefined) { return null; }
-    var n = Number(String(v).replace(/[\s,]/g, ""));
-    return isFinite(n) && n >= 0 ? n : null;
-  }
+  function numOrNull(v, commaDecimal) { return window.Files.parseNumber(v, commaDecimal); }
+  function shown(v) { return v === null ? "" : (window.I18N.commaDecimal() ? String(v).replace(".", ",") : String(v)); }
 
   var Report = {
     TYPES: TYPES, LEVELS: LEVELS,
@@ -113,16 +110,16 @@
     },
 
     parseOverrides: function (text) {
-      var out = {}, lines = String(text).replace(/^﻿/, "").split(/\r?\n/).filter(function (l) { return l.trim(); });
-      if (!lines.length) { return out; }
-      var head = lines[0].split(",").map(function (h) { return h.trim().toLowerCase(); });
+      var out = {}, csv = window.Files.parseCsv(text), comma = csv.sep === ";";
+      if (!csv.rows.length) { return out; }
+      var head = csv.rows[0].map(function (h) { return h.trim().toLowerCase(); });
       var iId = head.indexOf("asset_id"), iV = head.indexOf("value_usd"), iP = head.indexOf("people");
-      if (iId < 0) { throw new Error("asset_id column missing"); }
-      lines.slice(1).forEach(function (l) {
-        var c = l.split(",");
+      if (iId < 0) { throw new Error("asset_id"); }
+      csv.rows.slice(1).forEach(function (c) {
         var id = (c[iId] || "").trim();
         if (!id) { return; }
-        out[id] = { value: iV >= 0 ? numOrNull(c[iV]) : null, people: iP >= 0 ? numOrNull(c[iP]) : null };
+        var o = { value: iV >= 0 ? numOrNull(c[iV], comma) : null, people: iP >= 0 ? numOrNull(c[iP], comma) : null };
+        if (o.value !== null || o.people !== null) { out[id] = o; }       // an unfilled line is not a value
       });
       return out;
     },
@@ -150,11 +147,12 @@
         box.hidden = !box.hidden;
         if (!box.hidden) { self.renderAssumptions(); }
       };
-      window.I18N.onChange(function () { self.fillAreas(); if (!document.getElementById("r-assumptions").hidden) { self.renderAssumptions(); } });
+      window.I18N.onChange(function () { self.fillAreas(); if (document.body.classList.contains("show-report")) { self.open(); } if (!document.getElementById("r-assumptions").hidden) { self.renderAssumptions(); } });
       document.getElementById("rv-close").onclick = function () { self.close(); };
       document.getElementById("rv-print").onclick = function () { window.print(); };
       document.getElementById("rv-html").onclick = function () { self.download("html"); };
       document.getElementById("rv-csv").onclick = function () { self.download("csv"); };
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("show-report")) { self.close(); } });
       this.fillAreas();
     },
 
@@ -163,6 +161,7 @@
       sel.innerHTML = src.innerHTML + '<option value="bbox:">' + window.App.esc(window.I18N.t("report.area_drawn")) + "</option>";
       sel.options[0].textContent = window.I18N.t("query.allarea");
       sel.value = cur || "";
+      if (sel.selectedIndex < 0) { sel.value = ""; }
       this.setAreaFromSelect();
     },
 
@@ -212,15 +211,15 @@
       TYPES.forEach(function (k) {
         var unit = k === "road" ? " " + t("report.per_km") : "";
         h += "<tr><td>" + esc(window.App.assetLabel(k)) + esc(unit) + '</td><td><input type="text" inputmode="decimal" aria-label="' + esc(t("report.value_usd") + " " + window.App.assetLabel(k)) +
-          '" data-t="' + k + '" data-f="value" value="' + (A.types[k].value === null ? "" : A.types[k].value) + '"></td><td><input type="text" inputmode="decimal" aria-label="' +
-          esc(t("report.people") + " " + window.App.assetLabel(k)) + '" data-t="' + k + '" data-f="people" value="' + (A.types[k].people === null ? "" : A.types[k].people) + '"></td></tr>';
+          '" data-t="' + k + '" data-f="value" value="' + shown(A.types[k].value) + '"></td><td><input type="text" inputmode="decimal" aria-label="' +
+          esc(t("report.people") + " " + window.App.assetLabel(k)) + '" data-t="' + k + '" data-f="people" value="' + shown(A.types[k].people) + '"></td></tr>';
       });
       h += "</tbody></table></div>";
       h += '<div class="tablewrap" style="margin-top:8px"><table class="rp-in"><thead><tr><th>' + esc(t("report.level")) + "</th><th>" + esc(t("report.damage_pct")) + "</th><th>" + esc(t("report.casualty_pct")) + "</th></tr></thead><tbody>";
       LEVELS.forEach(function (l) {
         h += "<tr><td>" + esc(t("level." + l)) + '</td><td><input type="text" inputmode="decimal" aria-label="' + esc(t("report.damage_pct") + " " + t("level." + l)) + '" data-l="' + l + '" data-f="damage" value="' +
-          (A.levels[l].damage === null ? "" : A.levels[l].damage) + '"></td><td><input type="text" inputmode="decimal" aria-label="' + esc(t("report.casualty_pct") + " " + t("level." + l)) + '" data-l="' + l + '" data-f="casualty" value="' +
-          (A.levels[l].casualty === null ? "" : A.levels[l].casualty) + '"></td></tr>';
+          shown(A.levels[l].damage) + '"></td><td><input type="text" inputmode="decimal" aria-label="' + esc(t("report.casualty_pct") + " " + t("level." + l)) + '" data-l="' + l + '" data-f="casualty" value="' +
+          shown(A.levels[l].casualty) + '"></td></tr>';
       });
       h += "</tbody></table></div>";
       var nOv = Object.keys(A.overrides).length;
@@ -231,7 +230,7 @@
       box.innerHTML = h;
       box.querySelectorAll("input[data-f]").forEach(function (inp) {
         inp.onchange = function () {
-          var v = numOrNull(inp.value), f = inp.getAttribute("data-f");
+          var v = numOrNull(inp.value, window.I18N.commaDecimal()), f = inp.getAttribute("data-f");
           if (inp.value.trim() !== "" && v === null) { inp.classList.add("bad"); return; }
           inp.classList.remove("bad");
           if (f === "damage" || f === "casualty") {
@@ -246,7 +245,7 @@
         if (!file) { return; }
         file.text().then(function (txt) {
           try { A.overrides = self.parseOverrides(txt); self.save(); document.getElementById("r-ovnote").textContent = t("report.overrides_n", { n: Object.keys(A.overrides).length }); }
-          catch (e) { document.getElementById("r-ovnote").textContent = t("report.overrides_err", { e: e.message }); }
+          catch (e) { document.getElementById("r-ovnote").textContent = t("report.overrides_err", { e: e.message === "asset_id" ? t("err.column") : e.message }); }
         });
       };
       document.getElementById("r-clear").onclick = function () { self.assumptions = blankAssumptions(); self.save(); self.renderAssumptions(); };
@@ -259,14 +258,15 @@
 
     features: function () {
       var self = this;
-      return window.App.allAssets().filter(function (f) { return self.inArea(f, self.area); });
+      var skip = document.getElementById("r-nopaths").checked;
+      return window.App.allAssets().filter(function (f) { return self.inArea(f, self.area) && !(skip && window.Names.isPath(f.properties)); });
     },
 
     areaLabel: function () {
       var t = function (k, v) { return window.I18N.t(k, v); };
       if (this.area.kind === "all") { return t("query.allarea"); }
       if (this.area.kind === "bbox") { return t("report.area_box", { b: (this.area.bbox || []).map(function (x) { return x.toFixed(3); }).join(", ") }); }
-      return this.area.value;
+      return window.Names.unit(this.area.value);
     },
 
     build: function () {
@@ -274,9 +274,9 @@
       var self = this, feats = this.features(), s = this.summarise(feats), A = this.assumptions;
       var ranked = this.rank(feats, A), tot = this.totals(ranked), m = window.App.manifest || {};
       var hasVal = tot.damageN > 0, hasPax = tot.casualtiesN > 0;
-      var h = '<div class="rp"><h2>' + esc(t("report.title")) + "</h2>";
+      var h = '<div class="rp"><h2>' + esc(t("report.title")) + "</h2><p class=\"note\">" + esc(t("report.title_note")) + "</p>";
       h += '<div class="rp-meta">' + esc(t("report.area")) + ": <b>" + esc(this.areaLabel()) + "</b> · " + esc(t("report.date")) + ": " +
-        esc(new Date().toISOString().slice(0, 10)) + " · " + esc(t("report.data", { v: (m.meta && m.meta.susceptibility && m.meta.susceptibility.params_version) || "n/a" })) + "</div>";
+        esc(new Date().toISOString().slice(0, 10)) + " · " + esc(t("report.data", { v: (m.meta && m.meta.susceptibility && m.meta.susceptibility.params_version) || m.generated })) + "</div>";
       h += '<div class="disc">' + esc(m.synthetic ? t("banner.synthetic") : t("report.caveat")) + "</div>";
       h += "<h3>" + esc(t("report.levels_h")) + "</h3><p class=\"note\">" + esc(t("report.levels_rule")) + "</p>";
       if (!feats.length) { return h + '<div class="empty">' + esc(t("report.none")) + "</div></div>"; }
@@ -293,7 +293,7 @@
         h += "</tr>";
       });
       h += "</tbody></table></div>";
-      h += '<p class="note">' + esc(t("report.road_note")) + "</p>";
+      h += '<p class="note">' + esc(t("report.road_note") + (document.getElementById("r-nopaths").checked ? " " + t("report.nopaths_note") : "")) + "</p>";
       // valuation summary
       h += "<h3>" + esc(t("report.val_h")) + "</h3>";
       if (!hasVal && !hasPax) {
@@ -301,9 +301,9 @@
       } else {
         h += '<div class="rp-x"><table class="rp-t"><thead><tr><th>' + esc(t("report.level")) + '</th><th class="num">' + esc(t("report.damage_usd")) + '</th><th class="num">' + esc(t("report.casualties")) + "</th></tr></thead><tbody>";
         LEVELS.forEach(function (l) {
-          h += '<tr><td><span class="lv l' + l + '">' + esc(t("level." + l)) + '</span></td><td class="num">' + (tot.byLevel[l].damageN ? num(tot.byLevel[l].damage) : "n/a") + '</td><td class="num">' + (tot.byLevel[l].casualtiesN ? num(tot.byLevel[l].casualties, 1) : "n/a") + "</td></tr>";
+          h += '<tr><td><span class="lv l' + l + '">' + esc(t("level." + l)) + '</span></td><td class="num">' + (tot.byLevel[l].damageN ? num(tot.byLevel[l].damage) : window.I18N.t("na")) + '</td><td class="num">' + (tot.byLevel[l].casualtiesN ? num(tot.byLevel[l].casualties, 1) : window.I18N.t("na")) + "</td></tr>";
         });
-        h += '<tr><td><b>' + esc(t("report.total")) + '</b></td><td class="num"><b>' + (hasVal ? num(tot.damage) : "n/a") + '</b></td><td class="num"><b>' + (hasPax ? num(tot.casualties, 1) : "n/a") + "</b></td></tr></tbody></table></div>";
+        h += '<tr><td><b>' + esc(t("report.total")) + '</b></td><td class="num"><b>' + (hasVal ? num(tot.damage) : window.I18N.t("na")) + '</b></td><td class="num"><b>' + (hasPax ? num(tot.casualties, 1) : window.I18N.t("na")) + "</b></td></tr></tbody></table></div>";
         h += '<p class="note">' + esc(t("report.val_note", { a: num(tot.damageN), b: num(tot.casualtiesN), n: num(ranked.length) })) + "</p>";
       }
       // ranked list
@@ -314,10 +314,10 @@
       ranked.slice(0, TOP_N).forEach(function (r, i) {
         var a = r.f.properties;
         var ro = a.in_runout_debris_flow ? t("runout.df") : (a.in_runout_mudflow ? t("runout.mf") : "");
-        h += "<tr><td>" + (i + 1) + "</td><td>" + esc(a.name || t("popup.unnamed")) + "</td><td>" + esc(window.App.assetLabel(a.asset_type)) + "</td><td>" + esc(a.adm2 || "") +
+        h += "<tr><td>" + (i + 1) + "</td><td>" + esc(window.Names.asset(a)) + "</td><td>" + esc(window.App.assetLabel(a.asset_type)) + "</td><td>" + esc(window.Names.unit(a.adm2)) +
           '</td><td><span class="lv l' + r.v.level + '">' + esc(t("level." + r.v.level)) + '</span></td><td class="num">' + esc(a.max_class) + "</td><td>" + esc(ro) +
           '</td><td class="num">' + (a.asset_type === "road" ? num(a.length_km, 2) : "") + "</td>" +
-          (hasVal ? '<td class="num">' + (r.v.damage === null ? "n/a" : num(r.v.damage)) + "</td>" : "") + (hasPax ? '<td class="num">' + (r.v.casualties === null ? "n/a" : num(r.v.casualties, 2)) + "</td>" : "") + "</tr>";
+          (hasVal ? '<td class="num">' + (r.v.damage === null ? esc(t("na")) : num(r.v.damage)) + "</td>" : "") + (hasPax ? '<td class="num">' + (r.v.casualties === null ? esc(t("na")) : num(r.v.casualties, 2)) + "</td>" : "") + "</tr>";
       });
       h += "</tbody></table></div>";
       h += '<p class="note">' + esc(t("report.sources")) + "</p></div>";
@@ -331,44 +331,27 @@
       document.body.classList.add("show-report");
       document.getElementById("reportView").focus();
     },
-    close: function () { document.body.classList.remove("show-report"); },
+    close: function () { document.body.classList.remove("show-report"); document.getElementById("r-run").focus(); },
 
     csv: function () {
-      var self = this, A = this.assumptions;
-      var cols = ["rank", "asset_id", "asset_type", "subtype", "name", "adm1", "adm2", "exposure_level", "max_class", "in_runout_debris_flow",
-                  "in_runout_mudflow", "length_km", "value_usd", "people", "damage_usd", "casualties", "lon", "lat"];
-      function cell(v) {
-        if (v === null || v === undefined) { return ""; }
-        var s = String(v);
-        if (/^[=+\-@\t\r]/.test(s)) { s = "'" + s; }                 // stop spreadsheet formula injection from OSM names
-        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-      }
-      var ranked = this.rank(this.features(), A), lines = [cols.join(",")];
-      ranked.forEach(function (r, i) {
-        var a = Object.assign({}, r.f.properties), g = r.f.geometry;
-        var c = g.type === "Point" ? g.coordinates : (g.coordinates[Math.floor(g.coordinates.length / 2)] || []);
-        var row = Object.assign(a, { rank: i + 1, exposure_level: r.v.level, value_usd: r.v.value, people: r.v.people, damage_usd: r.v.damage,
-          casualties: r.v.casualties, lon: c[0], lat: c[1] });
-        lines.push(cols.map(function (k) { return cell(row[k]); }).join(","));
-      });
-      return "﻿" + lines.join("\r\n") + "\r\n";
+      var cols = ["rank", "asset_id", "label", "asset_type", "subtype", "name", "adm1", "adm2", "near_place", "near_km", "exposure_level", "max_class",
+                  "in_runout_debris_flow", "in_runout_mudflow", "length_km", "value_usd", "people", "damage_usd", "casualties", "lon", "lat"];
+      return window.Files.toCsv(cols, this.rank(this.features(), this.assumptions).map(function (r, i) {
+        var a = Object.assign({}, r.f.properties), c = window.Names.anchor(r.f), n = window.Names.near[a.asset_id];
+        if (n) { a.near_place = window.Names.place(n.p); a.near_km = Math.round(n.km * 10) / 10; }
+        return Object.assign(a, { rank: i + 1, label: window.Names.asset(a), exposure_level: r.v.level, value_usd: r.v.value, people: r.v.people,
+          damage_usd: r.v.damage, casualties: r.v.casualties, lon: c[0], lat: c[1] });
+      }), window.I18N.commaDecimal());
     },
 
     download: function (kind) {
-      var name = "tjk-exposure-report-" + new Date().toISOString().slice(0, 10), blob;
-      if (kind === "csv") { blob = new Blob([this.csv()], { type: "text/csv;charset=utf-8" }); name += ".csv"; }
-      else {
-        var css = "body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:24px}h2{font-size:18px}h3{font-size:14px;margin-top:18px}" +
-          "table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}td.num,th.num{text-align:right}" +
-          ".note{color:#333}.disc{border:1px solid #999;padding:6px 8px;margin:8px 0}.lv{font-weight:bold}";
-        var html = '<!DOCTYPE html><html lang="' + window.I18N.lang + '"><head><meta charset="utf-8"><meta name="author" content="Oliver Fletcher-Burgess"><title>' +
-          window.App.esc(window.I18N.t("report.title")) + "</title><style>" + css + "</style></head><body>" + document.getElementById("rv-body").innerHTML + "</body></html>";
-        blob = new Blob([html], { type: "text/html;charset=utf-8" }); name += ".html";
-      }
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = name;
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      var name = "tjk-exposure-report-" + new Date().toISOString().slice(0, 10);
+      if (kind === "csv") { window.Files.save(name + ".csv", this.csv(), "text/csv;charset=utf-8"); return; }
+      var css = "body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:24px}h2{font-size:18px}h3{font-size:14px;margin-top:18px}" +
+        "table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}td.num,th.num{text-align:right}" +
+        ".note{color:#333}.disc{border:1px solid #999;padding:6px 8px;margin:8px 0}.lv{font-weight:bold}";
+      window.Files.save(name + ".html", '<!DOCTYPE html><html lang="' + window.I18N.lang + '"><head><meta charset="utf-8"><meta name="author" content="Oliver Fletcher-Burgess"><title>' +
+        window.App.esc(window.I18N.t("report.title")) + "</title><style>" + css + "</style></head><body>" + document.getElementById("rv-body").innerHTML + "</body></html>", "text/html;charset=utf-8");
     }
   };
   window.Report = Report;

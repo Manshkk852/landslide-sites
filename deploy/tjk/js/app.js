@@ -1,6 +1,6 @@
 /* app.js: data loading, map, layer control, legend, popups, district summary.
    Author: Oliver Fletcher-Burgess
-   Plain script, no build step. Depends on mapbox-gl (global mapboxgl), config.js and i18n.js. */
+   Plain script, no build step. Depends on MapLibre GL JS (global mapboxgl), config.js, i18n.js and names.js. */
 (function () {
   "use strict";
   var CFG = window.APP_CONFIG || {};
@@ -12,7 +12,7 @@
   var LAYER_IDS = {
     susceptibility: ["r-susceptibility"], runout: ["r-runout"],
     roads: ["hl-roads", "roads-case", "roads"], facilities: ["facilities", "hl-points"],
-    adm2: ["adm1-line", "adm2-fill", "adm2-line", "adm2-sel"], inventory: ["inventory", "inventory-fill", "inventory-line"]
+    places: ["places"], adm2: ["adm1-line", "adm2-fill", "adm2-line", "adm2-sel"], inventory: ["inventory", "inventory-fill", "inventory-line"]
   };
 
   function esc(s) {
@@ -23,11 +23,11 @@
 
   var App = {
     cfg: CFG, manifest: null, summary: null, map: null, popup: null,
-    data: { facilities: null, roads: null, adm2: null, adm1: null, inventory: null },
+    data: { facilities: null, roads: null, adm2: null, adm1: null, inventory: null, places: null, names: null },
     state: {
       base: "outdoors", district: "",
       classes: { 1: false, 2: true, 3: true, 4: true, 5: true },
-      visible: { susceptibility: true, runout: true, roads: true, facilities: true, adm2: true, inventory: false },
+      visible: { susceptibility: true, runout: true, roads: true, facilities: true, adm2: true, places: true, inventory: false },
       opacity: { susceptibility: 75, runout: 75, roads: 100 },
       highlight: []
     },
@@ -37,11 +37,10 @@
 
     start: function () {
       var self = this;
-      document.getElementById("lang-en").onclick = function () { window.I18N.setLang("en"); };
-      document.getElementById("lang-ru").onclick = function () { window.I18N.setLang("ru"); };
       document.getElementById("toggleDock").onclick = function () { document.body.classList.toggle("show-dock"); document.body.classList.remove("show-lc"); };
       document.getElementById("toggleLc").onclick = function () { document.body.classList.toggle("show-lc"); document.body.classList.remove("show-dock"); };
       window.I18N.init(CFG.defaultLang).then(function () { return self.loadData(); }).then(function () {
+        window.Names.init(self.data.places, self.data.names, self.allAssets());
         self.buildUi();
         window.I18N.onChange(function () { self.refreshText(); });
         self.refreshText();
@@ -50,6 +49,7 @@
         if (window.Report) { window.Report.init(); }
         self.initMap();
         window.addEventListener("resize", function () { self.setTop(); });
+        if (window.Offline) { window.Offline.register(); }
         window.__APP_READY__ = true;
       }).catch(function (err) {
         console.error(err);
@@ -74,6 +74,10 @@
         ["facilities", "roads", "adm2", "adm1", "inventory"].forEach(function (k) {
           if (v[k]) { jobs.push(self.fetchJson(v[k]).then(function (g) { self.data[k] = g; })); }
         });
+        // names are an addition: the map must still work if these two files are absent
+        [["places", "places.geojson"], ["names", "names.json"]].forEach(function (x) {
+          jobs.push(self.fetchJson(x[1]).then(function (g) { self.data[x[0]] = g; }, function (e) { console.warn(e.message); }));
+        });
         return Promise.all(jobs);
       });
     },
@@ -90,16 +94,14 @@
 
     /* ---------------------------------------------------------------- UI */
     buildUi: function () {
-      var self = this, m = this.manifest;
-      if (m.synthetic) {
-        document.getElementById("synthBanner").style.display = "block";
-      }
+      var self = this;
       // layer rows
       var defs = [
         { id: "susceptibility", key: "layer.susceptibility", slider: true, sw: "linear-gradient(90deg,#fecc5c,#bd0026)" },
         { id: "runout", key: "layer.runout", slider: true, sw: "linear-gradient(90deg,#1f78b4 50%,#6a3d9a 50%)" },
         { id: "roads", key: "layer.roads", slider: true, sw: "#555" },
         { id: "facilities", key: "layer.facilities", sw: "#c51b7d" },
+        { id: "places", key: "layer.places", sw: "#1b212b" },
         { id: "adm2", key: "layer.adm2", sw: "#fff" }
       ];
       if (this.data.inventory) { defs.push({ id: "inventory", key: "layer.inventory", sw: "#000" }); }
@@ -125,35 +127,50 @@
           };
         }
       });
-      document.getElementById("base-outdoors").onclick = function () { self.setBase("outdoors"); };
-      document.getElementById("base-satellite").onclick = function () { self.setBase("satellite"); };
+      document.getElementById("findForm").addEventListener("submit", function (e) { e.preventDefault(); self.findPlace(); });
       document.getElementById("d-select").onchange = function () { self.selectDistrict(this.value, true); };
+    },
+
+    findPlace: function () {
+      var hit = window.Names.find(document.getElementById("find-in").value);
+      document.getElementById("find-note").textContent = hit ? "" : t("find.none");
+      if (!hit || !this.map) { return; }
+      document.body.classList.remove("show-dock");                       // on a phone the panel would cover the result
+      this.map.flyTo({ center: hit.geometry.coordinates, zoom: 13, padding: this.pad, duration: 900 });
     },
 
     /* Rebuild every piece of text that is not a static data-i18n element. */
     refreshText: function () {
       var self = this, s = this.summary;
       window.I18N.apply(document);
-      var ruNote = window.I18N.lang === "ru" && window.I18N.unreviewed > 0;
+      var draft = window.I18N.unreviewed[window.I18N.lang] > 0;
       var b = document.getElementById("synthBanner");
-      if (this.manifest.synthetic || ruNote) {
+      if (this.manifest.synthetic || draft) {
         b.style.display = "block";
-        b.textContent = (this.manifest.synthetic ? t("banner.synthetic") : "") + (ruNote ? " " + t("banner.ru_unreviewed") : "");
-        b.classList.toggle("ru", !this.manifest.synthetic);
+        b.innerHTML = esc(this.manifest.synthetic ? t("banner.synthetic") + " " : "") + (draft ? esc(t("banner.unreviewed")) +
+          ' <a href="' + b.getAttribute("data-review") + "?check=" + window.I18N.lang + '">' + esc(t("banner.review_link")) + "</a>" : "");
+        b.classList.toggle("draft", !this.manifest.synthetic);
       } else {
         b.style.display = "none";
       }
       this.setTop();
       if (this.popup) { this.popup.remove(); this.popup = null; }      // popup text is language-specific
-      // region and district selects (unit names come from the boundary data and are not translated)
+      var list = document.getElementById("find-list");
+      list.innerHTML = window.Names.places.map(function (p) { return window.Names.place(p.properties); })
+        .filter(function (n, i, a) { return a.indexOf(n) === i; }).sort(function (a, c) { return a.localeCompare(c); })
+        .map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join("");
+      if (this.map && this.map.getLayer("places")) { this.map.setLayoutProperty("places", "text-field", this.placeLabel()); }
+      // region and district selects: the value keeps the name used in the data, the label is translated
+      var unit = function (u) { return window.Names.unit(u.name); };
+      function units(kind) {
+        return s[kind].slice().sort(function (a, c) { return unit(a).localeCompare(unit(c)); }).map(function (u) {
+          return '<option value="' + kind + ":" + esc(u.name) + '">' + esc(unit(u)) + "</option>";
+        }).join("");
+      }
       function fill(sel, withAll) {
         var cur = sel.value, html = withAll ? '<option value="">' + esc(t("query.allarea")) + "</option>" : '<option value="">' + esc(t("district.choose")) + "</option>";
-        html += '<optgroup label="' + esc(t("query.adm1")) + '">' + s.adm1.map(function (u) {
-          return '<option value="adm1:' + esc(u.name) + '">' + esc(u.name) + "</option>";
-        }).join("") + "</optgroup>";
-        html += '<optgroup label="' + esc(t("query.adm2")) + '">' + s.adm2.slice().sort(function (a, c) { return a.name.localeCompare(c.name); }).map(function (u) {
-          return '<option value="adm2:' + esc(u.name) + '">' + esc(u.name) + "</option>";
-        }).join("") + "</optgroup>";
+        html += '<optgroup label="' + esc(t("query.adm1")) + '">' + units("adm1") + "</optgroup>";
+        html += '<optgroup label="' + esc(t("query.adm2")) + '">' + units("adm2") + "</optgroup>";
         sel.innerHTML = html;
         sel.value = cur;
       }
@@ -276,7 +293,7 @@
     renderDistrict: function () {
       var el = document.getElementById("districtBody"), hit = this.findUnit(this.state.district);
       if (!hit) { el.innerHTML = '<div class="empty" style="margin-top:8px">' + esc(t("district.none")) + "</div>"; return; }
-      var u = hit.unit, h = "", P = u.population, F = u.facilities, B = u.buildings;
+      var u = hit.unit, h = "", P = u.population, F = u.facilities, B = u.buildings, km = " " + esc(t("unit.km")) + "</span>";
       if (hit.kind === "adm2" && u.coverage_share < 0.98) {
         h += '<div class="note"><b>' + esc(t("district.partial", { pct: num(u.coverage_share * 100) })) + "</b></div>";
       }
@@ -290,10 +307,10 @@
         h += "</tr>";
       });
       h += "</tbody></table></div>";
-      h += '<div class="kv"><span>' + esc(t("district.road_total")) + "</span><span>" + num(u.road_km_total, 1) + " km</span>" +
-        "<span>" + esc(t("district.road_exposed")) + "</span><span>" + num(u.road_km_exposed, 1) + " km</span>" +
-        "<span>" + esc(t("district.road_df")) + "</span><span>" + num(u.road_km_runout.debris_flow, 1) + " km</span>" +
-        "<span>" + esc(t("district.road_mf")) + "</span><span>" + num(u.road_km_runout.mudflow, 1) + " km</span></div>";
+      h += '<div class="kv"><span>' + esc(t("district.road_total")) + "</span><span>" + num(u.road_km_total, 1) + km +
+        "<span>" + esc(t("district.road_exposed")) + "</span><span>" + num(u.road_km_exposed, 1) + km +
+        "<span>" + esc(t("district.road_df")) + "</span><span>" + num(u.road_km_runout.debris_flow, 1) + km +
+        "<span>" + esc(t("district.road_mf")) + "</span><span>" + num(u.road_km_runout.mudflow, 1) + km + "</div>";
       h += '<div class="subh">' + esc(t("district.facilities")) + "</div><div class=\"kv\">";
       ["hospital", "clinic", "school", "bridge", "energy"].forEach(function (k) {
         h += "<span>" + esc(t("assettype." + k)) + "</span><span>" + esc(t("district.x_of_y", { x: num(F[k].exposed), y: num(F[k].total) })) + "</span>";
@@ -304,7 +321,7 @@
         "<span>" + esc(t("district.pop_exposed")) + "</span><span>" + num(P.exposed) + "</span>" +
         "<span>" + esc(t("district.pop_df")) + "</span><span>" + num(P.runout_debris_flow) + "</span>" +
         "<span>" + esc(t("district.pop_mf")) + "</span><span>" + num(P.runout_mudflow) + "</span>" +
-        "<span>" + esc(t("district.bld")) + "</span><span>" + esc(t("district.x_of_y", { x: num(B.exposed), y: num(B.total) })) + "</span></div>";
+        "<span>" + esc(t("district.bld")) + "</span><span>" + esc(B.total ? t("district.x_of_y", { x: num(B.exposed), y: num(B.total) }) : t("na")) + "</span></div>";
       h += '<div class="note">' + esc(t("district.exposed_def", { c: this.manifest.exposed_min_class })) + "</div>";
       el.innerHTML = h;
     },
@@ -324,18 +341,12 @@
     initMap: function () {
       var self = this, m = this.manifest;
       if (typeof mapboxgl === "undefined") { this.mapMessage(t("map.nolib")); return; }
-      var tok = CFG.mapboxToken || "";
-      if (!CFG.styleOverride && (!tok || tok.indexOf("REPLACE") >= 0 || tok.indexOf("pk.") !== 0)) {
-        this.mapMessage(t("map.notoken"));
-        return;
-      }
-      mapboxgl.accessToken = tok;
       var wide = window.innerWidth > 900;
       this.pad = wide ? { top: 90, bottom: 60, left: 400, right: 290 } : { top: 70, bottom: 50, left: 16, right: 16 };
       var map;
       try {
         map = new mapboxgl.Map({
-          container: "map", style: this.styleFor(this.state.base),
+          container: "map", hash: "map", style: this.styleFor(this.state.base),
           bounds: [[m.bounds[0], m.bounds[1]], [m.bounds[2], m.bounds[3]]],
           fitBoundsOptions: { padding: this.pad }, attributionControl: false
         });
@@ -361,12 +372,7 @@
       });
     },
 
-    setBase: function (base) {
-      this.state.base = base;
-      document.getElementById("base-outdoors").classList.toggle("on", base === "outdoors");
-      document.getElementById("base-satellite").classList.toggle("on", base === "satellite");
-      if (this.map && !CFG.styleOverride) { this.map.setStyle(this.styleFor(base)); }
-    },
+    placeLabel: function () { return ["coalesce", ["get", window.I18N.lang], ["get", "name"]]; },
 
     rasterSource: function (layer) {
       var mode = CFG.rasterMode || "image";
@@ -440,6 +446,16 @@
                 "circle-stroke-width": ["case", ["==", ["get", "exposed"], true], 3, 1.5]
               } });
       }
+      if (d.places) {
+        src("places", { type: "geojson", data: d.places });
+        // The style has no glyph server, so MapLibre draws the text with fonts of the device. This works offline.
+        lyr({ id: "places", type: "symbol", source: "places",
+              layout: { "text-field": this.placeLabel(), "text-font": ["Arial", "Noto Sans", "sans-serif"],
+                        "text-size": ["match", ["get", "kind"], "city", 17, "town", 15, "village", 13, 12],
+                        "symbol-sort-key": ["match", ["get", "kind"], "city", 0, "town", 1, "village", 2, 3],
+                        "text-variable-anchor": ["top", "bottom", "left", "right"], "text-radial-offset": 0.6, "text-padding": 4 },
+              paint: { "text-color": "#10141b", "text-halo-color": "#ffffff", "text-halo-width": 1.8 } });
+      }
       this.applyState();
     },
 
@@ -483,14 +499,15 @@
       kv(t("popup.df"), p.in_runout_debris_flow ? '<span class="chip df">' + esc(t("yes")) + "</span>" : esc(t("no")));
       kv(t("popup.mf"), p.in_runout_mudflow ? '<span class="chip mf">' + esc(t("yes")) + "</span>" : esc(t("no")));
       if (p.length_km !== undefined && p.length_km !== null) {
-        kv(t("popup.length"), num(+p.length_km, 2) + " km");
-        kv(t("popup.length_exposed"), num(+p.length_km_exposed, 2) + " km");
+        kv(t("popup.length"), num(+p.length_km, 2) + " " + esc(t("unit.km")));
+        kv(t("popup.length_exposed"), num(+p.length_km_exposed, 2) + " " + esc(t("unit.km")));
       }
       if (p.status) { kv(t("popup.status"), esc(p.status)); }
-      if (p.capacity_mw !== undefined && p.capacity_mw !== null && p.capacity_mw !== "") { kv(t("popup.capacity"), num(+p.capacity_mw, 1) + " MW"); }
-      kv(t("popup.district"), esc(p.adm2 || ""));
-      return '<div class="pop"><h4>' + esc(p.name || t("popup.unnamed")) + "</h4>" +
-        '<div class="pm">' + esc(this.assetLabel(p.asset_type)) + (p.subtype ? " · " + esc(p.subtype) : "") + "</div>" +
+      if (p.capacity_mw !== undefined && p.capacity_mw !== null && p.capacity_mw !== "") { kv(t("popup.capacity"), num(+p.capacity_mw, 1) + " " + esc(t("unit.mw"))); }
+      kv(t("popup.near"), esc(window.Names.nearText(p)));
+      kv(t("popup.district"), esc(window.Names.unit(p.adm2)));
+      return '<div class="pop"><h4>' + esc(window.Names.asset(p)) + "</h4>" +
+        '<div class="pm">' + esc(this.assetLabel(p.asset_type)) + (p.subtype && p.subtype !== p.asset_type ? " · " + esc(window.Names.sub(p.subtype)) : "") + "</div>" +
         '<div class="kv">' + rows + "</div>" +
         '<div class="src">' + esc(t("popup.source")) + ": " + esc(p.source || "") + "</div></div>";
     },

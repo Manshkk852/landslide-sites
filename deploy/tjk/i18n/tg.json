@@ -1,0 +1,1327 @@
+{
+ "_note": "Draft Tajik strings. reviewed=false means the string has NOT been checked by a native speaker. Use review.html to check and export.",
+ "app.title": {
+  "text": "Тоҷикистон: харитаи намоишии моилӣ ба ярч ва сел",
+  "reviewed": false
+ },
+ "app.subtitle": {
+  "text": "Моилии замин, минтақаҳои паҳншавӣ ва объектҳои зери таҳдид",
+  "reviewed": false
+ },
+ "app.tag": {
+  "text": "Намоишӣ. Низоми огоҳсозӣ нест",
+  "reviewed": false
+ },
+ "nav.methodology": {
+  "text": "Методология ва сарчашмаҳо",
+  "reviewed": false
+ },
+ "nav.query": {
+  "text": "Дархост",
+  "reviewed": false
+ },
+ "nav.layers": {
+  "text": "Қабатҳо",
+  "reviewed": false
+ },
+ "nav.map": {
+  "text": "Бозгашт ба харита",
+  "reviewed": false
+ },
+ "banner.synthetic": {
+  "text": "МАЪЛУМОТИ СИНТЕТИКИИ НАМУНАВӢ. Релеф, қабатҳои таҳдид ва объектҳои ин ҷо бо компютер сохта шудаанд ва шароити воқеиро инъикос намекунанд.",
+  "reviewed": false
+ },
+ "query.title": {
+  "text": "Ҷустуҷӯи объектҳои зери таҳдид",
+  "reviewed": false
+ },
+ "query.region": {
+  "text": "Вилоят ё ноҳия",
+  "reviewed": false
+ },
+ "query.asset": {
+  "text": "Намуди объект",
+  "reviewed": false
+ },
+ "query.hazard": {
+  "text": "Қабати таҳдид",
+  "reviewed": false
+ },
+ "query.minclass": {
+  "text": "Синфи ҳадди ақал",
+  "reviewed": false
+ },
+ "query.run": {
+  "text": "Иҷрои дархост",
+  "reviewed": false
+ },
+ "query.reset": {
+  "text": "Тоза кардан",
+  "reviewed": false
+ },
+ "query.allarea": {
+  "text": "Тамоми минтақаи таҳлилшуда",
+  "reviewed": false
+ },
+ "query.adm1": {
+  "text": "Вилоятҳо (ADM1)",
+  "reviewed": false
+ },
+ "query.adm2": {
+  "text": "Ноҳияҳо (ADM2)",
+  "reviewed": false
+ },
+ "asset.all": {
+  "text": "Ҳамаи объектҳо",
+  "reviewed": false
+ },
+ "asset.road": {
+  "text": "Роҳҳо",
+  "reviewed": false
+ },
+ "asset.bridge": {
+  "text": "Кӯпрукҳо",
+  "reviewed": false
+ },
+ "asset.hospital": {
+  "text": "Беморхонаҳо",
+  "reviewed": false
+ },
+ "asset.clinic": {
+  "text": "Дармонгоҳҳо",
+  "reviewed": false
+ },
+ "asset.school": {
+  "text": "Мактабҳо",
+  "reviewed": false
+ },
+ "asset.energy": {
+  "text": "Иншооти энергетикӣ",
+  "reviewed": false
+ },
+ "assettype.road": {
+  "text": "Роҳ",
+  "reviewed": false
+ },
+ "assettype.bridge": {
+  "text": "Кӯпрук",
+  "reviewed": false
+ },
+ "assettype.hospital": {
+  "text": "Беморхона",
+  "reviewed": false
+ },
+ "assettype.clinic": {
+  "text": "Дармонгоҳ",
+  "reviewed": false
+ },
+ "assettype.school": {
+  "text": "Мактаб",
+  "reviewed": false
+ },
+ "assettype.energy": {
+  "text": "Иншооти энергетикӣ",
+  "reviewed": false
+ },
+ "hazard.any": {
+  "text": "Синфи моилӣ ё ягон минтақаи паҳншавӣ",
+  "reviewed": false
+ },
+ "hazard.susceptibility": {
+  "text": "Синфи моилии минтақаи пайдоиш",
+  "reviewed": false
+ },
+ "hazard.debris_flow": {
+  "text": "Минтақаи паҳншавии сели сангу лой",
+  "reviewed": false
+ },
+ "hazard.mudflow": {
+  "text": "Минтақаи паҳншавии сели лой",
+  "reviewed": false
+ },
+ "class.1": {
+  "text": "1 Хеле паст",
+  "reviewed": false
+ },
+ "class.2": {
+  "text": "2 Паст",
+  "reviewed": false
+ },
+ "class.3": {
+  "text": "3 Миёна",
+  "reviewed": false
+ },
+ "class.4": {
+  "text": "4 Баланд",
+  "reviewed": false
+ },
+ "class.5": {
+  "text": "5 Хеле баланд",
+  "reviewed": false
+ },
+ "results.title": {
+  "text": "Натиҷаҳо",
+  "reviewed": false
+ },
+ "results.empty": {
+  "text": "Филтрҳоро интихоб карда, «Иҷрои дархост»-ро пахш кунед. Объектҳои мувофиқ дар ин ҷо номбар ва дар харита ҷудо карда мешаванд.",
+  "reviewed": false
+ },
+ "results.csv": {
+  "text": "Боргирии CSV",
+  "reviewed": false
+ },
+ "results.count": {
+  "text": "Объектҳо: {n}",
+  "reviewed": false
+ },
+ "results.none": {
+  "text": "Ягон объект ба ин филтрҳо мувофиқ нест.",
+  "reviewed": false
+ },
+ "results.summary": {
+  "text": "Объектҳои мувофиқ: {n}. Роҳҳои рӯйхат: ҳамагӣ {km} км, аз онҳо {kmx} км зери таҳдид.",
+  "reviewed": false
+ },
+ "results.truncated": {
+  "text": "Ҷадвал {n} сатри аввалро нишон медиҳад; файли CSV ҳамаро дар бар мегирад.",
+  "reviewed": false
+ },
+ "col.name": {
+  "text": "Ном",
+  "reviewed": false
+ },
+ "col.type": {
+  "text": "Намуд",
+  "reviewed": false
+ },
+ "col.district": {
+  "text": "Ноҳия",
+  "reviewed": false
+ },
+ "col.class": {
+  "text": "Синфи баландтарин",
+  "reviewed": false
+ },
+ "col.runout": {
+  "text": "Паҳншавӣ",
+  "reviewed": false
+ },
+ "col.km": {
+  "text": "км",
+  "reviewed": false
+ },
+ "runout.df": {
+  "text": "сели сангу лой",
+  "reviewed": false
+ },
+ "runout.mf": {
+  "text": "сели лой",
+  "reviewed": false
+ },
+ "llm.title": {
+  "text": "Хулосаи зеҳни сунъӣ (ихтиёрӣ)",
+  "reviewed": false
+ },
+ "llm.summarise": {
+  "text": "Хулоса бо зеҳни сунъӣ",
+  "reviewed": false
+ },
+ "llm.provider": {
+  "text": "Таъминкунанда",
+  "reviewed": false
+ },
+ "llm.key": {
+  "text": "Калиди API-и шумо",
+  "reviewed": false
+ },
+ "llm.save": {
+  "text": "Барои ин сеанс истифода бурдан",
+  "reviewed": false
+ },
+ "llm.clear": {
+  "text": "Нест кардани калид",
+  "reviewed": false
+ },
+ "llm.note": {
+  "text": "Калид дар ҳамин варақаи браузер (sessionStorage) мемонад ва танҳо бо дархости хулоса фиристода мешавад. Зеҳни сунъӣ ҷадвали дархостро гирифта, хулоса менависад. Он маълумоти харитаро намесозад ва тағйир намедиҳад.",
+  "reviewed": false
+ },
+ "llm.haskey": {
+  "text": "Калид барои ин сеанс нигоҳ дошта шудааст.",
+  "reviewed": false
+ },
+ "llm.nokey": {
+  "text": "Калид нигоҳ дошта нашудааст.",
+  "reviewed": false
+ },
+ "llm.working": {
+  "text": "Хулоса дархост шуда истодааст…",
+  "reviewed": false
+ },
+ "llm.generated": {
+  "text": "Хулосаи ҷадвали боло, ки зеҳни сунъӣ сохтааст. Онро бо ҷадвал муқоиса кунед. Маълумоти харитаро зеҳни сунъӣ насохтааст.",
+  "reviewed": false
+ },
+ "llm.error": {
+  "text": "Дархости хулоса иҷро нашуд.",
+  "reviewed": false
+ },
+ "district.title": {
+  "text": "Маълумоти ноҳия",
+  "reviewed": false
+ },
+ "district.select": {
+  "text": "Воҳиди маъмурӣ",
+  "reviewed": false
+ },
+ "district.choose": {
+  "text": "Воҳидро интихоб кунед",
+  "reviewed": false
+ },
+ "district.none": {
+  "text": "Вилоят ё ноҳияро интихоб кунед ё ноҳияро дар харита пахш кунед.",
+  "reviewed": false
+ },
+ "district.partial": {
+  "text": "Танҳо {pct}% ҳудуди ин ноҳия таҳлил шудааст. Ҷамъбаст ба ҳамин қисм дахл дорад.",
+  "reviewed": false
+ },
+ "district.roads": {
+  "text": "Дарозии роҳҳо аз рӯи синфи моилӣ (км)",
+  "reviewed": false
+ },
+ "district.roadclass": {
+  "text": "Синфи роҳ",
+  "reviewed": false
+ },
+ "district.road_total": {
+  "text": "Роҳҳо, ҳамагӣ",
+  "reviewed": false
+ },
+ "district.road_exposed": {
+  "text": "Роҳҳои зери таҳдид",
+  "reviewed": false
+ },
+ "district.road_df": {
+  "text": "Роҳҳо дар минтақаи сели сангу лой",
+  "reviewed": false
+ },
+ "district.road_mf": {
+  "text": "Роҳҳо дар минтақаи сели лой",
+  "reviewed": false
+ },
+ "district.facilities": {
+  "text": "Иншооти зери таҳдид",
+  "reviewed": false
+ },
+ "district.x_of_y": {
+  "text": "{x} аз {y}",
+  "reviewed": false
+ },
+ "district.population": {
+  "text": "Аҳолӣ ва биноҳо",
+  "reviewed": false
+ },
+ "district.pop_total": {
+  "text": "Аҳолӣ, ҳамагӣ",
+  "reviewed": false
+ },
+ "district.pop_exposed": {
+  "text": "Аҳолии зери таҳдид",
+  "reviewed": false
+ },
+ "district.pop_df": {
+  "text": "Аҳолӣ дар минтақаи сели сангу лой",
+  "reviewed": false
+ },
+ "district.pop_mf": {
+  "text": "Аҳолӣ дар минтақаи сели лой",
+  "reviewed": false
+ },
+ "district.bld": {
+  "text": "Биноҳои зери таҳдид",
+  "reviewed": false
+ },
+ "district.exposed_def": {
+  "text": "Зери таҳдид: синфи баландтарин {c} ё болотар аст ё объект дар минтақаи паҳншавӣ ҷойгир аст.",
+  "reviewed": false
+ },
+ "roadgroup.primary": {
+  "text": "Асосӣ ва шоҳроҳ",
+  "reviewed": false
+ },
+ "roadgroup.secondary": {
+  "text": "Дуюмдараҷа",
+  "reviewed": false
+ },
+ "roadgroup.tertiary": {
+  "text": "Маҳаллӣ",
+  "reviewed": false
+ },
+ "roadgroup.other": {
+  "text": "Дигар",
+  "reviewed": false
+ },
+ "disc.head": {
+  "text": "Пеш аз истифода хонед.",
+  "reviewed": false
+ },
+ "disc.body": {
+  "text": "Ин воситаи тадқиқотӣ буда, дар асоси маълумоти кушоди ҷаҳонӣ сохта шудааст. Синфҳои моилӣ ба ярч аз санҷиши дақиқӣ нагузаштаанд: онҳо ярчҳои дар харита сабтшударо аз дигар заминҳо тақрибан дар сатҳи тасодуф фарқ мекунанд (AUC 0,45 дар ин минтақа; 0,5 маънои тасодуфро дорад). Харитаро барои ҷустуҷӯи объектҳо ва муҳокимаи усулҳо истифода баред. Онро барои огоҳсозии пешакӣ, кӯчонидани аҳолӣ, додани иҷозатнома ё қарорҳо оид ба қитъаи алоҳида истифода набаред. Дастурҳои расмӣ ҳамеша афзалият доранд.",
+  "reviewed": false
+ },
+ "layers.title": {
+  "text": "Идоракунии қабатҳо",
+  "reviewed": false
+ },
+ "layers.opacity": {
+  "text": "Ношаффофӣ",
+  "reviewed": false
+ },
+ "layer.susceptibility": {
+  "text": "Моилии минтақаи пайдоиш",
+  "reviewed": false
+ },
+ "layer.runout": {
+  "text": "Паҳншавии сел",
+  "reviewed": false
+ },
+ "layer.roads": {
+  "text": "Роҳҳо аз рӯи синфи баландтарин",
+  "reviewed": false
+ },
+ "layer.facilities": {
+  "text": "Иншоот ва объектҳои энергетикӣ",
+  "reviewed": false
+ },
+ "layer.adm2": {
+  "text": "Сарҳадҳои ноҳияҳо",
+  "reviewed": false
+ },
+ "layer.inventory": {
+  "text": "Нуқтаҳои ярчҳои сабтшуда",
+  "reviewed": false
+ },
+ "legend.title": {
+  "text": "Шарҳи аломатҳо",
+  "reviewed": false
+ },
+ "legend.susceptibility": {
+  "text": "Синфи моилӣ",
+  "reviewed": false
+ },
+ "legend.notdrawn": {
+  "text": "(дар харита нест)",
+  "reviewed": false
+ },
+ "legend.runout": {
+  "text": "Минтақаҳои паҳншавӣ",
+  "reviewed": false
+ },
+ "legend.debris_flow": {
+  "text": "Расиши сели сангу лой (кунҷи ҳаракат 11°)",
+  "reviewed": false
+ },
+ "legend.mudflow": {
+  "text": "Расиши иловагии сели лой (кунҷи ҳаракат 7°)",
+  "reviewed": false
+ },
+ "legend.assets": {
+  "text": "Объектҳо",
+  "reviewed": false
+ },
+ "legend.exposed": {
+  "text": "Ҳошияи сиёҳ: объекти зери таҳдид",
+  "reviewed": false
+ },
+ "legend.roads": {
+  "text": "Ранги роҳ синфи баландтарини онро нишон медиҳад",
+  "reviewed": false
+ },
+ "legend.highlight": {
+  "text": "Натиҷаи дархост",
+  "reviewed": false
+ },
+ "foot.demo": {
+  "text": "Танҳо барои намоиш.",
+  "reviewed": false
+ },
+ "foot.official": {
+  "text": "Дар ҳолати фавқулодда дастурҳои расмиро иҷро кунед.",
+  "reviewed": false
+ },
+ "un.disclaimer": {
+  "text": "Лоиҳаи мустақили тадқиқотӣ, ки ба ягон мақоми давлатӣ ё созмони байналмилалӣ вобаста нест. Сарҳадҳо ва номҳои нишондодашуда ягон ақидаро оид ба вазъи ҳуқуқии ҳудудҳо ифода намекунанд.",
+  "reviewed": false
+ },
+ "error.data": {
+  "text": "Файлҳои маълумот бор нашуданд. dataBaseUrl-ро дар config.js санҷед.",
+  "reviewed": false
+ },
+ "map.nolib": {
+  "text": "Китобхонаи харита бор нашуд. Дархостҳо ва ҷадвалҳо кор мекунанд.",
+  "reviewed": false
+ },
+ "map.notoken": {
+  "text": "Токени Mapbox муайян нашудааст. config.example.js-ро ба config.js нусха карда, токени кушодаи худро ворид кунед. Дархостҳо ва ҷадвалҳо бе харита кор мекунанд.",
+  "reviewed": false
+ },
+ "map.failed": {
+  "text": "Харита оғоз нашуд.",
+  "reviewed": false
+ },
+ "map.attribution": {
+  "text": "Қабатҳои таҳдид: модели тадқиқотӣ, ниг. «Методология». Роҳҳо, иншоот ва номҳо © иштирокчиёни OpenStreetMap (ODbL). Релеф: Copernicus DEM. Сарҳадҳо: geoBoundaries.",
+  "reviewed": false
+ },
+ "popup.maxclass": {
+  "text": "Синфи баландтарини моилӣ",
+  "reviewed": false
+ },
+ "popup.df": {
+  "text": "Дар минтақаи сели сангу лой",
+  "reviewed": false
+ },
+ "popup.mf": {
+  "text": "Дар минтақаи сели лой",
+  "reviewed": false
+ },
+ "popup.length": {
+  "text": "Дарозӣ",
+  "reviewed": false
+ },
+ "popup.length_exposed": {
+  "text": "Дарозии зери таҳдид",
+  "reviewed": false
+ },
+ "popup.status": {
+  "text": "Вазъ",
+  "reviewed": false
+ },
+ "popup.capacity": {
+  "text": "Иқтидор",
+  "reviewed": false
+ },
+ "popup.district": {
+  "text": "Ноҳия",
+  "reviewed": false
+ },
+ "popup.unnamed": {
+  "text": "Беном",
+  "reviewed": false
+ },
+ "popup.source": {
+  "text": "Сарчашма",
+  "reviewed": false
+ },
+ "yes": {
+  "text": "Ҳа",
+  "reviewed": false
+ },
+ "no": {
+  "text": "Не",
+  "reviewed": false
+ },
+ "meth.title": {
+  "text": "Методология ва сарчашмаҳои маълумот",
+  "reviewed": false
+ },
+ "meth.status_head": {
+  "text": "Танҳо барои намоиш.",
+  "reviewed": false
+ },
+ "meth.status_body": {
+  "text": "Ин сомона намоиши техникӣ мебошад. Онро барои огоҳсозии пешакӣ, банақшагирии кӯчонидани аҳолӣ, иҷозати истифодаи замин ё қарорҳои муҳандисӣ оид ба қитъаи алоҳида истифода бурдан мумкин нест. Ахбор ва дастурҳои расмии мақомоти давлатӣ ҳамеша афзалият доранд.",
+  "reviewed": false
+ },
+ "meth.h_layers": {
+  "text": "Қабатҳо чиро нишон медиҳанд",
+  "reviewed": false
+ },
+ "meth.layer_sus": {
+  "text": "Моилии минтақаи пайдоиш (5 синф): нишондиҳандаи нисбӣ, ки релеф, пӯшиши замин, хок, боришот ва шароити сейсмикӣ то чӣ андоза ба кӯчиши замин мусоидат мекунанд. Ҳудуди синфҳо квантилҳои минтақаи таҳлилшуда мебошанд, бинобар ин синф нисбат ба ҳамин минтақа аст.",
+  "reviewed": false
+ },
+ "meth.layer_run": {
+  "text": "Минтақаҳои паҳншавӣ: чашмакҳое, ки сели сангу лой (кунҷи ҳаракат 11 дараҷа) ё сели лой (кунҷи ҳаракат 7 дараҷа) аз чашмаки ибтидоӣ ба онҳо расида метавонад. Ҷараён аз рӯи модели баландӣ ба поён то расидан ба ҳадди энергия ҳисоб карда мешавад.",
+  "reviewed": false
+ },
+ "meth.layer_exp": {
+  "text": "Зери таҳдид будан: барои ҳар роҳ, кӯпрук, беморхона, дармонгоҳ, мактаб ва иншооти энергетикӣ синфи баландтарини моилӣ ва дар минтақаи паҳншавӣ будани он нишон дода мешавад. Дар маълумоти ноҳия шумораи аҳолӣ ва биноҳо илова мешавад.",
+  "reviewed": false
+ },
+ "meth.h_method": {
+  "text": "Усул ба таври мухтасар",
+  "reviewed": false
+ },
+ "meth.m1": {
+  "text": "Маълумоти ибтидоӣ аз таъминкунандагон боргирӣ шуда, ба як шабака оварда мешавад (UTM, минтақаи 42N, чашмаки 30 м).",
+  "reviewed": false
+ },
+ "meth.m2": {
+  "text": "Ҳар омил аз 0 то 1 баҳо дода мешавад. Нишондиҳанда ҷамъи вазнадори баҳоҳо мебошад, ки ба зарби нишебӣ зада мешавад; ин зарб аз 0 дар 10 дараҷа то 1 дар 30 дараҷа меафзояд.",
+  "reviewed": false
+ },
+ "meth.m3": {
+  "text": "Чашмаки ибтидоии сели сангу лой бояд нишебии на кам аз 15 дараҷа, масоҳати обҷамъшавии на кам аз 0,01 км2, нишебии болотар аз хати нишебӣ-масоҳат, каҷии фурӯхамидаи плании сатҳ ва синфи моилии 3 ё болотар дошта бошад.",
+  "reviewed": false
+ },
+ "meth.m4": {
+  "text": "Ҷараён аз чашмакҳои ибтидоӣ бо қоидаи самтҳои сершумор ҳисоб карда мешавад. Ҳаракат дар ҷое қатъ мешавад, ки хати энергия бо кунҷи интихобшуда ба замин мерасад; суръат бо 15 м/с маҳдуд аст.",
+  "reviewed": false
+ },
+ "meth.m5": {
+  "text": "Объектҳо ба ду қабати таҳдид гузошта мешаванд. Объект зери таҳдид ҳисоб мешавад, агар синфи баландтарини он 4 ё 5 бошад ё он дар минтақаи паҳншавӣ ҷойгир бошад.",
+  "reviewed": false
+ },
+ "meth.params_note": {
+  "text": "Ҳамаи вазнҳо ва ҳадҳо бо нишон додани сарчашмаи илмӣ ва вазъи санҷиш дар файли processing/params.json-и анбори лоиҳа оварда шудаанд. Арзишҳои бо қайди UNVERIFIED баҳои ибтидоии коршиносон мебошанд.",
+  "reviewed": false
+ },
+ "meth.h_build": {
+  "text": "Нусхаи ҷорӣ",
+  "reviewed": false
+ },
+ "meth.build_none": {
+  "text": "Файли тавсифи маълумот ёфт нашуд.",
+  "reviewed": false
+ },
+ "meth.b_name": {
+  "text": "Маҷмӯи маълумот",
+  "reviewed": false
+ },
+ "meth.b_date": {
+  "text": "Санаи таҳия",
+  "reviewed": false
+ },
+ "meth.b_synth": {
+  "text": "Маълумоти синтетикии намунавӣ",
+  "reviewed": false
+ },
+ "meth.b_cell": {
+  "text": "Андозаи чашмак",
+  "reviewed": false
+ },
+ "meth.b_factors": {
+  "text": "Омилҳо ва вазнҳои истифодашуда",
+  "reviewed": false
+ },
+ "meth.b_missing": {
+  "text": "Омилҳои намерасида",
+  "reviewed": false
+ },
+ "meth.b_nonemissing": {
+  "text": "нест",
+  "reviewed": false
+ },
+ "meth.b_routing": {
+  "text": "Танзими ҳисоби паҳншавӣ",
+  "reviewed": false
+ },
+ "meth.b_auc": {
+  "text": "Санҷиш (AUC, фосилаи 95%)",
+  "reviewed": false
+ },
+ "meth.b_auc_na": {
+  "text": "нишон дода нашуд: дар шабака танҳо {n} нуқтаи сабтшуда ҳаст",
+  "reviewed": false
+ },
+ "meth.b_auc_none": {
+  "text": "маълумоти ярчҳои сабтшуда муайян нашудааст",
+  "reviewed": false
+ },
+ "meth.h_sources": {
+  "text": "Сарчашмаҳо, иҷозатномаҳо ва муаллифон",
+  "reviewed": false
+ },
+ "meth.col_dataset": {
+  "text": "Маҷмӯи маълумот",
+  "reviewed": false
+ },
+ "meth.col_use": {
+  "text": "Истифода",
+  "reviewed": false
+ },
+ "meth.col_licence": {
+  "text": "Иҷозатнома",
+  "reviewed": false
+ },
+ "meth.licence_note": {
+  "text": "Ҳамаи маълумоти ибтидоии ин нусха иҷозатномаи кушод доранд. Қабатҳое, ки аз OpenStreetMap гирифта шудаанд, таҳти ODbL 1.0 мемонанд: пойгоҳи маълумоти дар асоси онҳо нашршуда бояд ҳамон иҷозатномаро дошта, иштирокчиёни OpenStreetMap-ро зикр кунад.",
+  "reviewed": false
+ },
+ "meth.h_limits": {
+  "text": "Маҳдудиятҳои асосӣ",
+  "reviewed": false
+ },
+ "meth.l1": {
+  "text": "Вазнҳо баҳои коршиносон мебошанд. Мувофиқ кардани онҳо ба 2 830 ярчи дар харитаи кишвар сабтшуда дақиқиро танҳо аз AUC 0,54 то 0,59 баланд бардошт, ки аз ҳадафи 0,75 паст аст. Аз ин рӯ дар харита нусхаи аввал боқӣ мондааст.",
+  "reviewed": false
+ },
+ "meth.l2": {
+  "text": "Маълумоти ҷаҳонии боришот ва хок барои кӯҳҳои баланд ноҳамвор ва заиф аст. Обшавии барф, гудозиши яхбандии абадӣ ва рахнашавии кӯлҳои пиряхӣ, ки дар Помир боиси селҳои зиёд мегарданд, ҳисоб карда нашудаанд.",
+  "reviewed": false
+ },
+ "meth.l3": {
+  "text": "Модели баландии 30-метра маҷроҳо, кӯпрукҳо, хокрезаҳо ва иншооти муҳофизатиро нишон намедиҳад, аз ин рӯ минтақаҳои паҳншавӣ тахминӣ мебошанд.",
+  "reviewed": false
+ },
+ "meth.l4": {
+  "text": "OpenStreetMap дар деҳоти Тоҷикистон нопурра аст. Объекте, ки дар харита нест, низ метавонад зери таҳдид бошад.",
+  "reviewed": false
+ },
+ "meth.l5": {
+  "text": "Қабатҳо нишон медиҳанд, ки кӯчиши замин дар куҷо нисбатан бештар ё камтар имконпазир аст. Онҳо дар бораи вақт ва андозаи ҳодиса маълумот надоранд.",
+  "reviewed": false
+ },
+ "src.dem": {
+  "text": "Баландӣ, нишебӣ, каҷӣ, масири ҷараён",
+  "reviewed": false
+ },
+ "src.lc": {
+  "text": "Пӯшиши замин",
+  "reviewed": false
+ },
+ "src.soil": {
+  "text": "Нишондиҳандаи хок",
+  "reviewed": false
+ },
+ "src.rain": {
+  "text": "Боришоти миёнаи солона ва боришоти шабонарӯзии перцентили 99",
+  "reviewed": false
+ },
+ "src.pga": {
+  "text": "Шитоби баландтарини замин",
+  "reviewed": false
+ },
+ "src.faults": {
+  "text": "Масофа то шикастаҳои фаъоли тектоникӣ",
+  "reviewed": false
+ },
+ "src.osm": {
+  "text": "Роҳҳо, кӯпрукҳо, беморхонаҳо, дармонгоҳҳо, мактабҳо, иншооти энергетикӣ, номҳо",
+  "reviewed": false
+ },
+ "src.pop": {
+  "text": "Аҳолӣ",
+  "reviewed": false
+ },
+ "src.adm": {
+  "text": "Воҳидҳои маъмурӣ (аз OpenStreetMap)",
+  "reviewed": false
+ },
+ "foot.preview": {
+  "text": "Нусхаи озмоишӣ: маълумоти кушод барои як қитъа дар атрофи Хоруғ ва Рӯшон (37-38° арзи шимолӣ, 71-72° тӯли шарқӣ). Модели тадқиқотии калибрнашуда; сарчашмаҳо ва камбудиҳо дар «Методология».",
+  "reviewed": false
+ },
+ "report.card": {
+  "text": "Ҳисобот аз рӯи минтақа",
+  "reviewed": false
+ },
+ "report.area": {
+  "text": "Минтақа",
+  "reviewed": false
+ },
+ "report.draw": {
+  "text": "Дар харита росткунҷа кашед",
+  "reviewed": false
+ },
+ "report.draw_hint": {
+  "text": "Кунҷи аввали росткунҷаро дар харита пахш кунед.",
+  "reviewed": false
+ },
+ "report.draw_hint2": {
+  "text": "Кунҷи муқобилро пахш кунед.",
+  "reviewed": false
+ },
+ "report.draw_first": {
+  "text": "Аввал дар харита росткунҷа кашед.",
+  "reviewed": false
+ },
+ "report.drawn_ok": {
+  "text": "Росткунҷа муайян шуд (Ғ, Ҷ, Ш, Шм): {b}",
+  "reviewed": false
+ },
+ "report.area_drawn": {
+  "text": "Росткунҷаи кашидашуда",
+  "reviewed": false
+ },
+ "report.area_box": {
+  "text": "Росткунҷа (Ғ, Ҷ, Ш, Шм) {b}",
+  "reviewed": false
+ },
+ "report.run": {
+  "text": "Таҳияи ҳисобот",
+  "reviewed": false
+ },
+ "report.assump": {
+  "text": "Арзиш ва шумораи одамон (ихтиёрӣ)",
+  "reviewed": false
+ },
+ "report.assump_intro": {
+  "text": "Ихтиёрӣ. Агар холӣ монед, ҳисобот танҳо зери таҳдид буданро нишон медиҳад. Арзишҳо тахмини худи шумо мебошанд; сомона онҳоро намедиҳад. Зарар = арзиш x ҳиссаи зарар барои сатҳ. Талафот = шумораи одамон x ҳиссаи талафот барои сатҳ. Танҳо дар ин браузер нигоҳ дошта мешавад.",
+  "reviewed": false
+ },
+ "report.value_usd": {
+  "text": "Арзиш (доллари ИМА)",
+  "reviewed": false
+ },
+ "report.people": {
+  "text": "Шумораи одамон",
+  "reviewed": false
+ },
+ "report.per_km": {
+  "text": "(барои 1 км)",
+  "reviewed": false
+ },
+ "report.level": {
+  "text": "Сатҳи таҳдид",
+  "reviewed": false
+ },
+ "report.damage_pct": {
+  "text": "Ҳиссаи зарар (% арзиш)",
+  "reviewed": false
+ },
+ "report.casualty_pct": {
+  "text": "Ҳиссаи талафот (% одамон)",
+  "reviewed": false
+ },
+ "report.overrides": {
+  "text": "Арзишҳо барои объектҳои алоҳида (файли CSV: asset_id, value_usd, people)",
+  "reviewed": false
+ },
+ "report.overrides_n": {
+  "text": "Арзишҳои боршуда барои объектҳои алоҳида: {n}. Онҳо арзиши намудро барои ҳамин объектҳо иваз мекунанд.",
+  "reviewed": false
+ },
+ "report.overrides_err": {
+  "text": "Файл хонда нашуд: {e}",
+  "reviewed": false
+ },
+ "report.clear": {
+  "text": "Нест кардани ҳамаи арзишҳо",
+  "reviewed": false
+ },
+ "report.title": {
+  "text": "Ҳисобот оид ба объектҳои зери таҳдиди ярч ва сел",
+  "reviewed": false
+ },
+ "report.date": {
+  "text": "Сана",
+  "reviewed": false
+ },
+ "report.data": {
+  "text": "параметрҳои модел {v}",
+  "reviewed": false
+ },
+ "report.caveat": {
+  "text": "Дар асоси маълумоти кушоди ҷаҳонӣ бо модели ярч сохта шудааст, ки аз санҷиши дақиқӣ нагузаштааст (AUC 0,45 дар ин минтақа; 0,5 маънои тасодуфро дорад). Сатҳҳо арзишҳои нисбӣ барои таҳлили пешакӣ мебошанд. Онҳо эҳтимолият нестанд ва набояд барои қарорҳо оид ба объекти алоҳида ё ҳолати фавқулодда истифода шаванд.",
+  "reviewed": false
+ },
+ "report.levels_h": {
+  "text": "Объектҳо аз рӯи сатҳи таҳдид",
+  "reviewed": false
+ },
+ "report.levels_rule": {
+  "text": "Қоидаи сатҳи таҳдид: 4 Хеле баланд = дар минтақаи моделишудаи сели сангу лой ё синфи моилии 5; 3 Баланд = синфи 4 ё танҳо дар минтақаи сели лой; 2 Миёна = синфи 3; 1 Паст = синфи 1 ё 2 берун аз минтақаҳои паҳншавӣ. Барои объектҳои нуқтагӣ синфи баландтарин дар равзанаи 3 x 3 чашмак (тақрибан 90 м) гирифта мешавад; барои роҳҳо синфи баландтарин дар тӯли қитъа.",
+  "reviewed": false
+ },
+ "report.total": {
+  "text": "Ҳамагӣ",
+  "reviewed": false
+ },
+ "report.km": {
+  "text": "км",
+  "reviewed": false
+ },
+ "report.road_note": {
+  "text": "Роҳҳо аз рӯи дарозӣ ҳисоб мешаванд. Қитъаи роҳ сатҳи қисми хатарноктарини худро мегирад, бинобар ин дарозии роҳҳо аз рӯи сатҳ аз дарозии воқеии зери таҳдид зиёдтар аст.",
+  "reviewed": false
+ },
+ "report.val_h": {
+  "text": "Зарар ва талафоти эҳтимолӣ (тахминҳои воридкардаи корбар)",
+  "reviewed": false
+ },
+ "report.val_none": {
+  "text": "Арзишҳо ворид нашудаанд. «Арзиш ва шумораи одамон»-ро кушода, арзиши объектҳоро бо доллари ИМА, шумораи одамон ва ҳиссаи зарару талафотро барои ҳар сатҳ ворид кунед.",
+  "reviewed": false
+ },
+ "report.damage_usd": {
+  "text": "Зарари эҳтимолӣ (доллари ИМА)",
+  "reviewed": false
+ },
+ "report.casualties": {
+  "text": "Талафоти эҳтимолӣ",
+  "reviewed": false
+ },
+ "report.val_note": {
+  "text": "Зарар барои {a} аз {n} объект ва талафот барои {b} аз {n} ҳисоб карда шуд; объектҳои бе арзиш дохил нашудаанд. Тахмин шудааст, ки ҳодиса дар ҳамаи объектҳо якбора рух медиҳад, аз ин рӯ ин рақамҳо ҳадди болоии таҳлили пешакӣ мебошанд ва зарари интизории солона нестанд.",
+  "reviewed": false
+ },
+ "report.top_h": {
+  "text": "Объектҳои бештар зери таҳдид (аввалин {n})",
+  "reviewed": false
+ },
+ "report.none": {
+  "text": "Дар ин минтақа объект нест.",
+  "reviewed": false
+ },
+ "report.sources": {
+  "text": "Сарчашмаҳо: объектҳо аз иштирокчиёни OpenStreetMap (ODbL); релеф Copernicus GLO-30; модели таҳдид ва паҳншавӣ аз ҳисоби озмоишии ин сомона. Ниг. «Методология».",
+  "reviewed": false
+ },
+ "report.print": {
+  "text": "Чоп ё нигоҳдорӣ ба PDF",
+  "reviewed": false
+ },
+ "report.dl_html": {
+  "text": "Боргирии HTML",
+  "reviewed": false
+ },
+ "report.dl_csv": {
+  "text": "Боргирии CSV (ҳамаи объектҳо)",
+  "reviewed": false
+ },
+ "report.close": {
+  "text": "Пӯшидан",
+  "reviewed": false
+ },
+ "level.1": {
+  "text": "1 Паст",
+  "reviewed": false
+ },
+ "level.2": {
+  "text": "2 Миёна",
+  "reviewed": false
+ },
+ "level.3": {
+  "text": "3 Баланд",
+  "reviewed": false
+ },
+ "level.4": {
+  "text": "4 Хеле баланд",
+  "reviewed": false
+ },
+ "report.val_noarea": {
+  "text": "Арзишҳо ворид шудаанд, аммо ба объектҳои ин минтақа татбиқ намешаванд: санҷед, ки ҳар намуди объекти ин ҷо арзиш ё шумораи одамон дорад ва ҳиссаи зарар ё талафот барои сатҳи он муайян шудааст.",
+  "reviewed": false
+ },
+ "nav.other": {
+  "text": "Харитаи тармаҳо",
+  "reviewed": false
+ },
+ "beta.tag": {
+  "text": "БЕТА",
+  "reviewed": false
+ },
+ "beta.text": {
+  "text": "Ин сомона дар марҳилаи бета аст. Методологияи он ҳанӯз баррасӣ мешавад ва натиҷаҳо метавонанд тағйир ёбанд.",
+  "reviewed": false
+ },
+ "legend.classfilter": {
+  "text": "Барои нишон додан ё пинҳон кардани синф дар харита қайд гузоред ё гиред. Дархостҳо ва ҳисоботҳо ҳамаи синфҳоро истифода мебаранд.",
+  "reviewed": false
+ },
+ "banner.unreviewed": {
+  "text": "Матни тоҷикӣ сиёҳнавис аст ва ҳанӯз аз ҷониби соҳибзабон санҷида нашудааст.",
+  "reviewed": false
+ },
+ "banner.review_link": {
+  "text": "Санҷидани тарҷума",
+  "reviewed": false
+ },
+ "nav.help": {
+  "text": "Тарзи истифода",
+  "reviewed": false
+ },
+ "nav.landslide": {
+  "text": "Харитаи ярчҳо",
+  "reviewed": false
+ },
+ "nav.avalanche": {
+  "text": "Харитаи тармаҳо",
+  "reviewed": false
+ },
+ "na": {
+  "text": "маълумот нест",
+  "reviewed": false
+ },
+ "asset.motor": {
+  "text": "Роҳҳо бе пайраҳаҳо",
+  "reviewed": false
+ },
+ "popup.near": {
+  "text": "Маҳалли наздиктарин",
+  "reviewed": false
+ },
+ "near": {
+  "text": "{what}, дар наздикии {place}",
+  "reviewed": false
+ },
+ "near.km": {
+  "text": "{place}, {km} км",
+  "reviewed": false
+ },
+ "unit.km": {
+  "text": "км",
+  "reviewed": false
+ },
+ "unit.mw": {
+  "text": "МВт",
+  "reviewed": false
+ },
+ "unit.m": {
+  "text": "м",
+  "reviewed": false
+ },
+ "find.label": {
+  "text": "Ҷустуҷӯи маҳалли аҳолинишин",
+  "reviewed": false
+ },
+ "find.none": {
+  "text": "Дар ин харита маҳалле бо чунин ном нест.",
+  "reviewed": false
+ },
+ "find.go": {
+  "text": "Нишон додан",
+  "reviewed": false
+ },
+ "layer.places": {
+  "text": "Номҳои маҳалҳои аҳолинишин",
+  "reviewed": false
+ },
+ "report.nopaths": {
+  "text": "Пайраҳаҳо ва зинаҳо ба ҳисоб гирифта нашаванд",
+  "reviewed": false
+ },
+ "report.nopaths_note": {
+  "text": "Пайраҳаҳо ва зинаҳо ба нишондиҳандаҳои роҳҳо дохил карда нашудаанд.",
+  "reviewed": false
+ },
+ "report.view": {
+  "text": "Ҳисобот",
+  "reviewed": false
+ },
+ "report.title_note": {
+  "text": "Воситаи тадқиқотӣ. Ҳуҷҷати расмӣ нест.",
+  "reviewed": false
+ },
+ "err.column": {
+  "text": "сутуни asset_id нест",
+  "reviewed": false
+ },
+ "meth.l6": {
+  "text": "Минтақаҳои паҳншавӣ тақрибан 2 050 км2-ро фаро мегиранд ва эҳтимол аз ҳад зиёданд: 84 % қитъаҳои роҳ ба сатҳи баландтарини зери таҳдид будан дохил мешаванд. Кунҷҳои ҳаракат бо конусҳои сели дар харита сабтшуда санҷида нашудаанд.",
+  "reviewed": false
+ },
+ "meth.not_used": {
+  "text": "Дар ин нусха истифода нашудааст",
+  "reviewed": false
+ },
+ "meth.credits": {
+  "text": "Зикри ҳатмии муаллифон",
+  "reviewed": false
+ },
+ "src.inventory": {
+  "text": "Санҷиши дақиқӣ",
+  "reviewed": false
+ },
+ "src.buildings": {
+  "text": "Контурҳои биноҳо",
+  "reviewed": false
+ },
+ "src.energy": {
+  "text": "Пойгоҳҳои маълумоти энергетикӣ",
+  "reviewed": false
+ },
+ "help.title": {
+  "text": "Тарзи истифодаи ин восита",
+  "reviewed": false
+ },
+ "help.for_h": {
+  "text": "Он барои чист",
+  "reviewed": false
+ },
+ "help.for": {
+  "text": "Баррасии аввалия: кадом роҳҳо, кӯпрукҳо, мактабҳо, муассисаҳои тиббӣ ва иншооти энергетикӣ дар ҷойҳое воқеъ гаштаанд, ки релеф ба ярч, сел ё тарма имкон медиҳад. Он кӯмак мекунад, ки дар куҷо рафтан ба маҳал ё омӯзиши муфассал зарур аст.",
+  "reviewed": false
+ },
+ "help.not_h": {
+  "text": "Он чӣ карда наметавонад",
+  "reviewed": false
+ },
+ "help.not": {
+  "text": "Он ҳодисаҳоро пешгӯӣ намекунад, хатари имрӯзаро нишон намедиҳад ва ташрифи муҳандисро ба маҳал иваз намекунад. Синфҳои моилӣ ба ярч аз санҷиши дақиқӣ нагузаштаанд. Барои огоҳиҳо ба Кумитаи ҳолатҳои фавқулодда ва мудофиаи гражданӣ ва Агентии обуҳавошиносӣ муроҷиат кунед.",
+  "reviewed": false
+ },
+ "help.steps_h": {
+  "text": "Қадам ба қадам",
+  "reviewed": false
+ },
+ "help.s1": {
+  "text": "Дар тарафи рости боло забонро интихоб кунед: EN, RU ё ТҶ. Браузер интихобро дар хотир нигоҳ медорад.",
+  "reviewed": false
+ },
+ "help.s2": {
+  "text": "Номи маҳалро дар майдони ҷустуҷӯ нависед ва «Нишон додан»-ро пахш кунед. Дар телефон лавҳаҳо бо тугмаҳои «Дархост» ва «Қабатҳо» кушода мешаванд.",
+  "reviewed": false
+ },
+ "help.s3": {
+  "text": "Роҳ ё нуқтаро дар харита пахш кунед, то синфи он, расидани ҷараёни моделишуда ва маҳалли наздиктаринро бинед.",
+  "reviewed": false
+ },
+ "help.s4": {
+  "text": "Барои гирифтани рӯйхати объектҳо ноҳия, намуди объект ва синфи ҳадди ақалро интихоб карда, «Иҷрои дархост»-ро пахш кунед. Барои гузаштан ба объект сатри ҷадвалро пахш кунед.",
+  "reviewed": false
+ },
+ "help.s5": {
+  "text": "Барои ҳисобот минтақаро интихоб кунед ё бо ду пахш росткунҷа кашед, сипас «Таҳияи ҳисобот»-ро пахш кунед. Ҳисоботро чоп кардан, ба PDF нигоҳ доштан ё боргирӣ кардан мумкин аст.",
+  "reviewed": false
+ },
+ "help.s6": {
+  "text": "Барои мубодилаи он чи мебинед, нишониро аз сатри нишонии браузер нусха кунед. Он мавқеи харита ва забонро нигоҳ медорад.",
+  "reviewed": false
+ },
+ "help.own_h": {
+  "text": "Ворид кардани арзишҳои худ",
+  "reviewed": false
+ },
+ "help.own1": {
+  "text": "«Арзиш ва шумораи одамон»-ро кушоед ва арзишро бо доллари ИМА, шумораи одамон ва ҳиссаи зарарро барои ҳар сатҳ ворид кунед. Сомона чунин рақамҳоро намедиҳад.",
+  "reviewed": false
+ },
+ "help.own2": {
+  "text": "Барои объектҳои алоҳида: ҳисоботро бо формати CSV боргирӣ кунед, дар Excel сутунҳои value_usd ва people-ро пур кунед, ҳамчун CSV нигоҳ доред ва файлро ба майдони «Арзишҳо барои объектҳои алоҳида» бор кунед.",
+  "reviewed": false
+ },
+ "help.own3": {
+  "text": "Ин арзишҳо дар браузери шумо мемонанд ва ба ҷое фиристода намешаванд.",
+  "reviewed": false
+ },
+ "help.off_h": {
+  "text": "Кор бе интернет",
+  "reviewed": false
+ },
+ "help.off": {
+  "text": "Ҳангоми пайваст будан ба интернет тугмаро як бор пахш кунед. Пас аз он ҳарду харита, ин саҳифа ва методология дар ин браузер бе интернет кушода мешаванд. Ҳаҷми боргирӣ тақрибан {mb} МБ аст.",
+  "reviewed": false
+ },
+ "help.off_btn": {
+  "text": "Барои кор бе интернет нигоҳ доштан",
+  "reviewed": false
+ },
+ "help.off_busy": {
+  "text": "Нигоҳдорӣ: {a} аз {b} файл",
+  "reviewed": false
+ },
+ "help.off_ok": {
+  "text": "Нигоҳ дошта шуд. Акнун харитаҳо дар ин браузер бе интернет кушода мешаванд.",
+  "reviewed": false
+ },
+ "help.off_err": {
+  "text": "Нигоҳ дошта нашуд. Пайвастшавиро санҷед ва аз нав кӯшиш кунед.",
+  "reviewed": false
+ },
+ "help.off_no": {
+  "text": "Ин браузер харитаҳоро барои кор бе интернет нигоҳ дошта наметавонад.",
+  "reviewed": false
+ },
+ "help.fix_h": {
+  "text": "Агар дар харита хато ё камбудӣ бошад",
+  "reviewed": false
+ },
+ "help.fix": {
+  "text": "Роҳҳо, иншоот ва номҳо аз OpenStreetMap гирифта шудаанд; ҳар кас метавонад онҳоро дар openstreetmap.org ислоҳ кунад. Ислоҳҳо дар ин ҷо пас аз навсозии навбатии маълумот пайдо мешаванд.",
+  "reviewed": false
+ },
+ "rev.title": {
+  "text": "Санҷиши тарҷума",
+  "reviewed": false
+ },
+ "rev.intro": {
+  "text": "Барои соҳибзабонон. Матнро дар сутуни рост ислоҳ кунед ва агар дуруст бошад, қайд гузоред. Кори шумо дар ин браузер нигоҳ дошта мешавад. Пас аз анҷом файлро боргирӣ карда, ба шахсе фиристед, ки ин пайвандро ба шумо додааст.",
+  "reviewed": false
+ },
+ "rev.lang": {
+  "text": "Забони санҷидашаванда",
+  "reviewed": false
+ },
+ "rev.site": {
+  "text": "Матнҳо",
+  "reviewed": false
+ },
+ "rev.site_base": {
+  "text": "Харитаи ярчҳо ва матнҳои умумӣ",
+  "reviewed": false
+ },
+ "rev.site_ava": {
+  "text": "Харитаи тармаҳо",
+  "reviewed": false
+ },
+ "rev.open": {
+  "text": "Танҳо матнҳои санҷиданашуда",
+  "reviewed": false
+ },
+ "rev.ref": {
+  "text": "Англисӣ ва русӣ",
+  "reviewed": false
+ },
+ "rev.text": {
+  "text": "Матни санҷидашаванда",
+  "reviewed": false
+ },
+ "rev.ok": {
+  "text": "Дуруст",
+  "reviewed": false
+ },
+ "rev.progress": {
+  "text": "Санҷида шуд: {a} аз {b}",
+  "reviewed": false
+ },
+ "rev.dl": {
+  "text": "Боргирии файл",
+  "reviewed": false
+ },
+ "rev.token": {
+  "text": "Ин қисмҳоро тағйир надиҳед: {t}",
+  "reviewed": false
+ },
+ "adm.Gorno-Badakhshan Autonomous Region": {
+  "text": "Вилояти Мухтори Кӯҳистони Бадахшон",
+  "reviewed": false
+ },
+ "adm.Districts of Republican Subordination": {
+  "text": "Ноҳияҳои тобеи ҷумҳурӣ",
+  "reviewed": false
+ },
+ "adm.Sughd Region": {
+  "text": "Вилояти Суғд",
+  "reviewed": false
+ },
+ "adm.Roshtqal'a District": {
+  "text": "Ноҳияи Роштқалъа",
+  "reviewed": false
+ },
+ "adm.Rushon District": {
+  "text": "Ноҳияи Рӯшон",
+  "reviewed": false
+ },
+ "adm.Shughnon District": {
+  "text": "Ноҳияи Шуғнон",
+  "reviewed": false
+ },
+ "adm.Ishkoshim District": {
+  "text": "Ноҳияи Ишкошим",
+  "reviewed": false
+ },
+ "adm.Ayni District": {
+  "text": "Ноҳияи Айнӣ",
+  "reviewed": false
+ },
+ "adm.Hisor District": {
+  "text": "Ноҳияи Ҳисор",
+  "reviewed": false
+ },
+ "adm.Varzob District": {
+  "text": "Ноҳияи Варзоб",
+  "reviewed": false
+ },
+ "adm.Vahdat District": {
+  "text": "Ноҳияи Ваҳдат",
+  "reviewed": false
+ },
+ "sub.trunk": {
+  "text": "Шоҳроҳ",
+  "reviewed": false
+ },
+ "sub.primary": {
+  "text": "Роҳи асосӣ",
+  "reviewed": false
+ },
+ "sub.primary_link": {
+  "text": "Пайвандаки роҳи асосӣ",
+  "reviewed": false
+ },
+ "sub.secondary": {
+  "text": "Роҳи дуюмдараҷа",
+  "reviewed": false
+ },
+ "sub.tertiary": {
+  "text": "Роҳи маҳаллӣ",
+  "reviewed": false
+ },
+ "sub.unclassified": {
+  "text": "Роҳи хурд",
+  "reviewed": false
+ },
+ "sub.residential": {
+  "text": "Кӯчаи истиқоматӣ",
+  "reviewed": false
+ },
+ "sub.living_street": {
+  "text": "Кӯчаи дохили маҳалла",
+  "reviewed": false
+ },
+ "sub.service": {
+  "text": "Роҳи хизматӣ",
+  "reviewed": false
+ },
+ "sub.track": {
+  "text": "Роҳи хокӣ",
+  "reviewed": false
+ },
+ "sub.path": {
+  "text": "Пайраҳа",
+  "reviewed": false
+ },
+ "sub.footway": {
+  "text": "Роҳи пиёдагард",
+  "reviewed": false
+ },
+ "sub.steps": {
+  "text": "Зина",
+  "reviewed": false
+ },
+ "sub.road": {
+  "text": "Роҳ",
+  "reviewed": false
+ },
+ "sub.clinic": {
+  "text": "Дармонгоҳ",
+  "reviewed": false
+ },
+ "sub.doctors": {
+  "text": "Кабинети духтур",
+  "reviewed": false
+ },
+ "sub.hospital": {
+  "text": "Беморхона",
+  "reviewed": false
+ },
+ "sub.power plant": {
+  "text": "Неругоҳ",
+  "reviewed": false
+ },
+ "sub.power substation": {
+  "text": "Зеристгоҳи барқӣ",
+  "reviewed": false
+ },
+ "sub.school": {
+  "text": "Мактаб",
+  "reviewed": false
+ },
+ "sub.kindergarten": {
+  "text": "Кӯдакистон",
+  "reviewed": false
+ },
+ "sub.college": {
+  "text": "Коллеҷ",
+  "reviewed": false
+ },
+ "sub.university": {
+  "text": "Донишгоҳ",
+  "reviewed": false
+ }
+}

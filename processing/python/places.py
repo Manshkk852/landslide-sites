@@ -13,6 +13,7 @@ import json
 import re
 from pathlib import Path
 
+import geopandas as gpd
 import pandas as pd
 import pyogrio
 
@@ -43,6 +44,8 @@ def main():
         b = json.loads((site / "manifest.json").read_text(encoding="utf-8"))["bounds"]
         bb = tuple(b)
         pts = pyogrio.read_dataframe(a.pbf, layer="points", bbox=bb, columns=["osm_id", "name", "place", "other_tags"])
+        # places across the border stay on the map but must not name Tajik assets
+        country = gpd.read_file(site / "adm1.geojson").union_all()
         feats = []
         for _, r in pts[pts["place"].isin(KINDS)].iterrows():
             n = names(r)
@@ -50,9 +53,12 @@ def main():
             if not (local or n):
                 continue
             t = tags(r["other_tags"])
+            inside = country.covers(r.geometry)
             p = {"kind": r["place"], "name": local or next(iter(n.values())), **n}
             if str(t.get("population", "")).isdigit():
                 p["population"] = int(t["population"])
+            if not inside:
+                p["abroad"] = True
             feats.append({"type": "Feature", "properties": p,
                           "geometry": {"type": "Point", "coordinates": [round(r.geometry.x, 5), round(r.geometry.y, 5)]}})
         feats.sort(key=lambda f: (KINDS.index(f["properties"]["kind"]), f["properties"]["name"]))

@@ -1,5 +1,5 @@
 {
- "_note": "Draft Russian strings. reviewed=false means the string has NOT been checked by a Russian speaker. Set reviewed to true after review. The UN map disclaimer should be checked against the official UN Russian wording.",
+ "_note": "Draft Russian strings. reviewed=false means the string has NOT been checked by a native speaker. Use review.html to check and export.",
  "app.title": {
   "text": "Таджикистан: демонстрационная карта подверженности оползням и селям",
   "reviewed": false
@@ -30,10 +30,6 @@
  },
  "banner.synthetic": {
   "text": "СИНТЕТИЧЕСКИЕ ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ. Рельеф, слои опасности и объекты созданы компьютером как условный пример и не отражают реальную обстановку.",
-  "reviewed": false
- },
- "banner.ru_unreviewed": {
-  "text": "Русский текст интерфейса является черновиком и ещё не проверен русскоязычным редактором.",
   "reviewed": false
  },
  "query.title": {
@@ -173,7 +169,7 @@
   "reviewed": false
  },
  "results.csv": {
-  "text": "Копировать CSV",
+  "text": "Скачать CSV",
   "reviewed": false
  },
  "results.count": {
@@ -373,27 +369,15 @@
   "reviewed": false
  },
  "disc.body": {
-  "text": "Это демонстрационная версия, построенная на глобальных открытых данных. Классы представляют собой относительные оценочные значения и не являются вероятностями или прогнозами. Не используйте карту для оперативного раннего оповещения, эвакуации или решений по конкретным участкам. Официальные указания всегда имеют приоритет.",
+  "text": "Это исследовательский инструмент на основе глобальных открытых данных. Классы подверженности оползням не прошли проверку точности: они отличают закартированные оползни от остальной территории примерно на уровне случайного угадывания (AUC 0,45 на этом участке; 0,5 соответствует случайности). Используйте карту для поиска объектов и обсуждения методики. Не используйте её для раннего оповещения, эвакуации, выдачи разрешений или решений по конкретным участкам. Официальные указания всегда имеют приоритет.",
   "reviewed": false
  },
  "layers.title": {
   "text": "Управление слоями",
   "reviewed": false
  },
- "layers.outdoors": {
-  "text": "Рельеф",
-  "reviewed": false
- },
- "layers.satellite": {
-  "text": "Спутник",
-  "reviewed": false
- },
  "layers.opacity": {
   "text": "Непрозрачность",
-  "reviewed": false
- },
- "layers.lahar": {
-  "text": "Вулканические лахары (отключено: в Таджикистане нет голоценовых вулканов)",
   "reviewed": false
  },
  "layer.susceptibility": {
@@ -469,7 +453,7 @@
   "reviewed": false
  },
  "un.disclaimer": {
-  "text": "Границы и названия, показанные на этой карте, а также используемые на ней обозначения не означают официального одобрения или признания со стороны Организации Объединенных Наций.",
+  "text": "Независимый исследовательский проект, не связанный с государственными органами или международными организациями. Показанные границы и названия не выражают какого-либо мнения о правовом статусе территорий.",
   "reviewed": false
  },
  "error.data": {
@@ -489,7 +473,7 @@
   "reviewed": false
  },
  "map.attribution": {
-  "text": "Слои опасности: демо, см. «Методика». Дороги и объекты © участники OpenStreetMap (ODbL). Объекты энергетики: Global Energy Monitor (CC BY 4.0). Рельеф: Copernicus DEM. Границы: geoBoundaries.",
+  "text": "Слои опасности: исследовательская модель, см. «Методология». Дороги, объекты и названия © участники OpenStreetMap (ODbL). Рельеф: Copernicus DEM. Границы: geoBoundaries.",
   "reviewed": false
  },
  "popup.maxclass": {
@@ -573,7 +557,7 @@
   "reviewed": false
  },
  "meth.m1": {
-  "text": "Исходные данные экспортируются из Google Earth Engine или загружаются у поставщиков и приводятся к единой сетке (UTM, зона 42N; 30 м для пилотного района, 90 м для страны).",
+  "text": "Исходные данные загружаются у поставщиков и приводятся к единой сетке (UTM, зона 42N, ячейка 30 м).",
   "reviewed": false
  },
  "meth.m2": {
@@ -593,7 +577,7 @@
   "reviewed": false
  },
  "meth.params_note": {
-  "text": "Все веса и пороговые значения с указанием источника и статуса проверки приведены в файлах docs/METHODOLOGY.md и processing/params.json проектного пакета. Значения с пометкой UNVERIFIED являются исходными экспертными оценками и требуют калибровки.",
+  "text": "Все веса и пороги с указанием литературного источника и статуса проверки приведены в файле processing/params.json репозитория проекта. Значения с пометкой UNVERIFIED являются исходными экспертными оценками.",
   "reviewed": false
  },
  "meth.h_build": {
@@ -665,7 +649,7 @@
   "reviewed": false
  },
  "meth.licence_note": {
-  "text": "Два набора исходных данных распространяются с условием некоммерческого использования (GEM Global Seismic Hazard Map; MERIT Hydro в варианте CC BY-NC), ещё два содержат условие «с сохранением условий» (ShareAlike). Сайт должен оставаться некоммерческим; перед дальнейшим распространением производных слоёв проверьте их лицензию.",
+  "text": "Все исходные данные этой сборки распространяются по открытым лицензиям. Слои, полученные из OpenStreetMap, остаются под лицензией ODbL 1.0: опубликованная на их основе база данных должна иметь ту же лицензию и указывать участников OpenStreetMap.",
   "reviewed": false
  },
  "meth.h_limits": {
@@ -673,7 +657,7 @@
   "reviewed": false
  },
  "meth.l1": {
-  "text": "Веса являются исходными экспертными оценками и не калибровались по национальному каталогу оползней.",
+  "text": "Веса являются экспертными оценками. Их подгонка по 2 830 закартированным оползням страны повысила точность лишь с AUC 0,54 до 0,59, что ниже цели 0,75, поэтому на карте остаётся первая версия.",
   "reviewed": false
  },
  "meth.l2": {
@@ -693,11 +677,7 @@
   "reviewed": false
  },
  "src.dem": {
-  "text": "Высоты, уклон, кривизна, трассировка стока",
-  "reviewed": false
- },
- "src.upa": {
-  "text": "Площадь водосбора выше по течению",
+  "text": "Высота, уклон, кривизна, трассировка потока",
   "reviewed": false
  },
  "src.lc": {
@@ -720,20 +700,8 @@
   "text": "Расстояние до активных разломов",
   "reviewed": false
  },
- "src.nasa": {
-  "text": "Проверка и сравнение",
-  "reviewed": false
- },
- "src.gem": {
-  "text": "Электростанции, гидроэнергетика, трубопроводы",
-  "reviewed": false
- },
  "src.osm": {
-  "text": "Дороги, мосты, больницы, поликлиники, школы",
-  "reviewed": false
- },
- "src.bld": {
-  "text": "Контуры зданий",
+  "text": "Дороги, мосты, больницы, клиники, школы, энергообъекты, названия",
   "reviewed": false
  },
  "src.pop": {
@@ -742,22 +710,6 @@
  },
  "src.adm": {
   "text": "Административные единицы (по данным OpenStreetMap)",
-  "reviewed": false
- },
- "src.gvp": {
-  "text": "Проверка наличия голоценовых вулканов (для Таджикистана не указаны)",
-  "reviewed": false
- },
- "src.mapbox": {
-  "text": "Картографическая основа",
-  "reviewed": false
- },
- "results.copied": {
-  "text": "CSV скопирован",
-  "reviewed": false
- },
- "results.copyfail": {
-  "text": "Копирование заблокировано",
   "reviewed": false
  },
  "foot.preview": {
@@ -837,7 +789,7 @@
   "reviewed": false
  },
  "report.overrides": {
-  "text": "Значения по объектам (CSV: asset_id, value_usd, people)",
+  "text": "Значения для отдельных объектов (файл CSV: asset_id, value_usd, people)",
   "reviewed": false
  },
  "report.overrides_n": {
@@ -865,7 +817,7 @@
   "reviewed": false
  },
  "report.caveat": {
-  "text": "Пилотная версия на основе глобальных открытых данных с некалиброванной моделью. Уровни являются относительными оценками для скрининга. Они не являются вероятностями и не должны использоваться для решений на уровне объекта или в чрезвычайных ситуациях.",
+  "text": "Построено на глобальных открытых данных с моделью оползней, которая не прошла проверку точности (AUC 0,45 на этом участке; 0,5 соответствует случайности). Уровни являются относительными оценками для предварительного анализа. Они не являются вероятностями и не должны использоваться для решений на уровне объекта или в чрезвычайных ситуациях.",
   "reviewed": false
  },
  "report.levels_h": {
@@ -957,7 +909,7 @@
   "reviewed": false
  },
  "nav.other": {
-  "text": "Тестовый сайт по лавинам",
+  "text": "Карта лавин",
   "reviewed": false
  },
  "beta.tag": {
@@ -970,6 +922,406 @@
  },
  "legend.classfilter": {
   "text": "Отметьте класс, чтобы показать или скрыть его на карте. Запросы и отчёты по-прежнему учитывают все классы.",
+  "reviewed": false
+ },
+ "banner.unreviewed": {
+  "text": "Русский текст является черновиком и ещё не проверен носителем языка.",
+  "reviewed": false
+ },
+ "banner.review_link": {
+  "text": "Проверить перевод",
+  "reviewed": false
+ },
+ "nav.help": {
+  "text": "Как пользоваться",
+  "reviewed": false
+ },
+ "nav.landslide": {
+  "text": "Карта оползней",
+  "reviewed": false
+ },
+ "nav.avalanche": {
+  "text": "Карта лавин",
+  "reviewed": false
+ },
+ "na": {
+  "text": "н/д",
+  "reviewed": false
+ },
+ "asset.motor": {
+  "text": "Дороги без пешеходных троп",
+  "reviewed": false
+ },
+ "popup.near": {
+  "text": "Ближайший населённый пункт",
+  "reviewed": false
+ },
+ "near": {
+  "text": "{what}, рядом: {place}",
+  "reviewed": false
+ },
+ "near.km": {
+  "text": "{place}, {km} км",
+  "reviewed": false
+ },
+ "unit.km": {
+  "text": "км",
+  "reviewed": false
+ },
+ "unit.mw": {
+  "text": "МВт",
+  "reviewed": false
+ },
+ "unit.m": {
+  "text": "м",
+  "reviewed": false
+ },
+ "find.label": {
+  "text": "Найти населённый пункт",
+  "reviewed": false
+ },
+ "find.none": {
+  "text": "На этой карте нет населённого пункта с таким названием.",
+  "reviewed": false
+ },
+ "find.go": {
+  "text": "Показать",
+  "reviewed": false
+ },
+ "layer.places": {
+  "text": "Названия населённых пунктов",
+  "reviewed": false
+ },
+ "report.nopaths": {
+  "text": "Не учитывать пешеходные тропы и лестницы",
+  "reviewed": false
+ },
+ "report.nopaths_note": {
+  "text": "Пешеходные тропы и лестницы не включены в данные по дорогам.",
+  "reviewed": false
+ },
+ "report.view": {
+  "text": "Отчёт",
+  "reviewed": false
+ },
+ "report.title_note": {
+  "text": "Исследовательский инструмент. Не является официальным документом.",
+  "reviewed": false
+ },
+ "err.column": {
+  "text": "нет столбца asset_id",
+  "reviewed": false
+ },
+ "meth.l6": {
+  "text": "Зоны выноса охватывают около 2 050 км2 и, вероятно, завышены: 84 % дорожных участков попадают в самый высокий уровень экспозиции. Углы пути не проверены по закартированным селевым конусам.",
+  "reviewed": false
+ },
+ "meth.not_used": {
+  "text": "Не использовано в этой сборке",
+  "reviewed": false
+ },
+ "meth.credits": {
+  "text": "Обязательные указания авторства",
+  "reviewed": false
+ },
+ "src.inventory": {
+  "text": "Проверка точности",
+  "reviewed": false
+ },
+ "src.buildings": {
+  "text": "Контуры зданий",
+  "reviewed": false
+ },
+ "src.energy": {
+  "text": "Базы данных по энергетике",
+  "reviewed": false
+ },
+ "help.title": {
+  "text": "Как пользоваться этим инструментом",
+  "reviewed": false
+ },
+ "help.for_h": {
+  "text": "Для чего он нужен",
+  "reviewed": false
+ },
+ "help.for": {
+  "text": "Предварительная оценка: какие дороги, мосты, школы, медицинские учреждения и энергообъекты расположены там, где рельеф допускает оползни, сели или лавины. Помогает решить, где нужны выезд на место или подробное исследование.",
+  "reviewed": false
+ },
+ "help.not_h": {
+  "text": "Чего он не может",
+  "reviewed": false
+ },
+ "help.not": {
+  "text": "Он не прогнозирует события, не показывает опасность на сегодня и не заменяет выезд инженера на место. Классы подверженности оползням не прошли проверку точности. За предупреждениями обращайтесь к Комитету по чрезвычайным ситуациям и гражданской обороне и Агентству по гидрометеорологии.",
+  "reviewed": false
+ },
+ "help.steps_h": {
+  "text": "Пошагово",
+  "reviewed": false
+ },
+ "help.s1": {
+  "text": "Выберите язык вверху справа: EN, RU или ТҶ. Браузер запомнит выбор.",
+  "reviewed": false
+ },
+ "help.s2": {
+  "text": "Введите населённый пункт в поле поиска и нажмите «Показать». На телефоне панели открываются кнопками «Запрос» и «Слои».",
+  "reviewed": false
+ },
+ "help.s3": {
+  "text": "Нажмите на дорогу или точку на карте, чтобы увидеть её класс, достигает ли её смоделированный поток и ближайший населённый пункт.",
+  "reviewed": false
+ },
+ "help.s4": {
+  "text": "Чтобы получить список объектов, выберите район, тип объекта и минимальный класс и нажмите «Выполнить запрос». Нажмите на строку таблицы, чтобы перейти к объекту.",
+  "reviewed": false
+ },
+ "help.s5": {
+  "text": "Для отчёта выберите территорию или нарисуйте прямоугольник двумя нажатиями и нажмите «Сформировать отчёт». Отчёт можно распечатать, сохранить в PDF или скачать.",
+  "reviewed": false
+ },
+ "help.s6": {
+  "text": "Чтобы поделиться картой, скопируйте адрес из адресной строки браузера. В нём сохраняются положение карты и язык.",
+  "reviewed": false
+ },
+ "help.own_h": {
+  "text": "Ввод собственных значений",
+  "reviewed": false
+ },
+ "help.own1": {
+  "text": "Откройте «Стоимость и число людей», чтобы ввести стоимость в долларах США, число людей и долю ущерба для каждого уровня. Сайт таких данных не предоставляет.",
+  "reviewed": false
+ },
+ "help.own2": {
+  "text": "Для отдельных объектов: скачайте отчёт в формате CSV, заполните в Excel столбцы value_usd и people, сохраните как CSV и загрузите файл в поле «Значения для отдельных объектов».",
+  "reviewed": false
+ },
+ "help.own3": {
+  "text": "Эти значения остаются в вашем браузере и никуда не отправляются.",
+  "reviewed": false
+ },
+ "help.off_h": {
+  "text": "Работа без интернета",
+  "reviewed": false
+ },
+ "help.off": {
+  "text": "Нажмите кнопку один раз при наличии интернета. После этого обе карты, эта страница и методология будут открываться в этом браузере без подключения. Объём загрузки: около {mb} МБ.",
+  "reviewed": false
+ },
+ "help.off_btn": {
+  "text": "Сохранить для работы без интернета",
+  "reviewed": false
+ },
+ "help.off_busy": {
+  "text": "Сохранение: {a} из {b} файлов",
+  "reviewed": false
+ },
+ "help.off_ok": {
+  "text": "Сохранено. Теперь карты открываются в этом браузере без интернета.",
+  "reviewed": false
+ },
+ "help.off_err": {
+  "text": "Не сохранено. Проверьте подключение и повторите попытку.",
+  "reviewed": false
+ },
+ "help.off_no": {
+  "text": "Этот браузер не может сохранить карты для работы без интернета.",
+  "reviewed": false
+ },
+ "help.fix_h": {
+  "text": "Если на карте есть ошибка или пропуск",
+  "reviewed": false
+ },
+ "help.fix": {
+  "text": "Дороги, объекты и названия взяты из OpenStreetMap; исправить их может любой на сайте openstreetmap.org. Исправления появятся здесь после следующей сборки данных.",
+  "reviewed": false
+ },
+ "rev.title": {
+  "text": "Проверка перевода",
+  "reviewed": false
+ },
+ "rev.intro": {
+  "text": "Для носителей языка. Исправьте текст в правом столбце и поставьте отметку, если он верен. Работа сохраняется в этом браузере. По окончании скачайте файл и отправьте его тому, кто прислал вам эту ссылку.",
+  "reviewed": false
+ },
+ "rev.lang": {
+  "text": "Проверяемый язык",
+  "reviewed": false
+ },
+ "rev.site": {
+  "text": "Тексты",
+  "reviewed": false
+ },
+ "rev.site_base": {
+  "text": "Карта оползней и общие тексты",
+  "reviewed": false
+ },
+ "rev.site_ava": {
+  "text": "Карта лавин",
+  "reviewed": false
+ },
+ "rev.open": {
+  "text": "Показать только непроверенные",
+  "reviewed": false
+ },
+ "rev.ref": {
+  "text": "Английский и русский",
+  "reviewed": false
+ },
+ "rev.text": {
+  "text": "Проверяемый текст",
+  "reviewed": false
+ },
+ "rev.ok": {
+  "text": "Верно",
+  "reviewed": false
+ },
+ "rev.progress": {
+  "text": "Проверено: {a} из {b}",
+  "reviewed": false
+ },
+ "rev.dl": {
+  "text": "Скачать файл",
+  "reviewed": false
+ },
+ "rev.token": {
+  "text": "Оставьте без изменений: {t}",
+  "reviewed": false
+ },
+ "adm.Gorno-Badakhshan Autonomous Region": {
+  "text": "Горно-Бадахшанская автономная область",
+  "reviewed": false
+ },
+ "adm.Districts of Republican Subordination": {
+  "text": "Районы республиканского подчинения",
+  "reviewed": false
+ },
+ "adm.Sughd Region": {
+  "text": "Согдийская область",
+  "reviewed": false
+ },
+ "adm.Roshtqal'a District": {
+  "text": "Рошткалинский район",
+  "reviewed": false
+ },
+ "adm.Rushon District": {
+  "text": "Рушанский район",
+  "reviewed": false
+ },
+ "adm.Shughnon District": {
+  "text": "Шугнанский район",
+  "reviewed": false
+ },
+ "adm.Ishkoshim District": {
+  "text": "Ишкашимский район",
+  "reviewed": false
+ },
+ "adm.Ayni District": {
+  "text": "Айнинский район",
+  "reviewed": false
+ },
+ "adm.Hisor District": {
+  "text": "Гиссарский район",
+  "reviewed": false
+ },
+ "adm.Varzob District": {
+  "text": "Варзобский район",
+  "reviewed": false
+ },
+ "adm.Vahdat District": {
+  "text": "Район Вахдат",
+  "reviewed": false
+ },
+ "sub.trunk": {
+  "text": "Магистральная дорога",
+  "reviewed": false
+ },
+ "sub.primary": {
+  "text": "Главная дорога",
+  "reviewed": false
+ },
+ "sub.primary_link": {
+  "text": "Съезд главной дороги",
+  "reviewed": false
+ },
+ "sub.secondary": {
+  "text": "Второстепенная дорога",
+  "reviewed": false
+ },
+ "sub.tertiary": {
+  "text": "Дорога местного значения",
+  "reviewed": false
+ },
+ "sub.unclassified": {
+  "text": "Малая дорога",
+  "reviewed": false
+ },
+ "sub.residential": {
+  "text": "Жилая улица",
+  "reviewed": false
+ },
+ "sub.living_street": {
+  "text": "Жилая зона",
+  "reviewed": false
+ },
+ "sub.service": {
+  "text": "Служебный проезд",
+  "reviewed": false
+ },
+ "sub.track": {
+  "text": "Грунтовая дорога",
+  "reviewed": false
+ },
+ "sub.path": {
+  "text": "Тропа",
+  "reviewed": false
+ },
+ "sub.footway": {
+  "text": "Пешеходная дорожка",
+  "reviewed": false
+ },
+ "sub.steps": {
+  "text": "Лестница",
+  "reviewed": false
+ },
+ "sub.road": {
+  "text": "Дорога",
+  "reviewed": false
+ },
+ "sub.clinic": {
+  "text": "Клиника",
+  "reviewed": false
+ },
+ "sub.doctors": {
+  "text": "Врачебный кабинет",
+  "reviewed": false
+ },
+ "sub.hospital": {
+  "text": "Больница",
+  "reviewed": false
+ },
+ "sub.power plant": {
+  "text": "Электростанция",
+  "reviewed": false
+ },
+ "sub.power substation": {
+  "text": "Подстанция",
+  "reviewed": false
+ },
+ "sub.school": {
+  "text": "Школа",
+  "reviewed": false
+ },
+ "sub.kindergarten": {
+  "text": "Детский сад",
+  "reviewed": false
+ },
+ "sub.college": {
+  "text": "Колледж",
+  "reviewed": false
+ },
+ "sub.university": {
+  "text": "Университет",
   "reviewed": false
  }
 }

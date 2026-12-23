@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Translation check. Author: Oliver Fletcher-Burgess -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="author" content="Oliver Fletcher-Burgess"/>
+<meta name="robots" content="noindex"/>
+<title data-i18n="rev.title">Translation check</title>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body class="doc">
+<header>
+  <div class="mark">TJ</div>
+  <div><h1 data-i18n="rev.title">Translation check</h1></div>
+  <div class="right">
+    <a class="nav" href="index.html"><span data-i18n="nav.landslide">Landslide map</span></a>
+    <a class="nav" href="avalanche/"><span data-i18n="nav.avalanche">Avalanche map</span></a>
+    <div class="lang" role="group" aria-label="Language / Язык / Забон">
+      <button data-lang="en" lang="en" title="English" type="button">EN</button>
+      <button data-lang="ru" lang="ru" title="Русский" type="button">RU</button>
+      <button data-lang="tg" lang="tg" title="Тоҷикӣ" type="button">ТҶ</button>
+    </div>
+  </div>
+</header>
+<div class="page">
+  <p data-i18n="rev.intro"></p>
+  <div class="rev-bar">
+    <div><label class="f" for="rev-lang" data-i18n="rev.lang"></label><select id="rev-lang"><option value="tg">Тоҷикӣ</option><option value="ru">Русский</option></select></div>
+    <div><label class="f" for="rev-site" data-i18n="rev.site"></label><select id="rev-site"><option value="i18n/" data-i18n="rev.site_base"></option><option value="avalanche/i18n/" data-i18n="rev.site_ava"></option></select></div>
+    <label class="chk"><input type="checkbox" id="rev-open"/> <span data-i18n="rev.open"></span></label>
+    <button class="btn" type="button" id="rev-dl" data-i18n="rev.dl"></button>
+    <b id="rev-progress" role="status"></b>
+  </div>
+  <table class="rev-table"><thead><tr><th style="width:45%" data-i18n="rev.ref"></th><th data-i18n="rev.text"></th></tr></thead><tbody id="rev-body"></tbody></table>
+</div>
+<script src="config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/files.js"></script>
+<script src="js/review.js"></script>
+</body>
+</html>

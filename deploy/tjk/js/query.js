@@ -39,7 +39,8 @@
       var kind = p.region ? p.region.split(":")[0] : "", name = p.region ? p.region.slice(kind.length + 1) : "";
       return features.filter(function (f) {
         var a = f.properties;
-        if (p.asset !== "all" && a.asset_type !== p.asset) { return false; }
+        if (p.asset === "motor") { if (a.asset_type !== "road" || window.Names.isPath(a)) { return false; } }
+        else if (p.asset !== "all" && a.asset_type !== p.asset) { return false; }
         if (kind === "adm1" && a.adm1 !== name) { return false; }
         if (kind === "adm2" && a.adm2 !== name) { return false; }
         if (p.hazard === "susceptibility") { return a.max_class >= p.minClass; }
@@ -104,51 +105,40 @@
         var a = f.properties;
         var ro = a.in_runout_debris_flow ? '<span class="chip df">' + esc(t("runout.df")) + "</span>" :
                  (a.in_runout_mudflow ? '<span class="chip mf">' + esc(t("runout.mf")) + "</span>" : "");
-        h += '<tr class="row" data-i="' + i + '"><td>' + esc(a.name || t("popup.unnamed")) + "</td><td>" + esc(window.App.assetLabel(a.asset_type)) +
-          "</td><td>" + esc(a.adm2 || "") + '</td><td class="num"><span class="chip c' + a.max_class + '">' + a.max_class + "</span></td><td>" + ro +
+        h += '<tr class="row" tabindex="0" data-i="' + i + '"><td>' + esc(window.Names.asset(a)) + "</td><td>" + esc(window.App.assetLabel(a.asset_type)) +
+          "</td><td>" + esc(window.Names.unit(a.adm2)) + '</td><td class="num"><span class="chip c' + a.max_class + '">' + a.max_class + "</span></td><td>" + ro +
           '</td><td class="num">' + (a.length_km !== undefined && a.length_km !== null ? num(a.length_km, 2) : "") + "</td></tr>";
       });
       h += "</tbody></table></div>";
       var note = t("results.summary", { n: num(s.count), km: num(s.road_km, 1), kmx: num(s.road_km_exposed, 1) });
-      if (rows.length > MAX_ROWS) { note += " " + t("results.truncated", { n: MAX_ROWS }); }
+      if (rows.length > MAX_ROWS) { note += " " + t("results.truncated", { n: num(MAX_ROWS) }); }
       h += '<div class="note">' + esc(note) + "</div>";
       body.innerHTML = h;
       body.querySelectorAll("tr.row").forEach(function (tr) {
         tr.onclick = function () {
           var f = rows[+tr.getAttribute("data-i")];
           window.App.fitGeo([f]);
-          var c = f.geometry.type === "Point" ? f.geometry.coordinates : f.geometry.coordinates[Math.floor(f.geometry.coordinates.length / 2)];
-          window.App.showPopup(c, f.properties);
+          document.body.classList.remove("show-dock");
+          window.App.showPopup(window.Names.anchor(f), f.properties);
         };
+        tr.onkeydown = function (e) { if (e.key === "Enter") { tr.onclick(); } };
       });
     },
 
     csv: function () {
-      var cols = ["asset_id", "asset_type", "subtype", "name", "adm1", "adm2", "max_class", "runout_code",
-                  "in_runout_debris_flow", "in_runout_mudflow", "exposed", "hazard_types", "length_km",
-                  "length_km_exposed", "length_km_runout", "status", "capacity_mw", "source", "lon", "lat"];
-      function cell(v) {
-        if (v === null || v === undefined) { return ""; }
-        var s = String(v);
-        if (/^[=+\-@\t\r]/.test(s)) { s = "'" + s; }                 // stop spreadsheet formula injection from OSM names
-        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-      }
-      var lines = [cols.join(",")];
-      (this.last ? this.last.rows : []).forEach(function (f) {
-        var a = Object.assign({}, f.properties);
-        if (f.geometry.type === "Point") { a.lon = f.geometry.coordinates[0]; a.lat = f.geometry.coordinates[1]; }
-        lines.push(cols.map(function (c) { return cell(a[c]); }).join(","));
-      });
-      return "﻿" + lines.join("\r\n") + "\r\n";                   // BOM so Excel reads UTF-8 (Cyrillic names)
+      var cols = ["asset_id", "label", "asset_type", "subtype", "name", "adm1", "adm2", "near_place", "near_km", "max_class", "runout_code",
+                  "in_runout_debris_flow", "in_runout_mudflow", "exposed", "length_km",
+                  "length_km_exposed", "length_km_runout", "capacity_mw", "source", "lon", "lat"];
+      return window.Files.toCsv(cols, (this.last ? this.last.rows : []).map(function (f) {
+        var a = Object.assign({}, f.properties), c = window.Names.anchor(f), n = window.Names.near[a.asset_id];
+        a.label = window.Names.asset(a); a.lon = c[0]; a.lat = c[1];
+        if (n) { a.near_place = window.Names.place(n.p); a.near_km = Math.round(n.km * 10) / 10; }
+        return a;
+      }), window.I18N.commaDecimal());
     },
 
-    /* Artifact preview: the viewer frame blocks downloads, so the CSV is copied to the clipboard. */
     downloadCsv: function () {
-      var btn = document.getElementById("csvBtn"), text = this.csv().replace(/^\uFEFF/, "");
-      var done = function (key) { btn.textContent = t(key); setTimeout(function () { btn.textContent = t("results.csv"); }, 2500); };
-      try {
-        navigator.clipboard.writeText(text).then(function () { done("results.copied"); }, function () { done("results.copyfail"); });
-      } catch (e) { done("results.copyfail"); }
+      window.Files.save("tjk-query-" + new Date().toISOString().slice(0, 10) + ".csv", this.csv(), "text/csv;charset=utf-8");
     }
   };
   window.Query = Query;

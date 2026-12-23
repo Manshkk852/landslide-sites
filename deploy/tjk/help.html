@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- How to use this tool. Author: Oliver Fletcher-Burgess -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="author" content="Oliver Fletcher-Burgess"/>
+<meta name="robots" content="noindex"/>
+<title data-i18n="help.title">How to use this tool</title>
+<link href="css/style.css" rel="stylesheet"/>
+</head>
+<body class="doc">
+<header>
+  <div class="mark">TJ</div>
+  <div><h1 data-i18n="help.title">How to use this tool</h1></div>
+  <div class="right">
+    <a class="nav" href="index.html"><span data-i18n="nav.landslide">Landslide map</span></a>
+    <a class="nav" href="avalanche/"><span data-i18n="nav.avalanche">Avalanche map</span></a>
+    <div class="lang" role="group" aria-label="Language / Язык / Забон">
+      <button data-lang="en" lang="en" title="English" type="button">EN</button>
+      <button data-lang="ru" lang="ru" title="Русский" type="button">RU</button>
+      <button data-lang="tg" lang="tg" title="Тоҷикӣ" type="button">ТҶ</button>
+    </div>
+  </div>
+</header>
+<div class="page">
+  <div class="box" id="draftBox" style="display:none"><span data-i18n="banner.unreviewed"></span> <a href="review.html" data-i18n="banner.review_link"></a></div>
+  <h2 data-i18n="help.for_h"></h2>
+  <p data-i18n="help.for"></p>
+  <div class="box"><b data-i18n="help.not_h"></b><br><span data-i18n="help.not"></span></div>
+  <h2 data-i18n="help.steps_h"></h2>
+  <ol>
+    <li data-i18n="help.s1"></li>
+    <li data-i18n="help.s2"></li>
+    <li data-i18n="help.s3"></li>
+    <li data-i18n="help.s4"></li>
+    <li data-i18n="help.s5"></li>
+    <li data-i18n="help.s6"></li>
+  </ol>
+  <h2 data-i18n="help.own_h"></h2>
+  <p data-i18n="help.own1"></p>
+  <p data-i18n="help.own2"></p>
+  <p data-i18n="help.own3"></p>
+  <h2 data-i18n="help.off_h"></h2>
+  <p id="off-text"></p>
+  <button class="btn" type="button" id="off-btn" data-i18n="help.off_btn"></button>
+  <p id="off-note" role="status"></p>
+  <h2 data-i18n="help.fix_h"></h2>
+  <p data-i18n="help.fix"></p>
+
+</div>
+<script src="config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/offline.js"></script>
+<script>
+(function () {
+  "use strict";
+  var note = null;                                                       // [key, vars], re-rendered on a language switch
+  function render() {
+    document.getElementById("draftBox").style.display = I18N.unreviewed[I18N.lang] > 0 ? "" : "none";
+    document.getElementById("off-text").textContent = I18N.t("help.off", { mb: Offline.MB });
+    document.getElementById("off-note").textContent = note ? I18N.t(note[0], note[1]) : "";
+  }
+  I18N.init(window.APP_CONFIG.defaultLang).then(function () {
+    I18N.onChange(render);
+    var btn = document.getElementById("off-btn");
+    if (!Offline.supported()) { btn.disabled = true; note = ["help.off_no"]; }
+    btn.onclick = function () {
+      btn.disabled = true;
+      Offline.save(function (a, b) { note = ["help.off_busy", { a: a, b: b }]; render(); })
+        .then(function () { note = ["help.off_ok"]; }, function (e) { console.warn(e.message); note = ["help.off_err"]; })
+        .then(function () { btn.disabled = false; render(); });
+    };
+    render();
+    window.__READY__ = true;
+  });
+})();
+</script>
+</body>
+</html>
