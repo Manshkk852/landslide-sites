@@ -1,0 +1,39 @@
+# Settlement names and multilingual asset names from OpenStreetMap. Does not touch the hazard layers.
+# Author: Oliver Fletcher-Burgess
+name: Place names
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "processing/python/places.py"
+      - ".github/workflows/places.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: places
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "pyogrio>=0.9" "geopandas>=1.0" "pandas>=2.1"
+      - name: Download the OSM extract
+        run: curl -fsSL --retry 3 -o /tmp/tjk.osm.pbf https://download.geofabrik.de/asia/tajikistan-latest.osm.pbf
+      - run: python processing/python/places.py --pbf /tmp/tjk.osm.pbf --site deploy/tjk/data --site deploy/tjk/avalanche/data
+      - name: Commit
+        run: |
+          git config user.name "pilot-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add deploy/tjk/data/places.geojson deploy/tjk/data/names.json deploy/tjk/avalanche/data/places.geojson deploy/tjk/avalanche/data/names.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Place names from OpenStreetMap (run ${{ github.run_number }})"
+          git pull --rebase && git push
