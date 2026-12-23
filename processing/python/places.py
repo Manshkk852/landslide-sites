@@ -46,10 +46,11 @@ def main():
         feats = []
         for _, r in pts[pts["place"].isin(KINDS)].iterrows():
             n = names(r)
-            if not (r["name"] or n):
+            local = r["name"] if isinstance(r["name"], str) else None  # a missing name arrives as NaN
+            if not (local or n):
                 continue
             t = tags(r["other_tags"])
-            p = {"kind": r["place"], "name": r["name"] or next(iter(n.values())), **n}
+            p = {"kind": r["place"], "name": local or next(iter(n.values())), **n}
             if str(t.get("population", "")).isdigit():
                 p["population"] = int(t["population"])
             feats.append({"type": "Feature", "properties": p,
