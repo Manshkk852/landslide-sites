@@ -36,7 +36,6 @@
  "report.caveat": "Test build from global open data with an uncalibrated terrain model. Levels show where terrain lets avalanches reach an asset, not how often. They must not be used for travel, warning or site-level decisions.",
  "report.levels_rule": "Exposure level rule: 4 Very high = inside the runout of a release area of 0.05 km2 or more, or release class 5; 3 High = release class 4 or inside the runout of smaller release areas only; 2 Moderate = release class 3; 1 Low = release class 2 or none and outside runout zones. For point assets the class is the highest within a 3 x 3 cell window (about 90 m); for roads it is the highest along the segment.",
  "report.sources": "Sources: assets from OpenStreetMap contributors (ODbL); terrain Copernicus GLO-30; land cover ESA WorldCover; avalanche model from this site's test run. See Methodology.",
- "nav.other": "Landslide map",
  "road.title": "Road check against the IWPHE path catalogue",
  "road.loading": "Loading the road check.",
  "road.missing": "Road check file not found for this build.",
@@ -67,5 +66,6 @@
  "road.paths_note": "Cyan dots on the map: road entry points of modelled paths (steepest-descent probe, release area of 0.05 km2 or more). The path count tracks the catalogue better than the runout share, because almost the whole road lies within reach of some slope.",
  "ameth.iwphe_use": "Path density per km, slope bands, speeds",
  "ameth.iwphe_lic": "Unpublished. Permission to publish has not yet been confirmed.",
- "ameth.flowr_use": "Runout routing method"
+ "ameth.flowr_use": "Runout routing method",
+ "road.tab": "Road check"
 }

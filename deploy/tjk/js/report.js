@@ -145,6 +145,7 @@
       document.getElementById("r-assump").onclick = function () {
         var box = document.getElementById("r-assumptions");
         box.hidden = !box.hidden;
+        this.setAttribute("aria-expanded", String(!box.hidden));
         if (!box.hidden) { self.renderAssumptions(); }
       };
       window.I18N.onChange(function () { self.fillAreas(); if (document.body.classList.contains("show-report")) { self.open(); } if (!document.getElementById("r-assumptions").hidden) { self.renderAssumptions(); } });
@@ -179,8 +180,8 @@
       window.App.drawing = true;
       this.drawStart = null;
       if (window.App.popup) { window.App.popup.remove(); window.App.popup = null; }
-      var phone = document.body.classList.contains("show-dock");         // the panel covers the map on a phone: hide it while drawing
-      document.body.classList.remove("show-dock");
+      var phone = window.UI.phone();                                     // the panel covers the map on a phone: hide it while drawing
+      if (phone) { window.UI.show("tools", false); }
       window.App.hint(window.I18N.t("report.draw_hint"));
       if (this.drawHandler) { map.off("click", this.drawHandler); }      // second press restarts the drawing
       map.getCanvas().style.cursor = "crosshair";
@@ -191,7 +192,7 @@
         map.off("click", handler);
         self.drawHandler = null;
         window.App.hint("");
-        if (phone) { document.body.classList.add("show-dock"); }
+        if (phone) { window.UI.show("tools", true); }
         map.getCanvas().style.cursor = "";
         setTimeout(function () { window.App.drawing = false; }, 0);
         self.showBox();
@@ -209,7 +210,7 @@
         coordinates: [[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]]] } }] };
       if (map.getSource("report-box")) { map.getSource("report-box").setData(gj); return; }
       map.addSource("report-box", { type: "geojson", data: gj });
-      map.addLayer({ id: "report-box", type: "line", source: "report-box", paint: { "line-color": "#00e5ff", "line-width": 2.5, "line-dasharray": [2, 1] } });
+      map.addLayer({ id: "report-box", type: "line", source: "report-box", paint: { "line-color": "#00c5ff", "line-width": 2.5, "line-dasharray": [2, 1] } });
     },
 
     renderAssumptions: function () {

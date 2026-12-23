@@ -25,10 +25,11 @@ for (const d of ["i18n/", "avalanche/i18n/"]) {
 }
 // every key used in the pages and scripts exists
 const base = js("i18n/en.json"), ava = { ...base, ...js("avalanche/i18n/en.json") };
+// shell.js builds both maps; its road.* keys are only written on the avalanche map
 const list = ["index.html", "methodology.html", "help.html", "review.html", "avalanche/index.html", "avalanche/methodology.html", "avalanche/road.js",
   ...fs.readdirSync(path.join(root, "js")).filter(f => f.endsWith(".js")).map(f => "js/" + f)];
 for (const f of list) {
-  const src = rd(f), dict = f.startsWith("avalanche") ? ava : base;
+  const src = rd(f), dict = f.startsWith("avalanche") || f === "js/shell.js" ? ava : base;
   for (const m of [...src.matchAll(/data-i18n(?:-label)?=\\?"([\w.]+)\\?"/g), ...src.matchAll(/\bt\("([\w.]+)"[,)]/g)]) { if (!m[1].endsWith(".")) ok(dict[m[1]] !== undefined, f + " uses missing key " + m[1]); }
   if (f.endsWith(".html")) for (const m of src.matchAll(/(?:src|href)="([^"#:?]+)"/g)) {
     ok(fs.existsSync(path.join(root, path.dirname(f), m[1])), f + " links to missing " + m[1]);

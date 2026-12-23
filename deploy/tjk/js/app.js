@@ -9,11 +9,15 @@
 
   var ASSET_COLORS = { hospital: "#c51b7d", clinic: "#de77ae", school: "#1b7837", bridge: "#4d4d4d", energy: "#008b8b" };
   var BLANK_STYLE = { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#e8e6e0" } }] };
+  var DETAIL_ZOOM = 11;                                                  // from here one 30 m cell is about one pixel or larger
   var LAYER_IDS = {
-    susceptibility: ["r-susceptibility"], runout: ["r-runout"],
-    roads: ["hl-roads", "roads-case", "roads"], facilities: ["facilities", "hl-points"],
+    susceptibility: ["r-susceptibility", "o-susceptibility"], runout: ["r-runout", "o-runout"], relief: ["relief"],
+    roads: ["hl-roads", "roads-case", "roads", "paths"], facilities: ["facilities", "bridges", "hl-points"],
     places: ["places"], adm2: ["adm1-line", "adm2-fill", "adm2-line", "adm2-sel"], inventory: ["inventory", "inventory-fill", "inventory-line"]
   };
+
+  var CLICKABLE = ["facilities", "bridges", "roads", "paths"];
+  var IS_PATH = ["in", ["get", "subtype"], ["literal", ["path", "footway", "steps", "cycleway", "bridleway", "pedestrian"]]];
 
   function esc(s) {
     return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -27,8 +31,8 @@
     state: {
       base: "outdoors", district: "",
       classes: { 1: false, 2: true, 3: true, 4: true, 5: true },
-      visible: { susceptibility: true, runout: true, roads: true, facilities: true, adm2: true, places: true, inventory: false },
-      opacity: { susceptibility: 75, runout: 75, roads: 100 },
+      visible: { susceptibility: true, runout: false, relief: true, roads: true, facilities: true, adm2: true, places: true, inventory: false },
+      opacity: { susceptibility: 70, runout: 60, roads: 100 },
       highlight: []
     },
     esc: esc,
@@ -37,8 +41,6 @@
 
     start: function () {
       var self = this;
-      document.getElementById("toggleDock").onclick = function () { document.body.classList.toggle("show-dock"); document.body.classList.remove("show-lc"); };
-      document.getElementById("toggleLc").onclick = function () { document.body.classList.toggle("show-lc"); document.body.classList.remove("show-dock"); };
       window.I18N.init(CFG.defaultLang).then(function () { return self.loadData(); }).then(function () {
         window.Names.init(self.data.places, self.data.names, self.allAssets());
         self.buildUi();
@@ -48,7 +50,8 @@
         if (window.LLM) { window.LLM.init(); }
         if (window.Report) { window.Report.init(); }
         self.initMap();
-        window.addEventListener("resize", function () { self.setTop(); });
+        window.UI.status();
+        window.UI.firstVisit();
         if (window.Offline) { window.Offline.register(); }
         window.__APP_READY__ = true;
       }).catch(function (err) {
@@ -93,34 +96,31 @@
     assetLabel: function (type) { return t("assettype." + type); },
 
     /* ---------------------------------------------------------------- UI */
+    layerDefs: function () {                                             // drawing order, topmost first
+      var a = [{ id: "places", key: "layer.places" }, { id: "facilities", key: "layer.facilities", open: true }, { id: "roads", key: "layer.roads", open: true, slider: true },
+        { id: "adm2", key: "layer.adm2" }];
+      if (this.data.inventory) { a.push({ id: "inventory", key: "layer.inventory" }); }
+      a.push({ id: "runout", key: "layer.runout", open: true, slider: true }, { id: "susceptibility", key: "layer.susceptibility", open: true, slider: true }, { id: "relief", key: "layer.relief" });
+      return a;
+    },
+
     buildUi: function () {
       var self = this;
-      // layer rows
-      var defs = [
-        { id: "susceptibility", key: "layer.susceptibility", slider: true, sw: "linear-gradient(90deg,#fecc5c,#bd0026)" },
-        { id: "runout", key: "layer.runout", slider: true, sw: "linear-gradient(90deg,#1f78b4 50%,#6a3d9a 50%)" },
-        { id: "roads", key: "layer.roads", slider: true, sw: "#555" },
-        { id: "facilities", key: "layer.facilities", sw: "#c51b7d" },
-        { id: "places", key: "layer.places", sw: "#1b212b" },
-        { id: "adm2", key: "layer.adm2", sw: "#fff" }
-      ];
-      if (this.data.inventory) { defs.push({ id: "inventory", key: "layer.inventory", sw: "#000" }); }
       var box = document.getElementById("layerRows");
       box.innerHTML = "";
-      defs.forEach(function (d) {
-        var row = document.createElement("div");
-        row.className = "row";
-        row.innerHTML = '<input type="checkbox" id="L-' + d.id + '"' + (self.state.visible[d.id] ? " checked" : "") + ">" +
-          '<span class="sw" style="background:' + d.sw + '"></span><label for="L-' + d.id + '" data-i18n="' + d.key + '"></label>';
-        box.appendChild(row);
-        row.querySelector("input").onchange = function () { self.state.visible[d.id] = this.checked; self.applyState(); };
+      this.layerDefs().forEach(function (d) {
+        var el = document.createElement("div"), v = self.state.visible[d.id];
+        el.className = "ly" + (d.open ? " open" : "");
+        el.innerHTML = '<div class="ly-h"><button type="button" class="tw" aria-expanded="' + !!d.open + '" data-name="' + d.key + '"></button>' +
+          '<input type="checkbox" id="L-' + d.id + '"' + (v ? " checked" : "") + '><label for="L-' + d.id + '" data-i18n="' + d.key + '"></label></div>' +
+          '<div class="ly-b"><div id="S-' + d.id + '"></div>' + (d.slider ? '<div class="slider"><label for="o-' + d.id + '" data-i18n="layers.opacity"></label><input type="range" id="o-' + d.id +
+            '" min="0" max="100" value="' + self.state.opacity[d.id] + '"><span id="o-' + d.id + '-v">' + self.state.opacity[d.id] + "%</span></div>" : "") + "</div>";
+        box.appendChild(el);
+        var tw = el.querySelector(".tw");
+        tw.onclick = function () { tw.setAttribute("aria-expanded", String(el.classList.toggle("open"))); };
+        el.querySelector("#L-" + d.id).onchange = function () { self.state.visible[d.id] = this.checked; self.applyState(); };
         if (d.slider) {
-          var s = document.createElement("div");
-          s.className = "slider";
-          s.innerHTML = '<div class="top"><span data-i18n="layers.opacity"></span><span id="o-' + d.id + '-v">' + self.state.opacity[d.id] + "%</span></div>" +
-            '<input type="range" id="o-' + d.id + '" min="0" max="100" value="' + self.state.opacity[d.id] + '" aria-labelledby="L-' + d.id + '">';
-          box.appendChild(s);
-          s.querySelector("input").oninput = function () {
+          el.querySelector("input[type=range]").oninput = function () {
             self.state.opacity[d.id] = +this.value;
             document.getElementById("o-" + d.id + "-v").textContent = this.value + "%";
             self.applyState();
@@ -135,7 +135,6 @@
       var hit = window.Names.find(document.getElementById("find-in").value);
       document.getElementById("find-note").textContent = hit ? "" : t("find.none");
       if (!hit || !this.map) { return; }
-      document.body.classList.remove("show-dock");                       // on a phone the panel would cover the result
       this.fitGeo([hit]);
     },
 
@@ -146,14 +145,12 @@
       var draft = window.I18N.unreviewed[window.I18N.lang] > 0;
       var b = document.getElementById("synthBanner");
       if (this.manifest.synthetic || draft) {
-        b.style.display = "block";
+        b.style.display = "";
         b.innerHTML = esc(this.manifest.synthetic ? t("banner.synthetic") + " " : "") + (draft ? esc(t("banner.unreviewed")) +
           ' <a href="' + b.getAttribute("data-review") + "?check=" + window.I18N.lang + '">' + esc(t("banner.review_link")) + "</a>" : "");
-        b.classList.toggle("draft", !this.manifest.synthetic);
-      } else {
+              } else {
         b.style.display = "none";
       }
-      this.setTop();
       if (this.popup) { this.popup.remove(); this.popup = null; }      // popup text is language-specific
       var list = document.getElementById("find-list");
       list.innerHTML = window.Names.places.map(function (p) { return window.Names.place(p.properties); })
@@ -185,36 +182,69 @@
       this.renderDistrict();
       if (window.Query) { window.Query.render(); }
       if (window.LLM) { window.LLM.refresh(); }
+      if (window.UI) { window.UI.status(); }
+    },
+
+    fullExtent: function () {
+      var b = this.manifest.bounds;
+      if (this.map) { this.map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 24, duration: 600 }); }
     },
 
     renderLegend: function () {
-      var m = this.manifest, h = "";
-      h += '<div class="subh" style="margin-top:0">' + esc(t("legend.susceptibility")) + "</div>";
-      var filt = this.classFilterAvailable();
-      if (filt) { h += '<div class="note" style="margin:0 0 4px">' + esc(t("legend.classfilter")) + "</div>"; }
+      var self = this, m = this.manifest, put = function (id, h) { var el = document.getElementById("S-" + id); if (el) { el.innerHTML = h; } };
+      var li = function (sw, text) { return '<div class="li">' + sw + "<span>" + esc(text) + "</span></div>"; };
+      var box = function (c) { return '<span class="sw" style="background:' + c + '"></span>'; };
+      var dot = function (c, ring) { return '<span class="dot" style="background:' + c + (ring ? ";border-color:" + ring : "") + '"></span>'; };
+      var line = function (c, extra) { return '<span class="ln" style="border-color:' + c + (extra || "") + '"></span>'; };
+      var note = function (k) { return '<div class="note">' + esc(t(k)) + "</div>"; };
+      put("places", li('<span class="ab">Aa</span>', t("layer.places")));
+      put("facilities", Object.keys(ASSET_COLORS).map(function (k) { return li(dot(ASSET_COLORS[k]), t("assettype." + k)); }).join("") +
+        li(dot("#fff", "#000"), t("legend.exposed")) + li(dot("transparent", "#00c5ff"), t("legend.highlight")) + note("legend.scale"));
+      put("roads", [5, 4, 3, 2, 1].map(function (c) { return li(line(m.class_colors[c - 1]), t("class." + c)); }).join(""));
+      put("adm2", li(line("#6e6e6e", ";border-top-width:2px"), t("layer.adm2")));
+      put("inventory", li(dot("#000", "#fff"), t("layer.inventory")));
+      put("runout", li(box(m.runout_colors.debris_flow), t("legend.debris_flow")) + li(box(m.runout_colors.mudflow), t("legend.mudflow")));
+      put("relief", li('<span class="sw" style="background:linear-gradient(135deg,#fff,#777)"></span>', "Copernicus GLO-30"));
+      var filt = this.classFilterAvailable(), h = "";
       for (var c = 5; c >= 1; c--) {
-        var drawn = c > 1, sw = '<span class="sw" style="background:' + m.class_colors[c - 1] + (c === 1 ? ";opacity:.45" : "") + '"></span>';
-        if (filt && drawn) {
-          h += '<div class="li"><input type="checkbox" class="clsf" id="clsf-' + c + '" data-c="' + c + '"' + (this.state.classes[c] ? " checked" : "") + ">" +
-            sw + '<label for="clsf-' + c + '">' + esc(t("class." + c)) + "</label></div>";
-        } else {
-          h += '<div class="li">' + sw + esc(t("class." + c)) + (c === 1 ? " " + esc(t("legend.notdrawn")) : "") + "</div>";
-        }
+        h += filt && c > 1 ? '<div class="li"><input type="checkbox" class="clsf" id="clsf-' + c + '" data-c="' + c + '"' + (this.state.classes[c] ? " checked" : "") + ">" + box(m.class_colors[c - 1]) +
+          '<label for="clsf-' + c + '">' + esc(t("class." + c)) + "</label></div>" : li(box(m.class_colors[c - 1]), t("class." + c) + (c === 1 ? " " + t("legend.notdrawn") : ""));
       }
-      h += '<div class="subh">' + esc(t("legend.runout")) + "</div>";
-      h += '<div class="li"><span class="sw" style="background:' + m.runout_colors.debris_flow + '"></span>' + esc(t("legend.debris_flow")) + "</div>";
-      h += '<div class="li"><span class="sw" style="background:' + m.runout_colors.mudflow + '"></span>' + esc(t("legend.mudflow")) + "</div>";
-      h += '<div class="subh">' + esc(t("legend.assets")) + "</div>";
-      Object.keys(ASSET_COLORS).forEach(function (k) {
-        h += '<div class="li"><span class="dot" style="background:' + ASSET_COLORS[k] + '"></span>' + esc(t("assettype." + k)) + "</div>";
-      });
-      h += '<div class="li"><span class="dot" style="background:#fff;border-color:#000"></span>' + esc(t("legend.exposed")) + "</div>";
-      h += '<div class="li"><span class="ln" style="border-color:#f03b20"></span>' + esc(t("legend.roads")) + "</div>";
-      h += '<div class="li"><span class="ln" style="border-color:#00e5ff"></span>' + esc(t("legend.highlight")) + "</div>";
-      document.getElementById("legend").innerHTML = h;
-      var self = this;
-      document.querySelectorAll("#legend input.clsf").forEach(function (el) {
+      put("susceptibility", h + (filt ? note("legend.classfilter") : "") + note("legend.average"));
+      document.querySelectorAll("#layerRows input.clsf").forEach(function (el) {
         el.onchange = function () { self.state.classes[+el.getAttribute("data-c")] = el.checked; self.filterClasses(); };
+      });
+      document.querySelectorAll("#layerRows .tw").forEach(function (el) { el.setAttribute("aria-label", t("ui.symbols", { n: t(el.getAttribute("data-name")) })); });
+    },
+
+    /* Zoomed out, one screen pixel covers about 50 cells. Drawing the full image there shows an arbitrary cell and reads as
+       noise, so a copy averaged over 4 x 4 cells is drawn instead. Halving twice gives an exact average in every browser. */
+    shrink: function (img, w, h) {
+      var src = img, cv = null;
+      for (var i = 0; i < 2; i++) {
+        w = Math.max(1, Math.round(w / 2)); h = Math.max(1, Math.round(h / 2));
+        cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(src, 0, 0, w, h);
+        src = cv;
+      }
+      return cv.toDataURL("image/png");
+    },
+
+    addOverviews: function (before) {
+      var self = this, map = this.map;
+      if ((CFG.rasterMode || "image") !== "image") { return; }
+      this.manifest.layers.forEach(function (L) {
+        var img = new Image();
+        img.onload = function () {
+          if (map.getSource("o-" + L.id)) { return; }
+          map.addSource("o-" + L.id, { type: "image", url: self.shrink(img, img.naturalWidth, img.naturalHeight), coordinates: L.image.coordinates });
+          map.addLayer({ id: "o-" + L.id, type: "raster", source: "o-" + L.id, maxzoom: DETAIL_ZOOM, paint: { "raster-resampling": "linear", "raster-fade-duration": 0 } }, "r-" + L.id);
+          map.setLayerZoomRange("r-" + L.id, DETAIL_ZOOM, 24);
+          self.applyState();
+        };
+        img.onerror = function () { console.warn("overview not built:", L.id); };   // the full image stays visible at every zoom
+        img.src = self.dataUrl(L.image.url);
       });
     },
 
@@ -247,6 +277,9 @@
         }
         self._susCtx.putImageData(out, 0, 0);
         map.getSource("r-susceptibility").updateImage({ url: self._susCanvas.toDataURL("image/png"), coordinates: L.image.coordinates });
+        if (map.getSource("o-susceptibility")) {
+          map.getSource("o-susceptibility").updateImage({ url: self.shrink(self._susCanvas, out.width, out.height), coordinates: L.image.coordinates });
+        }
       };
       if (this._susOrig) { apply(); return; }
       var img = new Image();
@@ -268,14 +301,6 @@
       var el = document.getElementById("maphint");
       el.textContent = text;
       el.style.display = text ? "block" : "none";
-    },
-
-    /* Height of the header plus banner, used by the CSS to place the side panels. */
-    setTop: function () {
-      var el = document.getElementById("top");
-      var foot = document.querySelector(".foot"), st = document.documentElement.style;
-      if (el) { st.setProperty("--top", el.offsetHeight + "px"); }
-      if (foot) { st.setProperty("--foot", foot.offsetHeight + "px"); }   // Tajik and Russian lines are longer than English
     },
 
     /* ---------------------------------------------------------------- district summary */
@@ -350,14 +375,13 @@
     initMap: function () {
       var self = this, m = this.manifest;
       if (typeof mapboxgl === "undefined") { this.mapMessage(t("map.nolib")); return; }
-      var wide = window.innerWidth > 900, top = document.getElementById("top").offsetHeight, foot = document.querySelector(".foot").offsetHeight;
-      this.pad = wide ? { top: top + 15, bottom: foot + 15, left: 400, right: 290 } : { top: top + 10, bottom: foot + 10, left: 16, right: 16 };
+      this.pad = 40;
       var map;
       try {
         map = new mapboxgl.Map({
           container: "map", hash: "map", style: this.styleFor(this.state.base),
           bounds: [[m.bounds[0], m.bounds[1]], [m.bounds[2], m.bounds[3]]],
-          fitBoundsOptions: { padding: this.pad }, attributionControl: false
+          fitBoundsOptions: { padding: 24 }, attributionControl: false
         });
       } catch (err) {
         this.mapMessage(t("map.failed") + " (" + err.message + ")");
@@ -375,7 +399,9 @@
       });
       map.on("error", function (e) { console.warn("map error:", e && e.error ? e.error.message : e); });
       map.on("click", function (e) { self.onMapClick(e); });
-      ["facilities", "roads"].forEach(function (id) {
+      map.on("mousemove", function (e) { window.UI.status(e.lngLat); });
+      map.on("move", function () { window.UI.status(); });
+      CLICKABLE.forEach(function (id) {
         map.on("mouseenter", id, function () { map.getCanvas().style.cursor = "pointer"; });
         map.on("mouseleave", id, function () { map.getCanvas().style.cursor = ""; });
       });
@@ -406,13 +432,14 @@
 
       if (m.relief) {
         src("relief", { type: "image", url: self.dataUrl(m.relief.url), coordinates: m.relief.coordinates });
-        lyr({ id: "relief", type: "raster", source: "relief", paint: { "raster-fade-duration": 0 } }, before);
+        lyr({ id: "relief", type: "raster", source: "relief", paint: { "raster-fade-duration": 0, "raster-brightness-min": 0.3 } }, before);
       }
       m.layers.forEach(function (L) {
         src("r-" + L.id, self.rasterSource(L));
         lyr({ id: "r-" + L.id, type: "raster", source: "r-" + L.id,
               paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } }, before);
       });
+      this.addOverviews();
       if (d.adm1) {
         src("adm1", { type: "geojson", data: d.adm1 });
         lyr({ id: "adm1-line", type: "line", source: "adm1", paint: { "line-color": "#10141b", "line-width": 1.2, "line-dasharray": [3, 2] } }, before);
@@ -420,16 +447,17 @@
       if (d.adm2) {
         src("adm2", { type: "geojson", data: d.adm2 });
         lyr({ id: "adm2-fill", type: "fill", source: "adm2", paint: { "fill-color": "#000", "fill-opacity": 0 } }, before);
-        lyr({ id: "adm2-line", type: "line", source: "adm2", paint: { "line-color": "#ffffff", "line-width": 2 } }, before);
-        lyr({ id: "adm2-sel", type: "line", source: "adm2", paint: { "line-color": "#10141b", "line-width": 2.5 }, filter: ["==", ["get", "name"], ""] }, before);
+        lyr({ id: "adm2-line", type: "line", source: "adm2", paint: { "line-color": "#6e6e6e", "line-width": 1.4 } }, before);
+        lyr({ id: "adm2-sel", type: "line", source: "adm2", paint: { "line-color": "#151515", "line-width": 2.6 }, filter: ["==", ["get", "name"], ""] }, before);
       }
       if (d.roads) {
         src("roads", { type: "geojson", data: d.roads });
         var w = ["match", ["get", "road_group"], "primary", 4, "secondary", 3, "tertiary", 2.4, 1.8];
         lyr({ id: "hl-roads", type: "line", source: "roads", layout: { "line-cap": "round" },
-              paint: { "line-color": "#00e5ff", "line-width": ["+", w, 7] }, filter: ["in", ["get", "asset_id"], ["literal", []]] });
-        lyr({ id: "roads-case", type: "line", source: "roads", layout: { "line-cap": "round" }, paint: { "line-color": "#1b212b", "line-width": ["+", w, 2] } });
-        lyr({ id: "roads", type: "line", source: "roads", layout: { "line-cap": "round" }, paint: { "line-color": cls, "line-width": w } });
+              paint: { "line-color": "#00c5ff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, ["+", w, 2.5], 12, ["+", w, 7]] }, filter: ["in", ["get", "asset_id"], ["literal", []]] });
+        lyr({ id: "paths", type: "line", source: "roads", filter: IS_PATH, minzoom: 10.5, paint: { "line-color": cls, "line-width": 1.6, "line-dasharray": [2, 1] } });
+        lyr({ id: "roads-case", type: "line", source: "roads", filter: ["!", IS_PATH], layout: { "line-cap": "round" }, paint: { "line-color": "#1b212b", "line-width": ["+", w, 2] } });
+        lyr({ id: "roads", type: "line", source: "roads", filter: ["!", IS_PATH], layout: { "line-cap": "round" }, paint: { "line-color": cls, "line-width": w } });
       }
       if (d.inventory) {
         src("inventory", { type: "geojson", data: d.inventory });
@@ -444,16 +472,18 @@
       if (d.facilities) {
         src("facilities", { type: "geojson", data: d.facilities });
         lyr({ id: "hl-points", type: "circle", source: "facilities",
-              paint: { "circle-radius": 12, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#00e5ff", "circle-stroke-width": 4 },
+              paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 5, 11, 9], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#00c5ff",
+                       "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 11, 4] },
               filter: ["in", ["get", "asset_id"], ["literal", []]] });
-        lyr({ id: "facilities", type: "circle", source: "facilities",
-              paint: {
+        var facility = {
                 "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 3.5, 11, 6],
                 "circle-color": ["match", ["get", "asset_type"], "hospital", ASSET_COLORS.hospital, "clinic", ASSET_COLORS.clinic,
                                  "school", ASSET_COLORS.school, "bridge", ASSET_COLORS.bridge, "energy", ASSET_COLORS.energy, "#888888"],
                 "circle-stroke-color": ["case", ["==", ["get", "exposed"], true], "#000000", "#ffffff"],
                 "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, ["case", ["==", ["get", "exposed"], true], 1.5, 0.8], 11, ["case", ["==", ["get", "exposed"], true], 3, 1.5]]
-              } });
+        };
+        lyr({ id: "bridges", type: "circle", source: "facilities", minzoom: 10, filter: ["==", ["get", "asset_type"], "bridge"], paint: facility });
+        lyr({ id: "facilities", type: "circle", source: "facilities", filter: ["!=", ["get", "asset_type"], "bridge"], paint: facility });
       }
       if (d.places) {
         src("places", { type: "geojson", data: d.places });
@@ -478,8 +508,10 @@
         });
       });
       if (map.getLayer("r-susceptibility")) { map.setPaintProperty("r-susceptibility", "raster-opacity", st.opacity.susceptibility / 100); }
+      if (map.getLayer("o-susceptibility")) { map.setPaintProperty("o-susceptibility", "raster-opacity", st.opacity.susceptibility / 100); }
       if (map.getLayer("r-runout")) { map.setPaintProperty("r-runout", "raster-opacity", st.opacity.runout / 100); }
-      ["roads", "roads-case"].forEach(function (id) {
+      if (map.getLayer("o-runout")) { map.setPaintProperty("o-runout", "raster-opacity", st.opacity.runout / 100); }
+      ["roads", "roads-case", "paths"].forEach(function (id) {
         if (map.getLayer(id)) { map.setPaintProperty(id, "line-opacity", st.opacity.roads / 100); }
       });
       var ids = ["literal", st.highlight];
@@ -491,7 +523,7 @@
       }
     },
 
-    setHighlight: function (ids) { this.state.highlight = ids || []; this.applyState(); },
+    setHighlight: function (ids) { this.state.highlight = ids || []; this.applyState(); window.UI.status(); },
 
     fitGeo: function (features) {
       if (!this.map || !features.length) { return; }
@@ -530,7 +562,7 @@
     onMapClick: function (e) {
       if (this.drawing) { return; }  // report box drawing owns the clicks
       var map = this.map;
-      var ids = ["facilities", "roads"].filter(function (id) { return map.getLayer(id); });
+      var ids = CLICKABLE.filter(function (id) { return map.getLayer(id); });
       var box = [[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]];
       var hits = ids.length ? map.queryRenderedFeatures(box, { layers: ids }) : [];
       if (hits.length) { this.showPopup(e.lngLat, hits[0].properties); return; }

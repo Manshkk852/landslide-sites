@@ -148,10 +148,6 @@
   "text": "Сарчашмаҳо: объектҳо аз иштирокчиёни OpenStreetMap (ODbL); релеф Copernicus GLO-30; пӯшиши замин ESA WorldCover; модели тарма аз ҳисоби озмоишии ин сомона. Ниг. «Методология».",
   "reviewed": false
  },
- "nav.other": {
-  "text": "Харитаи ярчҳо",
-  "reviewed": false
- },
  "road.title": {
   "text": "Муқоисаи роҳ бо феҳристи тармаҳои IWPHE",
   "reviewed": false
@@ -274,6 +270,10 @@
  },
  "ameth.flowr_use": {
   "text": "Усули ҳисоби паҳншавӣ",
+  "reviewed": false
+ },
+ "road.tab": {
+  "text": "Санҷиши роҳ",
   "reviewed": false
  }
 }

@@ -57,8 +57,10 @@
       var p = this.params();
       var rows = this.filter(window.App.allAssets(), p);
       this.last = { params: p, rows: rows };
+      this.sort = null;
       window.App.setHighlight(rows.map(function (f) { return f.properties.asset_id; }));
       this.render();
+      window.UI.show("table", true);
       if (rows.length) { window.App.fitGeo(rows); }
       if (window.LLM) { window.LLM.refresh(); }
     },
@@ -86,39 +88,59 @@
       return s;
     },
 
+    COLS: [
+      ["col.name", function (a) { return window.Names.asset(a); }],
+      ["col.type", function (a) { return window.App.assetLabel(a.asset_type); }],
+      ["col.district", function (a) { return window.Names.unit(a.adm2); }],
+      ["popup.near", function (a) { return window.Names.nearText(a); }],
+      ["col.class", function (a) { return +a.max_class; }, "num"],
+      ["col.runout", function (a) { return a.in_runout_debris_flow ? t("runout.df") : (a.in_runout_mudflow ? t("runout.mf") : ""); }],
+      ["col.km", function (a) { return a.length_km === undefined || a.length_km === null ? null : +a.length_km; }, "num"]],
+
+    /* Sorts the result itself, so that the CSV has the order of the table. */
+    sortBy: function (i) {
+      var dir = this.sort && this.sort.i === i ? -this.sort.dir : 1, get = this.COLS[i][1];
+      this.sort = { i: i, dir: dir };
+      this.last.rows = this.last.rows.map(function (f) { return { f: f, v: get(f.properties) }; }).sort(function (x, y) {
+        var a = x.v, b = y.v, ea = a === null || a === "", eb = b === null || b === "";
+        if (ea || eb) { return ea - eb; }                                // empty cells stay at the end in both directions
+        return dir * (typeof a === "number" ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true }));
+      }).map(function (x) { return x.f; });
+      this.render();
+      document.querySelectorAll("#resBody th button")[i].focus();
+    },
+
     render: function () {
-      var body = document.getElementById("resBody"), cnt = document.getElementById("resCount"), csv = document.getElementById("csvBtn");
+      var body = document.getElementById("resBody"), cnt = document.getElementById("resCount"), csv = document.getElementById("csvBtn"), self = this;
       var esc = window.App.esc;
-      if (!this.last) {
-        body.innerHTML = '<div class="empty">' + esc(t("results.empty")) + "</div>";
-        cnt.textContent = "";
-        csv.disabled = true;
-        return;
-      }
+      csv.disabled = !this.last || !this.last.rows.length;
+      if (!this.last) { body.innerHTML = '<div class="empty">' + esc(t("results.noquery")) + "</div>"; cnt.textContent = ""; return; }
       var rows = this.last.rows, s = this.stats();
-      cnt.textContent = t("results.count", { n: num(rows.length) });
-      csv.disabled = rows.length === 0;
-      if (!rows.length) { body.innerHTML = '<div class="empty">' + esc(t("results.none")) + "</div>"; return; }
-      var h = '<div class="tablewrap"><table><thead><tr><th>' + esc(t("col.name")) + "</th><th>" + esc(t("col.type")) + "</th><th>" +
-        esc(t("col.district")) + '</th><th class="num">' + esc(t("col.class")) + "</th><th>" + esc(t("col.runout")) + '</th><th class="num">' + esc(t("col.km")) + "</th></tr></thead><tbody>";
+      if (!rows.length) { body.innerHTML = '<div class="empty">' + esc(t("results.none")) + "</div>"; cnt.textContent = t("results.count", { n: 0 }); return; }
+      cnt.textContent = t("results.summary", { n: num(s.count), km: num(s.road_km, 1), kmx: num(s.road_km_exposed, 1) }) +
+        (rows.length > MAX_ROWS ? " " + t("results.truncated", { n: num(MAX_ROWS) }) : "");
+      var h = '<table class="att"><thead><tr>' + this.COLS.map(function (c, i) {
+        var on = self.sort && self.sort.i === i;
+        return '<th class="' + (c[2] || "") + '"' + (on ? ' aria-sort="' + (self.sort.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button">' + esc(t(c[0])) + "</button></th>";
+      }).join("") + "</tr></thead><tbody>";
       rows.slice(0, MAX_ROWS).forEach(function (f, i) {
         var a = f.properties;
-        var ro = a.in_runout_debris_flow ? '<span class="chip df">' + esc(t("runout.df")) + "</span>" :
-                 (a.in_runout_mudflow ? '<span class="chip mf">' + esc(t("runout.mf")) + "</span>" : "");
-        h += '<tr class="row" tabindex="0" data-i="' + i + '"><td>' + esc(window.Names.asset(a)) + "</td><td>" + esc(window.App.assetLabel(a.asset_type)) +
-          "</td><td>" + esc(window.Names.unit(a.adm2)) + '</td><td class="num"><span class="chip c' + a.max_class + '">' + a.max_class + "</span></td><td>" + ro +
-          '</td><td class="num">' + (a.length_km !== undefined && a.length_km !== null ? num(a.length_km, 2) : "") + "</td></tr>";
+        h += '<tr class="row" tabindex="0" data-i="' + i + '">' + self.COLS.map(function (c) {
+          var v = c[1](a), x = v === null ? "" : (typeof v === "number" ? num(v, 2) : esc(v));
+          if (c[0] === "col.class") { x = '<span class="chip c' + v + '">' + v + "</span>"; }
+          if (c[0] === "col.runout" && v) { x = '<span class="chip ' + (a.in_runout_debris_flow ? "df" : "mf") + '">' + x + "</span>"; }
+          return '<td class="' + (c[2] || "") + '">' + x + "</td>";
+        }).join("") + "</tr>";
       });
-      h += "</tbody></table></div>";
-      var note = t("results.summary", { n: num(s.count), km: num(s.road_km, 1), kmx: num(s.road_km_exposed, 1) });
-      if (rows.length > MAX_ROWS) { note += " " + t("results.truncated", { n: num(MAX_ROWS) }); }
-      h += '<div class="note">' + esc(note) + "</div>";
-      body.innerHTML = h;
+      body.innerHTML = h + "</tbody></table>";
+      body.querySelectorAll("th button").forEach(function (b, i) { b.onclick = function () { self.sortBy(i); }; });
       body.querySelectorAll("tr.row").forEach(function (tr) {
         tr.onclick = function () {
           var f = rows[+tr.getAttribute("data-i")];
+          body.querySelectorAll("tr.sel").forEach(function (x) { x.classList.remove("sel"); });
+          tr.classList.add("sel");
+          if (window.UI.phone()) { window.UI.show("table", false); }     // the sheet would cover the asset
           window.App.fitGeo([f]);
-          document.body.classList.remove("show-dock");
           window.App.showPopup(window.Names.anchor(f), f.properties);
         };
         tr.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); tr.onclick(); } };   // without preventDefault the same key press closes the popup

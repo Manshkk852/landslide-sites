@@ -1,6 +1,7 @@
 /* Site configuration. Author: Oliver Fletcher-Burgess.
    No map token is needed: the map uses the shaded-relief image in data/ and place names from OpenStreetMap. */
 window.APP_CONFIG = {
+  site: "avalanche",
   styleOverride: "blank",
   dataBaseUrl: "./data/",
   rasterMode: "image",
