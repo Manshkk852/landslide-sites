@@ -177,9 +177,9 @@
       "source": "Same as susceptibility.plan_curvature_ramp_per_m."
     },
     "min_susceptibility_class": {
-      "value": 3,
+      "value": 4,
       "status": "UNVERIFIED",
-      "source": "Project choice linking the two products. To check: sensitivity of runout extent to this value."
+      "source": "Project choice: the authors' class High or above, the same limit as for an exposed asset. Mudflow reach on the pilot grid with class 3, 4 and 5: 1,676, 1,035 and 106 km2 (run of 23 December 2026). To check: mapped debris-flow fans."
     }
   },
   "runout": {
