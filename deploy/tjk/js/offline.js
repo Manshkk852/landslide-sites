@@ -15,7 +15,7 @@
 
   var Offline = {
     FILES: FILES,
-    MB: 8,                                                               // size of FILES, checked by the test
+    MB: 7,                                                               // size of FILES, checked by the test
 
     supported: function () { return "serviceWorker" in navigator && "caches" in window; },
 

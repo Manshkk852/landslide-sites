@@ -26,10 +26,10 @@ On GitHub open Actions, choose a workflow, press "Run workflow".
 | Workflow | What it renews |
 |---|---|
 | Place names | Settlement names, and Tajik, Russian and English names of roads and facilities, from OpenStreetMap |
-| Pilot data build | All landslide map data |
+| Pilot data build | All landslide map data. The classes come from the published map of Rosi et al. (2023); limits and the exposure rule are in `processing/params.json`, block `published_map` |
 | Avalanche data build | All avalanche map data |
 
-Run "Place names" after either of the other two. The site is published again when the workflow commits its result. The accuracy figures quoted in the texts (`disc.body`, `report.caveat`, `meth.l1`, `meth.l6`) are typed in and must be checked by hand after a landslide data build.
+Run "Place names" after either of the other two. The site is published again when the workflow commits its result. The accuracy figures quoted in the texts (`meth.l1`, `meth.l6`, `meth.m5`) are typed in and must be checked by hand after a landslide data build.
 
 ## 3. Run it on one computer (Windows, PowerShell)
 
