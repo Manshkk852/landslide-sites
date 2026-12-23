@@ -18,25 +18,6 @@
    "release_km2_reaching": 69.8,
    "amin_0.01": {
     "paths_45_74": 170,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 6.0,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 10,
-    "spearman_vs_reference": 0.473,
     "per_km": [
      6,
      7,
@@ -243,25 +224,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 112,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 5.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.58,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 8,
-    "spearman_vs_reference": 0.666,
     "per_km": [
      5,
      6,
@@ -449,25 +411,6 @@
    "release_km2_reaching": 51.7,
    "amin_0.01": {
     "paths_45_74": 171,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 6.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 11,
-    "spearman_vs_reference": 0.495,
     "per_km": [
      6,
      7,
@@ -675,25 +618,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 109,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 5.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.58,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 8,
-    "spearman_vs_reference": 0.634,
     "per_km": [
      5,
      6,
@@ -878,25 +802,6 @@
    "release_km2_reaching": 36.03,
    "amin_0.01": {
     "paths_45_74": 171,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 6.5,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 11,
-    "spearman_vs_reference": 0.562,
     "per_km": [
      6,
      7,
@@ -1104,25 +1009,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 105,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 5.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.5,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 8,
-    "spearman_vs_reference": 0.639,
     "per_km": [
      5,
      6,
@@ -1303,25 +1189,6 @@
    "release_km2_reaching": 65.72,
    "amin_0.01": {
     "paths_45_74": 171,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 6.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 11,
-    "spearman_vs_reference": 0.495,
     "per_km": [
      6,
      7,
@@ -1529,25 +1396,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 111,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 5.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.58,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 8,
-    "spearman_vs_reference": 0.669,
     "per_km": [
      5,
      6,
@@ -1734,25 +1582,6 @@
    "release_km2_reaching": 48.87,
    "amin_0.01": {
     "paths_45_74": 171,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 6.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 11,
-    "spearman_vs_reference": 0.495,
     "per_km": [
      6,
      7,
@@ -1960,25 +1789,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 107,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 5.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.8,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.5,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 8,
-    "spearman_vs_reference": 0.638,
     "per_km": [
      5,
      6,
@@ -2161,25 +1971,6 @@
    "release_km2_reaching": 34.5,
    "amin_0.01": {
     "paths_45_74": 171,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 6.5,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 11,
-    "spearman_vs_reference": 0.562,
     "per_km": [
      6,
      7,
@@ -2387,25 +2178,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 101,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 5.0,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.8,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.42,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 8,
-    "spearman_vs_reference": 0.609,
     "per_km": [
      5,
      5,
@@ -2582,25 +2354,6 @@
    "release_km2_reaching": 58.78,
    "amin_0.01": {
     "paths_45_74": 147,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 7,
-    "spearman_vs_reference": 0.109,
     "per_km": [
      2,
      4,
@@ -2784,25 +2537,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 89,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 2.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.8,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.58,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 6,
-    "spearman_vs_reference": 0.047,
     "per_km": [
      1,
      3,
@@ -2967,25 +2701,6 @@
    "release_km2_reaching": 42.14,
    "amin_0.01": {
     "paths_45_74": 147,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 7,
-    "spearman_vs_reference": 0.109,
     "per_km": [
      2,
      4,
@@ -3169,25 +2884,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 88,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 2.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.58,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 6,
-    "spearman_vs_reference": 0.025,
     "per_km": [
      1,
      3,
@@ -3351,25 +3047,6 @@
    "release_km2_reaching": 28.29,
    "amin_0.01": {
     "paths_45_74": 144,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 7,
-    "spearman_vs_reference": 0.054,
     "per_km": [
      2,
      3,
@@ -3550,25 +3227,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 82,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 2.0,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.5,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 6,
-    "spearman_vs_reference": -0.017,
     "per_km": [
      1,
      2,
@@ -3726,25 +3384,6 @@
    "release_km2_reaching": 55.11,
    "amin_0.01": {
     "paths_45_74": 147,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 7,
-    "spearman_vs_reference": 0.109,
     "per_km": [
      2,
      4,
@@ -3928,25 +3567,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 89,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 2.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.8,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.58,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 6,
-    "spearman_vs_reference": 0.047,
     "per_km": [
      1,
      3,
@@ -4111,25 +3731,6 @@
    "release_km2_reaching": 39.61,
    "amin_0.01": {
     "paths_45_74": 147,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 7,
-    "spearman_vs_reference": 0.109,
     "per_km": [
      2,
      4,
@@ -4313,25 +3914,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 86,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 2.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.5,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 6,
-    "spearman_vs_reference": 0.057,
     "per_km": [
      1,
      3,
@@ -4493,25 +4075,6 @@
    "release_km2_reaching": 26.95,
    "amin_0.01": {
     "paths_45_74": 144,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 6.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 4.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 7,
-    "spearman_vs_reference": 0.054,
     "per_km": [
      2,
      3,
@@ -4692,25 +4255,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 80,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 2.0,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.42,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 6,
-    "spearman_vs_reference": 0.01,
     "per_km": [
      1,
      2,
@@ -4866,25 +4410,6 @@
    "release_km2_reaching": 71.99,
    "amin_0.01": {
     "paths_45_74": 85,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 2.8,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 3,
-    "spearman_vs_reference": -0.293,
     "per_km": [
      1,
      2,
@@ -5006,25 +4531,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 66,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 2.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 3,
-    "spearman_vs_reference": -0.0,
     "per_km": [
      1,
      2,
@@ -5166,25 +4672,6 @@
    "release_km2_reaching": 55.27,
    "amin_0.01": {
     "paths_45_74": 86,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 2.8,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": -0.293,
     "per_km": [
      1,
      2,
@@ -5307,25 +4794,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 67,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 2.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": -0.0,
     "per_km": [
      1,
      2,
@@ -5468,25 +4936,6 @@
    "release_km2_reaching": 40.45,
    "amin_0.01": {
     "paths_45_74": 85,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 2.8,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": -0.293,
     "per_km": [
      1,
      2,
@@ -5608,25 +5057,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 65,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 2.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": -0.0,
     "per_km": [
      1,
      2,
@@ -5767,25 +5197,6 @@
    "release_km2_reaching": 67.81,
    "amin_0.01": {
     "paths_45_74": 87,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.83,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": -0.19,
     "per_km": [
      1,
      2,
@@ -5909,25 +5320,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 71,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": 0.053,
     "per_km": [
      1,
      2,
@@ -6074,25 +5466,6 @@
    "release_km2_reaching": 52.09,
    "amin_0.01": {
     "paths_45_74": 87,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.83,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": -0.19,
     "per_km": [
      1,
      2,
@@ -6216,25 +5589,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 70,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": 0.053,
     "per_km": [
      1,
      2,
@@ -6380,25 +5734,6 @@
    "release_km2_reaching": 38.64,
    "amin_0.01": {
     "paths_45_74": 86,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.2,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.83,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": -0.19,
     "per_km": [
      1,
      2,
@@ -6521,25 +5856,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 69,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.0,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.0,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 4,
-    "spearman_vs_reference": 0.053,
     "per_km": [
      1,
      2,
@@ -6684,25 +6000,6 @@
    "release_km2_reaching": 61.89,
    "amin_0.01": {
     "paths_45_74": 119,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 3.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.184,
     "per_km": [
      2,
      4,
@@ -6858,25 +6155,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 82,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.126,
     "per_km": [
      1,
      1,
@@ -7034,25 +6312,6 @@
    "release_km2_reaching": 46.05,
    "amin_0.01": {
     "paths_45_74": 119,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 3.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.184,
     "per_km": [
      2,
      4,
@@ -7208,25 +6467,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 82,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.126,
     "per_km": [
      1,
      1,
@@ -7384,25 +6624,6 @@
    "release_km2_reaching": 32.17,
    "amin_0.01": {
     "paths_45_74": 119,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 3.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.184,
     "per_km": [
      2,
      4,
@@ -7558,25 +6779,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 81,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.126,
     "per_km": [
      1,
      1,
@@ -7733,25 +6935,6 @@
    "release_km2_reaching": 58.1,
    "amin_0.01": {
     "paths_45_74": 117,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.92,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.216,
     "per_km": [
      2,
      4,
@@ -7905,25 +7088,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 81,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.4,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.1,
     "per_km": [
      1,
      1,
@@ -8080,25 +7244,6 @@
    "release_km2_reaching": 43.2,
    "amin_0.01": {
     "paths_45_74": 117,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.92,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.216,
     "per_km": [
      2,
      4,
@@ -8252,25 +7397,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 81,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.4,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.1,
     "per_km": [
      1,
      1,
@@ -8427,25 +7553,6 @@
    "release_km2_reaching": 30.61,
    "amin_0.01": {
     "paths_45_74": 117,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 3.25,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 4.6,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.92,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.216,
     "per_km": [
      2,
      4,
@@ -8599,25 +7706,6 @@
    },
    "amin_0.05": {
     "paths_45_74": 80,
-    "sections": [
-     {
-      "km": "45-49",
-      "modelled_per_km": 1.75,
-      "reference_per_km": "10-12"
-     },
-     {
-      "km": "57-62",
-      "modelled_per_km": 3.4,
-      "reference_per_km": "6-8"
-     },
-     {
-      "km": "62-74",
-      "modelled_per_km": 2.08,
-      "reference_per_km": "3-4"
-     }
-    ],
-    "paths_km48_1_49_9": 5,
-    "spearman_vs_reference": 0.1,
     "per_km": [
      1,
      1,

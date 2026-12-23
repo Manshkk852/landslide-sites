@@ -23,6 +23,10 @@ for (const d of ["i18n/", "avalanche/i18n/"]) {
     }
   }
 }
+// the avalanche catalogue figures stay out until their authors give permission to publish
+for (const f of ["i18n/en.json", "i18n/ru.json", "i18n/tg.json", "methodology.html", "road.js", "data/road_check.json", "data/manifest.json"]) {
+  ok(!/IWPHE|ИВП ГЭ|reference_p|spearman|inventory\.geojson/.test(rd("avalanche/" + f)), "avalanche/" + f + ": withheld catalogue");
+}
 // every key used in the pages and scripts exists
 const base = js("i18n/en.json"), ava = { ...base, ...js("avalanche/i18n/en.json") };
 // shell.js builds both maps; its road.* keys are only written on the avalanche map

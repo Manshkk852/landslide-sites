@@ -1,16 +1,8 @@
 """
 avalanche_probe.py
-Exploration test: can open terrain data reproduce the known avalanche paths on the
-Dushanbe-Khujand road (M34) in the Varzob gorge, km 45-74?
+Exploration: modelled avalanche paths reaching the Dushanbe-Khujand road (M34) in the Varzob gorge.
 
 Author: Oliver Fletcher-Burgess
-
-Reference figures (IWPHE NAST material received 6 Dec 2026, Pirov A.; not yet published):
-  km 45-49  10-12 avalanche paths per km
-  km 50-56  6-8 paths (text ambiguous: per section or per km)
-  km 57-62  6-8 paths per km, left bank most active
-  km 62-74  3-4 paths per km
-  km 48.1-49.9  six catalogued paths, catchment 0.08-3.41 km2, release tops 1,995-3,420 m
 
 Method (screening only, parameters UNVERIFIED and varied in a sensitivity loop):
   1. Copernicus GLO-30 DEM in UTM 42N, 30 m.
@@ -22,7 +14,7 @@ Method (screening only, parameters UNVERIFIED and varied in a sensitivity loop):
      D'Amboise et al. 2022).
   4. Entry points closer than MERGE_M along the road are merged into one modelled path.
   5. Chainage: kilometre posts from the south portal of the longest OSM tunnel on the M34 inside the
-     box, taken as km 74 (Istiklol tunnel, as stated in the reference text).
+     box (Istiklol tunnel), given the nominal value PORTAL_KM.
   6. Independent check: OSM avalanche galleries (tunnel=avalanche_protector or covered=yes) by km.
 
 Usage: python avalanche_probe.py --raw work-pilot/raw --out ../../exploration/avalanche-varzob
@@ -38,12 +30,7 @@ import numpy as np
 import lstk
 
 BBOX = dict(west=68.55, east=69.05, south=38.70, north=39.25)
-REFERENCE = [  # (km from, km to, paths per km low, high, note)
-    (45, 49, 10, 12, "per km"),
-    (57, 62, 6, 8, "per km"),
-    (62, 74, 3, 4, "per km"),
-]
-REF_TABLE_48_50 = 6  # catalogued paths between km 48.1 and 49.9
+PORTAL_KM = 74.0  # nominal chainage of the tunnel's south portal; only differences from it are used
 
 
 def get(url, dest, timeout=600):
@@ -170,7 +157,7 @@ def main():
     line, portal_s, tun_len, gal, n_road = road_and_galleries(raw)
     if portal_s is None:
         raise RuntimeError("no tunnel on the selected road: chainage cannot be fixed")
-    offset_km = 74.0 - portal_s / 1000.0
+    offset_km = PORTAL_KM - portal_s / 1000.0
     lstk.log(f"road parts {n_road}, merged length {line.length/1000:.1f} km, tunnel {tun_len:.0f} m, km offset {offset_km:.2f}")
 
     filled, order, recv, _ = lstk.hydrology(np.where(np.isnan(dem), np.nan, dem), cs, 1e-4)
@@ -206,19 +193,8 @@ def main():
                     for amin in (0.01, 0.05):
                         paths = np.array([c for c, ar in clusters if ar >= amin])
                         per_km = [int(np.sum((paths >= k) & (paths < k + 1))) for k in range(45, 74)]
-                        ref = [ref_mid(k) for k in range(45, 74)]
-                        sect = []
-                        for a0, b0, lo, hi, _ in REFERENCE:
-                            n = sum(per_km[k - 45] for k in range(a0, b0))
-                            sect.append({"km": f"{a0}-{b0}", "modelled_per_km": round(n / (b0 - a0), 2), "reference_per_km": f"{lo}-{hi}"})
-                        n4850 = int(np.sum((paths >= 48.1) & (paths < 49.9)))
-                        run[f"amin_{amin}"] = {"paths_45_74": int(len(paths)), "sections": sect, "paths_km48_1_49_9": n4850,
-                                               "spearman_vs_reference": spearman([p for p, r in zip(per_km, ref) if r is not None],
-                                                                                 [r for r in ref if r is not None]),
-                                               "per_km": per_km, "path_km": [round(float(k), 3) for k in paths]}
-                        lstk.log(f"band {band_m} elev>={elev_min} slope>={slo_lo} alpha {alpha} Amin {amin}: {len(paths)} paths; " +
-                                 "; ".join(f"{x['km']}: {x['modelled_per_km']}/km (ref {x['reference_per_km']})" for x in sect) +
-                                 f"; km48.1-49.9: {n4850} (ref 6); rho {run[f'amin_{amin}']['spearman_vs_reference']}")
+                        run[f"amin_{amin}"] = {"paths_45_74": int(len(paths)), "per_km": per_km, "path_km": [round(float(k), 3) for k in paths]}
+                        lstk.log(f"band {band_m} elev>={elev_min} slope>={slo_lo} alpha {alpha} Amin {amin}: {len(paths)} paths")
                     exp = np.zeros(29)
                     for k in ekm:
                         if 45 <= k < 74:
@@ -260,21 +236,6 @@ def trace(src, recv, z, roadflat, cs, nc):
                 drop[s] = z0 - z[idx]
                 break
     return entry, L, drop
-
-
-def ref_mid(k):
-    for a, b, lo, hi, _ in REFERENCE:
-        if a <= k < b:
-            return (lo + hi) / 2
-    return None
-
-
-def spearman(x, y):
-    from scipy.stats import spearmanr
-    if len(set(x)) < 2:
-        return None
-    r = spearmanr(x, y)
-    return round(float(r.statistic), 3)
 
 
 def cluster_area(km_sorted, area, gap):

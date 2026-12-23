@@ -1,4 +1,4 @@
-/* road.js: road check card for the avalanche test site (data/road_check.json from avalanche_model.py).
+/* road.js: model results along the M34 for the avalanche test site (data/road_check.json from avalanche_model.py).
    Author: Oliver Fletcher-Burgess */
 (function () {
   "use strict";
@@ -38,20 +38,14 @@
       if (!d) { box.innerHTML = '<div class="empty">' + esc(t(this.failed ? "road.missing" : "road.loading")) + "</div>"; return; }
       var pct = function (v) { return v === null || v === undefined ? t("na") : num(100 * v, 0) + " %"; };
       var h = '<p class="note">' + esc(t("road.intro")) + "</p>";
-      h += '<div class="tablewrap"><table><thead><tr><th>' + esc(t("road.km")) + "</th><th>" + esc(t("road.ref")) + '</th><th class="num">' +
-        esc(t("road.share_large")) + '</th><th class="num">' + esc(t("road.share_any")) + "</th>" +
-        (d.d8_probe ? '<th class="num">' + esc(t("road.d8")) + "</th>" : "") + "</tr></thead><tbody>";
-      d.sections.forEach(function (s, i) {
-        h += "<tr><td>" + esc(s.km) + "</td><td>" + esc(s.reference_paths_per_km) + '</td><td class="num">' + pct(s.share_large) +
-          '</td><td class="num">' + pct(s.share_any) + "</td>" +
-          (d.d8_probe && d.d8_probe.sections[i] ? '<td class="num">' + num(d.d8_probe.sections[i].modelled_per_km, 1) + "</td>" : (d.d8_probe ? "<td></td>" : "")) + "</tr>";
+      h += '<div class="tablewrap"><table><thead><tr><th>' + esc(t("road.km")) + '</th><th class="num">' + esc(t("road.share_large")) + '</th><th class="num">' +
+        esc(t("road.share_any")) + '</th><th class="num">' + esc(t("road.d8")) + "</th></tr></thead><tbody>";
+      d.sections.forEach(function (s) {
+        h += "<tr><td>" + num(s.from_km) + "-" + num(s.to_km) + '</td><td class="num">' + pct(s.share_large) + '</td><td class="num">' + pct(s.share_any) +
+          '</td><td class="num">' + num(s.paths_per_km, 1) + "</td></tr>";
       });
       h += "</tbody></table></div>";
-      h += '<div class="kv" style="margin-top:8px"><span>' + esc(t("road.rho_large")) + "</span><span>" + esc(d.spearman_share_large === null ? t("na") : num(d.spearman_share_large, 2)) +
-        "</span><span>" + esc(t("road.rho_any")) + "</span><span>" + esc(d.spearman_share_any === null ? t("na") : num(d.spearman_share_any, 2)) + "</span>" +
-        (d.d8_probe ? "<span>" + esc(t("road.rho_d8")) + "</span><span>" + esc(num(d.d8_probe.spearman, 2)) + "</span>" : "") + "</div>";
-      if (d.d8_probe) { h += '<p class="note">' + esc(t("road.paths_note")) + "</p>"; }
-      h += '<p class="note">' + esc(t("road.caveat", { off: num(d.km_offset, 2) })) + "</p>";
+      h += '<p class="note">' + esc(t("road.paths_note")) + '</p><p class="note">' + esc(t("road.caveat")) + "</p>";
       box.innerHTML = h;
     }
   };

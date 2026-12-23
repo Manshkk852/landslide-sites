@@ -33,12 +33,11 @@
   <h2 data-i18n="ameth.h_layers">What the layers show</h2>
   <p data-i18n="ameth.layers1"></p>
   <p data-i18n="ameth.layers2"></p>
-  <p data-i18n="ameth.layers3"></p>
   <h2 data-i18n="ameth.h_basis">Basis for the settings</h2>
   <p data-i18n="ameth.basis1"></p>
   <p data-i18n="ameth.basis2"></p>
   <p data-i18n="ameth.basis3"></p>
-  <h2 data-i18n="ameth.h_road">Road check</h2>
+  <h2 data-i18n="ameth.h_road">Model results along the M34 road</h2>
   <div id="roadInfo"></div>
   <h2 data-i18n="ameth.h_limits">Main limitations</h2>
   <ul><li data-i18n="ameth.l1"></li><li data-i18n="ameth.l2"></li><li data-i18n="ameth.l3"></li></ul>
@@ -60,16 +59,14 @@
     var t = function (k, v) { return I18N.t(k, v); };
     document.getElementById("draftBox").style.display = (I18N.unreviewed[I18N.lang] > 0) ? "" : "none";
     window.renderSources(document.getElementById("srcTable"), manifest, [
-      ["IWPHE NAST: Pirov A.; Niyazov J., Vasidov F.", t("ameth.iwphe_use"), t("ameth.iwphe_lic")],
       ["Horton et al. 2013 (Flow-R), doi.org/10.5194/nhess-13-869-2013", t("ameth.flowr_use"), ""]]);
     var el = document.getElementById("roadInfo");
     if (!rc) { el.innerHTML = "<p>" + esc(t("road.missing")) + "</p>"; return; }
     var pct = function (v) { return v === null || v === undefined ? t("na") : Math.round(100 * v) + " %"; };
-    el.innerHTML = "<p>" + esc(t("road.intro")) + "</p><div class=\"scroll-x\"><table><thead><tr><th>" + esc(t("road.km")) + "</th><th>" + esc(t("road.ref")) + "</th><th>" +
-      esc(t("road.share_large")) + "</th><th>" + esc(t("road.share_any")) + "</th></tr></thead><tbody>" +
-      rc.sections.map(function (s) { return "<tr><td>" + esc(s.km) + "</td><td>" + esc(s.reference_paths_per_km) + "</td><td>" + pct(s.share_large) + "</td><td>" + pct(s.share_any) + "</td></tr>"; }).join("") +
-      "</tbody></table></div><p>" + esc(t("road.rho_large")) + ": " + esc(I18N.num(rc.spearman_share_large, 2)) + "; " + esc(t("road.rho_any")) + ": " + esc(I18N.num(rc.spearman_share_any, 2)) +
-      (rc.d8_probe ? "; " + esc(t("road.rho_d8")) + ": " + esc(I18N.num(rc.d8_probe.spearman, 2)) : "") + "</p><p>" + esc(t("road.caveat", { off: I18N.num(rc.km_offset, 2) })) + "</p>";
+    el.innerHTML = "<p>" + esc(t("road.intro")) + "</p><div class=\"scroll-x\"><table><thead><tr><th>" +
+      ["road.km", "road.share_large", "road.share_any", "road.d8"].map(function (k) { return esc(t(k)); }).join("</th><th>") + "</th></tr></thead><tbody>" +
+      rc.sections.map(function (s) { return "<tr><td>" + s.from_km + "-" + s.to_km + "</td><td>" + pct(s.share_large) + "</td><td>" + pct(s.share_any) + "</td><td>" + esc(I18N.num(s.paths_per_km, 1)) + "</td></tr>"; }).join("") +
+      "</tbody></table></div><p>" + esc(t("road.caveat")) + "</p>";
   }
   I18N.init(CFG.defaultLang).then(function () {
     I18N.onChange(render);
