@@ -9,7 +9,8 @@ Author: Oliver Fletcher-Burgess
 Release potential (class.tif). A fuzzy release index (0-1) per cell:
   mu_slope = 1 / (1 + |(slope - 40) / 8|^6)        Cauchy membership, a = 8, b = 3, c = 40
                                                    (Veitinger et al. 2016, NHESS 16:2211, p. 2214)
-  mu_elev  = 0 at 1,500 m rising linearly to 1 at 2,200 m (snow supply proxy, UNVERIFIED)
+  mu_elev  = 0 at 1,500 m rising linearly to 1 at 2,200 m (snow supply proxy; UNVERIFIED,
+             the upper limit follows unpublished local material)
   index    = fuzzy AND of mu_slope and mu_elev (Werners operator, Veitinger et al. 2016, Eqs. 18-19, p. 2218),
              set to 0 under WorldCover tree cover (10), built-up (50) or water (80).
 Roughness and wind shelter (also in Veitinger et al.) are not used: they need a finer DEM and a wind direction.

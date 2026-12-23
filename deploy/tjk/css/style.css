@@ -116,6 +116,7 @@ table{border-collapse:collapse;width:100%;font-size:12.5px}
 th,td{padding:5px 8px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:top}
 th{background:var(--bar);font-weight:600}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+#p-road th,#p-road td{padding:5px 4px;font-size:12px}#p-road th{font-size:11px;padding:5px 3px;overflow-wrap:anywhere;hyphens:auto}
 .tablewrap{overflow:auto;border:1px solid var(--line)}
 .table-pane{display:none;flex-direction:column;height:34%;min-height:150px;border-top:1px solid var(--line);background:#fff;flex:0 0 auto}
 .open-table .table-pane{display:flex}
