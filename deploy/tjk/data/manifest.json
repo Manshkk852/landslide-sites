@@ -132,11 +132,11 @@
    },
    "max_velocity_m_s": 15,
    "min_flow_fraction": 0.0003,
-   "source_cells": 310361,
-   "min_source_class": 3,
+   "source_cells": 188892,
+   "min_source_class": 4,
    "area_km2": {
-    "debris_flow": 1630.6173,
-    "mudflow": 1676.0826
+    "debris_flow": 1007.3448,
+    "mudflow": 1035.2727
    },
    "hazard_types": {
     "debris_flow": {
@@ -156,8 +156,8 @@
    "cells": 11507788,
    "numba": true,
    "seconds": {
-    "terrain_and_hydrology": 5.47,
-    "propagation_two_runs": 1.13
+    "terrain_and_hydrology": 4.62,
+    "propagation_two_runs": 0.63
    }
   },
   "validation": {
