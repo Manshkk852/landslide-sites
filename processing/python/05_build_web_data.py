@@ -118,7 +118,7 @@ def main():
     ap.add_argument("--minzoom", type=int, default=5)
     ap.add_argument("--maxzoom", type=int, default=None)
     ap.add_argument("--slim-roads", action="store_true",
-                    help="web road layer keeps primary/secondary/tertiary roads and all exposed lines only, simplified")
+                    help="web road layer keeps primary/secondary/tertiary roads and all lines that are exposed or in class 4 or 5, simplified")
     ap.add_argument("--slim-tolerance-m", type=float, default=15.0)
     args = ap.parse_args()
     cfg = lstk.load_config(args.config)
@@ -160,7 +160,7 @@ def main():
             fc = json.loads((work / src_name).read_text(encoding="utf-8"))
             keep = [f for f in fc["features"]
                     if not (f["properties"].get("asset_type") == "road" and f["properties"].get("road_group") == "other"
-                            and not f["properties"].get("exposed"))]
+                            and not f["properties"].get("exposed") and f["properties"].get("max_class", 0) < 4)]
             geoms = gpd.GeoSeries([shape(f["geometry"]) for f in keep], crs=4326).to_crs(3857).simplify(args.slim_tolerance_m).to_crs(4326)
             kept = []
             for f, g in zip(keep, geoms):

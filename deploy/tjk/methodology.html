@@ -33,7 +33,7 @@
 
   <h2 data-i18n="meth.h_layers">What the layers show</h2>
   <ul>
-    <li data-i18n="meth.layer_sus">Source-area susceptibility (5 classes): a relative index of how favourable the terrain, land cover, soil, rainfall climate and seismic setting are for slope failure. Class breaks are quantiles of the processed area, so a class is relative to that area.</li>
+    <li data-i18n="meth.layer_sus">Landslide susceptibility (5 classes): how strongly the terrain, soil, rock, rainfall, earthquakes, rivers and roads of a place resemble those of mapped landslides, from the published map of Central Asia by Rosi et al. (2023). The class limits are the same for all of Central Asia, so classes can be compared between regions.</li>
     <li data-i18n="meth.layer_run">Runout zones: cells that a debris flow (travel angle 11 degrees) or a mudflow (travel angle 7 degrees) starting from a source cell can reach, computed by routing flow downslope on the elevation model until an energy limit is reached.</li>
     <li data-i18n="meth.layer_exp">Exposure: for each road, bridge, hospital, clinic, school and energy asset, the highest susceptibility class it touches and whether it lies in a runout zone. District summaries add population and building counts.</li>
   </ul>
@@ -41,10 +41,10 @@
   <h2 data-i18n="meth.h_method">Method in brief</h2>
   <ol>
     <li data-i18n="meth.m1"></li>
-    <li data-i18n="meth.m2">Each factor is scored from 0 to 1. The index is the weighted sum of the scores multiplied by a slope term that rises from 0 at 10 degrees to 1 at 30 degrees.</li>
-    <li data-i18n="meth.m3">Debris-flow source cells need a slope of at least 15 degrees, an upslope area of at least 0.01 km2, a slope above a slope-area curve, concave plan curvature and susceptibility class 3 or higher.</li>
+    <li data-i18n="meth.m2">The landslide classes come from the map of Rosi et al. (2023), a random forest trained on mapped landslides, with values from 0 to 1. The class limits are the authors' (Table 3): 0.25, 0.35, 0.45 and 0.6. Their two lowest classes are joined as class 1. The published cells of about 70 to 90 m are drawn on the 30 m grid without smoothing.</li>
+    <li data-i18n="meth.m3">Debris-flow source cells need a slope of at least 15 degrees, an upslope area of at least 0.01 km2, a slope above a slope-area curve, concave plan curvature and susceptibility class 4 or higher.</li>
     <li data-i18n="meth.m4">Flow from source cells is routed with a multiple-flow-direction rule. Travel stops where the energy line with the chosen travel angle meets the ground; velocity is capped at 15 m/s.</li>
-    <li data-i18n="meth.m5">Assets are overlaid on the two hazard grids. An asset counts as exposed when its highest class is 4 or 5 or when it lies in a runout zone.</li>
+    <li data-i18n="meth.m5">Assets are overlaid on the two hazard grids. An asset counts as exposed when its highest class is 5 or when it lies in a runout zone. Class 4 is not enough, because 98 % of the land within 2 km of a road is class 4 or 5.</li>
   </ol>
   <p data-i18n="meth.params_note"></p>
 
@@ -58,7 +58,7 @@
   <h2 data-i18n="meth.h_limits">Main limitations</h2>
   <ul>
     <li data-i18n="meth.l1"></li>
-    <li data-i18n="meth.l2">Global rainfall and soil data are coarse and weak in high mountains. Snowmelt, permafrost thaw and glacial lake outbursts, which trigger many debris flows in the Pamir, are not modelled.</li>
+    <li data-i18n="meth.l2">Snowmelt, permafrost thaw and glacial lake outbursts, which trigger many debris flows in the Pamir, are not modelled.</li>
     <li data-i18n="meth.l3">The 30 m and 90 m elevation models do not resolve channels, bridges, embankments or protective works, so runout zones are indicative.</li>
     <li data-i18n="meth.l4">OpenStreetMap is incomplete in rural Tajikistan. An asset missing from the map can still be exposed.</li>
     <li data-i18n="meth.l6"></li>
@@ -81,16 +81,18 @@
     var el = document.getElementById("buildInfo");
     window.renderSources(document.getElementById("srcTable"), manifest);
     if (!manifest) { el.innerHTML = "<p>" + esc(t("meth.build_none")) + "</p>"; return; }
-    var s = (manifest.meta || {}).susceptibility || {}, r = (manifest.meta || {}).runout || {}, v = ((manifest.meta || {}).validation || {}).inventory;
+    var s = (manifest.meta || {}).susceptibility || {}, r = (manifest.meta || {}).runout || {}, v = ((manifest.meta || {}).validation || {}).inventory,
+      b = ((manifest.meta || {}).validation || {}).road_bias;
     var rows = [
       [t("meth.b_name"), manifest.name], [t("meth.b_date"), manifest.generated],
       [t("meth.b_synth"), manifest.synthetic ? t("yes") : t("no")],
       [t("meth.b_cell"), s.cell_size_m ? s.cell_size_m + " " + t("unit.m") : ""],
-      [t("meth.b_factors"), s.factors_used ? Object.keys(s.factors_used).map(function (k) { return k + " " + (Math.round(s.factors_used[k] * 100) / 100); }).join(", ") : ""],
-      [t("meth.b_missing"), s.factors_missing && s.factors_missing.length ? s.factors_missing.join(", ") : t("meth.b_nonemissing")],
+      [t("meth.b_map"), s.published_map || ""], [t("meth.b_limits"), (s.class_limits || []).map(function (x) { return I18N.num(x, 2); }).join(" / ")],
       [t("meth.b_routing"), r.routing ? r.routing + ", " + JSON.stringify(r.travel_angle_deg) + ", vmax " + r.max_velocity_m_s + " m/s" : ""],
       [t("meth.b_auc"), v ? (v.auc !== null && v.auc !== undefined ? v.auc + " [" + v.auc_ci95.join(", ") + "], n = " + v.points_on_grid : t("meth.b_auc_na", { n: v.points_on_grid })) : t("meth.b_auc_none")]
-    ];
+    ].concat(!b ? [] : [
+      [t("meth.b_dist"), b.distance_auc + " [" + b.distance_auc_ci95.join(", ") + "]"], [t("meth.b_match"), b.matched_auc + " [" + b.matched_auc_ci95.join(", ") + "]"]
+    ]);
     el.innerHTML = "<table><tbody>" + rows.map(function (x) { return "<tr><th>" + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>" +
       (manifest.synthetic ? '<p><b>' + esc(t("banner.synthetic")) + "</b></p>" : "");
   }

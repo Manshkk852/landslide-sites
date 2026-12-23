@@ -70,7 +70,7 @@
         field("q-region", "query.region", '<select id="q-region"></select>') +
         field("q-asset", "query.asset", '<select id="q-asset">' + ["all", "road", "motor", "bridge", "hospital", "clinic", "school", "energy"].map(function (k) { return opt(k, "asset." + k); }).join("") + "</select>") +
         field("q-hazard", "query.hazard", '<select id="q-hazard">' + ["any", "susceptibility", "debris_flow", "mudflow"].map(function (k) { return opt(k, "hazard." + k); }).join("") + "</select>") +
-        field("q-class", "query.minclass", '<select id="q-class">' + [1, 2, 3, 4, 5].map(function (k) { return opt(k, "class." + k, k === 4); }).join("") + "</select>") +
+        field("q-class", "query.minclass", '<select id="q-class">' + [1, 2, 3, 4, 5].map(function (k) { return opt(k, "class." + k, k === (S === "avalanche" ? 4 : 5)); }).join("") + "</select>") +
         '<div class="btnrow"><button class="btn" type="submit" id="runQuery" data-i18n="query.run"></button><button class="btn ghost" type="button" id="resetQuery" data-i18n="query.reset"></button></div></form>' +
         '<p class="note" data-i18n="results.empty"></p>' +
         '<div id="llmCard" style="display:none"><h2 data-i18n="llm.title"></h2>' +
