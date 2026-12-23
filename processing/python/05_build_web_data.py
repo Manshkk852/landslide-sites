@@ -212,7 +212,7 @@ def main():
                          "lahar": {"enabled": False, "reason": "No Holocene volcano is listed for Tajikistan by the Smithsonian Global Volcanism Program."}},
         "class_colors": CLASS_COLORS, "runout_colors": {"mudflow": RUNOUT_COLORS[1], "debris_flow": RUNOUT_COLORS[2]},
         "layers": layers, "vectors": vectors, "summary": "summary.json",
-        "exposed_min_class": P["exposure"]["exposed_min_class"]["value"],
+        "exposed_min_class": cfg.get("exposed_min_class") or P["exposure"]["exposed_min_class"]["value"],
         "meta": {"susceptibility": meta("susceptibility_meta.json"), "runout": meta("runout_meta.json"),
                  "validation": meta("validation.json")},
     }

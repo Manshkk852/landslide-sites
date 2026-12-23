@@ -68,6 +68,9 @@ jobs:
       - name: Validation
         run: python 04_validate.py --config work-pilot/pilot.yaml --radius-m 60
 
+      - name: Score explained by closeness to roads
+        run: python 04b_road_bias.py --config work-pilot/pilot.yaml
+
       - name: Web data
         run: python 05_build_web_data.py --config work-pilot/pilot.yaml --slim-roads
 

@@ -140,7 +140,7 @@ def main():
     args = ap.parse_args()
     cfg = lstk.load_config(args.config)
     P = lstk.load_params()
-    exposed_min = P["exposure"]["exposed_min_class"]["value"]
+    exposed_min = cfg.get("exposed_min_class") or P["exposure"]["exposed_min_class"]["value"]
     radius = P["exposure"]["point_search_cells"]["value"]
     work = Path(lstk.cpath(cfg, cfg["work_dir"]))
     ex = cfg.get("exposure") or {}

@@ -149,6 +149,11 @@
       ],
       "status": "CITED",
       "source": "Rosi et al. (2023), NHESS 23:2229-2250, Table 3 p. 2241: null 0-0.05, very low 0.05-0.25, low 0.25-0.35, medium 0.35-0.45, high 0.45-0.6, very high 0.6-1. Null and very low are joined as class 1."
+    },
+    "exposed_min_class": {
+      "value": 5,
+      "status": "UNVERIFIED",
+      "source": "Project choice. Distance to roads is a predictor of the published map, so nearly all land close to a road is class 4 or 5 (04b_road_bias.py); a limit of 4 would mark almost every asset."
     }
   },
   "debris_flow_sources": {

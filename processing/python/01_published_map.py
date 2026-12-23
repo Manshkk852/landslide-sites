@@ -43,7 +43,8 @@ def main():
     from calib_s0 import sfrarr_map
 
     cfg = lstk.load_config(a.config)
-    limits = lstk.load_params()["published_map"]["class_limits"]["value"]
+    P = lstk.load_params()["published_map"]
+    limits = P["class_limits"]["value"]
     work = Path(lstk.cpath(cfg, cfg["work_dir"]))
     work.mkdir(parents=True, exist_ok=True)
     dem, prof = lstk.read_grid(lstk.cpath(cfg, cfg["inputs"]["dem"]))
@@ -68,6 +69,10 @@ def main():
         "published_map": "Rosi et al. 2023, doi.org/10.5194/nhess-23-2229-2023", "raster": Path(name).name,
         "class_limits": limits, "cell_size_m": lstk.cell_size(prof), "crs": str(prof["crs"]),
         "covered_share": round(share, 4), "class_cell_counts": counts}, indent=2), encoding="utf-8")
+    import yaml
+    y = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
+    y["exposed_min_class"] = P["exposed_min_class"]["value"]          # read by 03_exposure.py and 05_build_web_data.py
+    Path(a.config).write_text(yaml.safe_dump(y, sort_keys=False), encoding="utf-8")
     sp = Path(a.sources)
     src = {"susceptibility_map": {
         "ok": True, "name": "Central Asia landslide susceptibility map (Rosi et al. 2023; World Bank 0064175)", "licence": "CC BY 4.0",
