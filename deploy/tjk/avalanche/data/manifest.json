@@ -34,8 +34,8 @@
   "#bd0026"
  ],
  "runout_colors": {
-  "mudflow": "#b3a2d8",
-  "debris_flow": "#6a3d9a"
+  "mudflow": "#9ecae1",
+  "debris_flow": "#08519c"
  },
  "avalanche_colors": {
   "minor": "#9ecae1",
@@ -222,6 +222,21 @@
     "deposits_in_any_path": 0.891,
     "other_land_in_main_paths": 0.033,
     "other_land_in_any_path": 0.184,
+    "release_steps_km2": [
+     0.003,
+     0.01,
+     0.03,
+     0.1,
+     0.3
+    ],
+    "share_with_deposits": [
+     0.0026,
+     0.0442,
+     0.1062,
+     0.1879,
+     0.2783,
+     0.2459
+    ],
     "deposit_km2": 30.6,
     "compared_km2": 1207.1
    },
