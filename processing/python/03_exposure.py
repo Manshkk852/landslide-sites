@@ -349,7 +349,7 @@ def main():
             S[i]["buildings"] = {"total": int(tot[i]), "exposed": int(exp[i]), "in_runout": int(rin[i])}
         lstk.log(f"buildings: {int(ok.sum())} footprints sampled")
 
-    # ---- population: hazard grids are resampled to the population grid with a MAX rule
+    # ---- population: people of a 100 m cell are counted by the share of its land in each class or zone
     pp = lstk.cpath(cfg, ex.get("population"))
     if pp:
         with rasterio.open(pp) as src:
@@ -361,25 +361,34 @@ def main():
             pop[~np.isfinite(pop) | (pop < 0)] = 0
             pT, pcrs = src.window_transform(win), src.crs
 
-        def to_pop(a, how):
-            out = np.zeros(pop.shape, a.dtype)
-            reproject(a, out, src_transform=T, src_crs=crs, dst_transform=pT, dst_crs=pcrs,
-                      resampling=how, src_nodata=0, dst_nodata=0)
+        def share(mask):
+            """Part of each population cell that the mask covers. The people of a cell are spread evenly over its land."""
+            out = np.zeros(pop.shape, np.float32)
+            reproject(mask.astype(np.float32), out, src_transform=T, src_crs=crs, dst_transform=pT, dst_crs=pcrs,
+                      resampling=Resampling.average)
             return out
-        pc, pr, pz = to_pop(cls, Resampling.max), to_pop(run, Resampling.max), to_pop(zone, Resampling.nearest)
-        pa = to_pop(ava, Resampling.max) if ava is not None else None
-        ok = (pc > 0) & (pz > 0)
+        pz = np.zeros(pop.shape, zone.dtype)
+        reproject(zone, pz, src_transform=T, src_crs=crs, dst_transform=pT, dst_crs=pcrs, resampling=Resampling.nearest)
+        land = share(cls > 0)
+        ok = (land > 0) & (pz > 0)
+        per = np.where(ok, pop / np.maximum(land, 1e-6), 0.0)      # people per unit of mapped land in the cell
+        layers = {("by_class", str(c)): cls == c for c in range(1, 6)}
+        layers.update({("exposed",): (cls >= exposed_min) | ((run >= run_min) & (cls > 0)), ("runout_debris_flow",): (run == 2) & (cls > 0),
+                       ("runout_mudflow",): (run >= 1) & (cls > 0)})
+        if ava is not None:
+            layers[("avalanche",)] = (ava == 2) & (cls > 0)
+        for key, mask in layers.items():
+            people = np.bincount(pz.ravel(), weights=(per * share(mask) * ok).ravel(), minlength=nz)
+            for i in range(1, nz):
+                if key[0] == "avalanche":
+                    S[i]["avalanche"]["population"] = float(people[i])
+                elif key[0] == "by_class":
+                    S[i]["population"]["by_class"][key[1]] = float(people[i])
+                else:
+                    S[i]["population"][key[0]] = float(people[i])
+        total = np.bincount(pz.ravel(), weights=(pop * ok).ravel(), minlength=nz)
         for i in range(1, nz):
-            m = ok & (pz == i)
-            d = S[i]["population"]
-            d["total"] = float(pop[m].sum())
-            for c in range(1, 6):
-                d["by_class"][str(c)] = float(pop[m & (pc == c)].sum())
-            d["exposed"] = float(pop[m & ((pc >= exposed_min) | (pr >= run_min))].sum())
-            d["runout_debris_flow"] = float(pop[m & (pr == 2)].sum())
-            d["runout_mudflow"] = float(pop[m & (pr >= 1)].sum())
-            if pa is not None:
-                S[i]["avalanche"]["population"] = float(pop[m & (pa == 2)].sum())
+            S[i]["population"]["total"] = float(total[i])
         lstk.log(f"population: {pop[ok].sum():,.0f} people on the processed area")
 
     # ---- round, aggregate to ADM1, write

@@ -21,6 +21,9 @@ single avalanches after a storm (6 % found); the late-spring method sees only la
 Output (GeoTIFF, 20 m, UTM 42N): band 1 years with a deposit, band 2 years in which the cell was seen below the snow line
 on at least two dates.
 
+The two files in calibration/deposits were made with the first version of this script. A new run for Varzob on 24 December
+2026 gave the same value in 98 % of the cells and 4 % less area with deposits in 3 or more years.
+
 Usage: python satellite_deposits.py --box 68.55,38.70,69.05,39.25 --tiles 42SVH,42SVJ,42SWH,42SWJ --out varzob.tif --cache work-s2
        python satellite_deposits.py --box 71.0,37.0,72.0,38.0 --tiles 42SXG,42SYG,42SXH,42SYH --out khorog.tif --cache work-s2k
 Runs for 10 to 25 minutes; images are read from the public Sentinel-2 archive on AWS (Copernicus data).

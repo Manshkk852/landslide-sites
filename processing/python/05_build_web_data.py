@@ -130,7 +130,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     sus_colors = {c: (CLASS_COLORS[c - 1], 0 if c == 1 else 255) for c in range(1, 6)}
-    run_colors = {c: (RUNOUT_COLORS[c], 255) for c in (1, 2)}
+    ava_site = (meta_path := work / "susceptibility_meta.json").exists() and json.loads(meta_path.read_text(encoding="utf-8")).get("hazard") == "snow_avalanche"
+    flow_colors = AVALANCHE_COLORS if ava_site else RUNOUT_COLORS      # on the avalanche map the paths are the runout layer
+    run_colors = {c: (flow_colors[c], 255) for c in (1, 2)}
     layers = []
     todo = [("susceptibility", "class.tif", sus_colors, "landslide"), ("runout", "runout.tif", run_colors, "debris_flow;mudflow")]
     for lid, fname, colors, hz in (("published", "published_class.tif", sus_colors, "landslide"),
@@ -218,7 +220,7 @@ def main():
         "hazard_types": {"landslide": {"enabled": True}, "debris_flow": {"enabled": True},
                          "mudflow": {"enabled": True},
                          "lahar": {"enabled": False, "reason": "No Holocene volcano is listed for Tajikistan by the Smithsonian Global Volcanism Program."}},
-        "class_colors": CLASS_COLORS, "runout_colors": {"mudflow": RUNOUT_COLORS[1], "debris_flow": RUNOUT_COLORS[2]},
+        "class_colors": CLASS_COLORS, "runout_colors": {"mudflow": flow_colors[1], "debris_flow": flow_colors[2]},
         "avalanche_colors": {"minor": AVALANCHE_COLORS[1], "main": AVALANCHE_COLORS[2]},
         "deposit_colors": {"some": DEPOSIT_COLORS[1], "often": DEPOSIT_COLORS[2]},
         "layers": layers, "vectors": vectors, "summary": "summary.json",
