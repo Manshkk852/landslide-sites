@@ -478,7 +478,7 @@
  "meth.t3_l": "Distance to a road alone",
  "meth.t3_i": "For comparison. Landslides near roads are mapped more often.",
  "meth.t4_l": "Debris-flow zones",
- "meth.t4_t": "Deposits of Barsem (July 2015) and Dasht (August 2002)",
+ "meth.t4_t": "Deposits of Barsem (July 2015) and Dasht (August 2002), outlined by the project on a satellite image",
  "meth.t4_r": "The main zone covers {a} % and {b} % of the two deposits, both zones together {c} % and {d} %.",
  "meth.t4_i": "No. The settings were chosen on these two events.",
  "meth.t5_l": "Avalanche paths, Khorog map",
