@@ -22,6 +22,9 @@ import hazard_paths as hp
 import lstk
 
 
+RELEASE_STEPS_KM2 = (0.003, 0.01, 0.03, 0.1, 0.3)
+
+
 def deposits_on_grid(path, prof, shape):
     """Bands of the deposit file on the map grid: years with a deposit, years in which one could have been seen."""
     import rasterio
@@ -72,10 +75,14 @@ def paths_check(m, code, dem, slope, landcover, years, seen, seed=1, n_boot=60):
     lo, hi = np.nanquantile(np.array(boot), [0.025, 0.975], axis=0)
     c = code.ravel()
     cell = 0.0009
+    step = np.digitize(m[dom], RELEASE_STEPS_KM2)                  # how often deposits lie below more and more release area
+    n = np.bincount(step, minlength=len(RELEASE_STEPS_KM2) + 1)
+    often = np.bincount(step, weights=years[dom] >= 3, minlength=n.size) / np.maximum(n, 1)
     return {"auc": round(float(roc_auc_score(y, s)), 3), "auc_ci95": [round(float(lo[0]), 3), round(float(hi[0]), 3)],
             "auc_same_height": round(float(same_height(allx)), 3), "auc_same_height_ci95": [round(float(lo[1]), 3), round(float(hi[1]), 3)],
             "deposits_in_main_paths": round(float((c[pos] == 2).mean()), 3), "deposits_in_any_path": round(float((c[pos] >= 1).mean()), 3),
             "other_land_in_main_paths": round(float((c[neg] == 2).mean()), 3), "other_land_in_any_path": round(float((c[neg] >= 1).mean()), 3),
+            "release_steps_km2": list(RELEASE_STEPS_KM2), "share_with_deposits": [round(float(v), 4) for v in often],
             "deposit_km2": round(float((dom & (years >= 3)).sum() * cell), 1), "compared_km2": round(float(dom.sum() * cell), 1)}
 
 
