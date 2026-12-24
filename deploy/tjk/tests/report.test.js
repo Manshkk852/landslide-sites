@@ -10,10 +10,10 @@ const road = (id, cls, km, coords) => ({ type: "Feature", geometry: { type: "Lin
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
 // level rule
-ok(R.level({ max_class: 1, in_runout_debris_flow: true }) === 4, "debris-flow runout -> 4");
+ok(R.level({ max_class: 1, in_runout_debris_flow: true }) === 4, "main debris-flow zone -> 4");
 ok(R.level({ max_class: 5 }) === 4, "class 5 -> 4");
 ok(R.level({ max_class: 4 }) === 3, "class 4 -> 3");
-ok(R.level({ max_class: 2, in_runout_mudflow: true }) === 3, "mudflow only -> 3");
+ok(R.level({ max_class: 2, in_runout_mudflow: true }) === 2 && R.level({ max_class: 4, in_runout_mudflow: true }) === 3, "other zone only -> 2, class 4 stays 3");
 ok(R.level({ max_class: 3 }) === 2, "class 3 -> 2");
 ok(R.level({ max_class: 2 }) === 1 && R.level({ max_class: 0 }) === 1, "class 0-2 -> 1");
 
@@ -26,10 +26,10 @@ ok(R.inArea(F[4], { kind: "bbox", bbox: [71.15, 37.15, 71.3, 37.3] }), "road wit
 ok(!R.inArea(F[5], { kind: "bbox", bbox: [71, 37, 72, 38] }), "road outside box");
 ok(F.filter(f => R.inArea(f, { kind: "all" })).length === 6, "all");
 
-// summary: schools levels 2,3,1 -> one each; roads km 2.5 at level 3, 1.5 at level 1
+// summary: schools levels 2,2,1 (class 3; other zone only; none); roads km 2.5 at level 3, 1.5 at level 1
 const s = R.summarise(F);
 ok(s.total === 6, "total 6");
-ok(s.types.school.n === 3 && s.types.school.byLevel[1] === 1 && s.types.school.byLevel[2] === 1 && s.types.school.byLevel[3] === 1, "school matrix");
+ok(s.types.school.n === 3 && s.types.school.byLevel[1] === 1 && s.types.school.byLevel[2] === 2 && s.types.school.byLevel[3] === 0, "school matrix");
 ok(Math.abs(s.types.road.km - 4.0) < 1e-9 && s.types.road.kmByLevel[3] === 2.5 && s.types.road.kmByLevel[1] === 1.5, "road km by level");
 const sumLv = [1, 2, 3, 4].reduce((a, l) => a + s.types.school.byLevel[l], 0);
 ok(sumLv === s.types.school.n, "levels sum to count");

@@ -39,10 +39,9 @@
       var pct = function (v) { return v === null || v === undefined ? t("na") : num(100 * v, 0) + " %"; };
       var h = '<p class="note">' + esc(t("road.intro")) + "</p>";
       h += '<div class="tablewrap"><table><thead><tr><th>' + esc(t("road.km")) + '</th><th class="num">' + esc(t("road.share_large")) + '</th><th class="num">' +
-        esc(t("road.share_any")) + '</th><th class="num">' + esc(t("road.d8")) + "</th></tr></thead><tbody>";
+        esc(t("road.share_any")) + "</th></tr></thead><tbody>";
       d.sections.forEach(function (s) {
-        h += "<tr><td>" + num(s.from_km) + "-" + num(s.to_km) + '</td><td class="num">' + pct(s.share_large) + '</td><td class="num">' + pct(s.share_any) +
-          '</td><td class="num">' + num(s.paths_per_km, 1) + "</td></tr>";
+        h += "<tr><td>" + num(s.from_km) + "-" + num(s.to_km) + '</td><td class="num">' + pct(s.share_large) + '</td><td class="num">' + pct(s.share_any) + "</td></tr>";
       });
       h += "</tbody></table></div>";
       h += '<p class="note">' + esc(t("road.paths_note")) + '</p><p class="note">' + esc(t("road.caveat")) + "</p>";

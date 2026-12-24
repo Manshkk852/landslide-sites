@@ -17,12 +17,14 @@
       document.getElementById("resetQuery").onclick = function () { self.reset(); };
       document.getElementById("csvBtn").onclick = function () { self.downloadCsv(); };
       document.getElementById("q-hazard").onchange = function () { self.syncForm(); };
+      // the avalanche map has its paths in the runout column
+      if (!window.App.raster("avalanche")) { this.COLS = this.COLS.filter(function (c) { return c[0] !== "col.avalanche"; }); }
       this.syncForm();
     },
 
     syncForm: function () {
       var hz = document.getElementById("q-hazard").value;
-      document.getElementById("q-class").disabled = (hz === "debris_flow" || hz === "mudflow");
+      document.getElementById("q-class").disabled = hz !== "any" && hz !== "susceptibility";
     },
 
     params: function () {
@@ -46,7 +48,9 @@
         if (p.hazard === "susceptibility") { return a.max_class >= p.minClass; }
         if (p.hazard === "debris_flow") { return a.in_runout_debris_flow === true; }
         if (p.hazard === "mudflow") { return a.in_runout_mudflow === true; }
-        return a.max_class >= p.minClass || a.in_runout_mudflow === true;      // "any"
+        if (p.hazard === "avalanche") { return a.avalanche_code === 2; }
+        if (p.hazard === "avalanche_any") { return a.avalanche_code >= 1; }
+        return a.max_class >= p.minClass || a.runout_code >= 2;                // "any": the same rule as "exposed"
       }).sort(function (x, y) {
         var a = x.properties, b = y.properties;
         return (b.max_class - a.max_class) || (b.runout_code - a.runout_code) || String(a.name).localeCompare(String(b.name));
@@ -94,7 +98,8 @@
       ["col.district", function (a) { return window.Names.unit(a.adm2); }],
       ["popup.near", function (a) { return window.Names.nearText(a); }],
       ["col.class", function (a) { return +a.max_class; }, "num"],
-      ["col.runout", function (a) { return a.in_runout_debris_flow ? t("runout.df") : (a.in_runout_mudflow ? t("runout.mf") : ""); }],
+      ["col.runout", function (a) { return window.App.zoneText("runout", a.runout_code); }],
+      ["col.avalanche", function (a) { return window.App.zoneText("avalanche", a.avalanche_code); }],
       ["col.km", function (a) { return a.length_km === undefined || a.length_km === null ? null : +a.length_km; }, "num"]],
 
     /* Sorts the result itself, so that the CSV has the order of the table. */
@@ -128,7 +133,8 @@
         h += '<tr class="row" tabindex="0" data-i="' + i + '">' + self.COLS.map(function (c) {
           var v = c[1](a), x = v === null ? "" : (typeof v === "number" ? num(v, 2) : esc(v));
           if (c[0] === "col.class") { x = '<span class="chip c' + v + '">' + v + "</span>"; }
-          if (c[0] === "col.runout" && v) { x = '<span class="chip ' + (a.in_runout_debris_flow ? "df" : "mf") + '">' + x + "</span>"; }
+          if (c[0] === "col.runout") { x = window.App.zoneChip("runout", a.runout_code); }
+          if (c[0] === "col.avalanche") { x = window.App.zoneChip("avalanche", a.avalanche_code); }
           return '<td class="' + (c[2] || "") + '">' + x + "</td>";
         }).join("") + "</tr>";
       });
@@ -149,8 +155,8 @@
 
     csv: function () {
       var cols = ["asset_id", "label", "asset_type", "subtype", "name", "adm1", "adm2", "near_place", "near_km", "max_class", "runout_code",
-                  "in_runout_debris_flow", "in_runout_mudflow", "exposed", "length_km",
-                  "length_km_exposed", "length_km_runout", "capacity_mw", "source", "lon", "lat"];
+                  "in_runout_debris_flow", "in_runout_mudflow", "avalanche_code", "exposed", "length_km",
+                  "length_km_exposed", "length_km_runout", "length_km_avalanche", "capacity_mw", "source", "lon", "lat"];
       return window.Files.toCsv(cols, (this.last ? this.last.rows : []).map(function (f) {
         var a = Object.assign({}, f.properties), c = window.Names.anchor(f), n = window.Names.near[a.asset_id];
         a.label = window.Names.asset(a); a.lon = c[0]; a.lat = c[1];

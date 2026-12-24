@@ -2,10 +2,11 @@
    Author: Oliver Fletcher-Burgess
 
    Exposure level at each asset (fixed rule, shown in every report):
-     4 Very high  inside a debris-flow runout zone, or susceptibility class 5
-     3 High       susceptibility class 4, or inside a mudflow runout zone only
-     2 Moderate   susceptibility class 3
-     1 Low        class 1 or 2 and outside runout zones
+     4 Very high  inside a main debris-flow zone (main avalanche path on the avalanche map), or class 5
+     3 High       class 4
+     2 Moderate   class 3, or inside another debris-flow zone or avalanche path only
+     1 Low        class 1 or 2 and outside all zones
+   Levels 3 and 4 together are the assets that the maps call exposed.
    The level describes the hazard at the asset location. It is not a probability.
 
    Optional valuation (blank by default; nothing is assumed):
@@ -40,8 +41,8 @@
     level: function (p) {
       var c = +p.max_class || 0;
       if (p.in_runout_debris_flow === true || c >= 5) { return 4; }
-      if (c === 4 || p.in_runout_mudflow === true) { return 3; }
-      if (c === 3) { return 2; }
+      if (c === 4) { return 3; }
+      if (c === 3 || p.in_runout_mudflow === true) { return 2; }
       return 1;
     },
 
@@ -303,6 +304,14 @@
       });
       h += "</tbody></table></div>";
       h += '<p class="note">' + esc(t("report.road_note") + (document.getElementById("r-nopaths").checked ? " " + t("report.nopaths_note") : "")) + "</p>";
+      var ava = feats.filter(function (f) { return f.properties.avalanche_code === 2; });
+      if (window.App.raster("avalanche")) {                              // a separate hazard: not part of the levels above
+        var av = this.summarise(ava);
+        h += "<h3>" + esc(t("report.ava_h")) + '</h3><div class="rp-x"><table class="rp-t"><tbody>' + TYPES.filter(function (k) { return s.types[k].n; }).map(function (k) {
+          return "<tr><td>" + esc(window.App.assetLabel(k)) + (k === "road" ? " (" + esc(t("report.km")) + ")" : "") + '</td><td class="num">' +
+            (k === "road" ? num(ava.reduce(function (x, f) { return x + (+f.properties.length_km_avalanche || 0); }, 0), 1) : num(av.types[k].n)) + "</td></tr>";
+        }).join("") + '</tbody></table></div><p class="note">' + esc(t("report.ava_note")) + "</p>";
+      }
       // valuation summary
       h += "<h3>" + esc(t("report.val_h")) + "</h3>";
       if (!hasVal && !hasPax) {
@@ -322,7 +331,7 @@
         (hasVal ? '<th class="num">' + esc(t("report.damage_usd")) + "</th>" : "") + (hasPax ? '<th class="num">' + esc(t("report.casualties")) + "</th>" : "") + "</tr></thead><tbody>";
       ranked.slice(0, TOP_N).forEach(function (r, i) {
         var a = r.f.properties;
-        var ro = a.in_runout_debris_flow ? t("runout.df") : (a.in_runout_mudflow ? t("runout.mf") : "");
+        var ro = window.App.zoneText("runout", a.runout_code);
         h += "<tr><td>" + (i + 1) + "</td><td>" + esc(window.Names.asset(a)) + "</td><td>" + esc(window.App.assetLabel(a.asset_type)) + "</td><td>" + esc(window.Names.unit(a.adm2)) +
           '</td><td><span class="lv l' + r.v.level + '">' + esc(t("level." + r.v.level)) + '</span></td><td class="num">' + esc(a.max_class) + "</td><td>" + esc(ro) +
           '</td><td class="num">' + (a.asset_type === "road" ? num(a.length_km, 2) : "") + "</td>" +
@@ -344,7 +353,7 @@
 
     csv: function () {
       var cols = ["rank", "asset_id", "label", "asset_type", "subtype", "name", "adm1", "adm2", "near_place", "near_km", "exposure_level", "max_class",
-                  "in_runout_debris_flow", "in_runout_mudflow", "length_km", "value_usd", "people", "damage_usd", "casualties", "lon", "lat"];
+                  "in_runout_debris_flow", "in_runout_mudflow", "avalanche_code", "length_km", "value_usd", "people", "damage_usd", "casualties", "lon", "lat"];
       return window.Files.toCsv(cols, this.rank(this.features(), this.assumptions).map(function (r, i) {
         var a = Object.assign({}, r.f.properties), c = window.Names.anchor(r.f), n = window.Names.near[a.asset_id];
         if (n) { a.near_place = window.Names.place(n.p); a.near_km = Math.round(n.km * 10) / 10; }

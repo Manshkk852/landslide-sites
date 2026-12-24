@@ -8,5 +8,6 @@ window.APP_CONFIG = {
   defaultLang: "en",              // used when the browser asks for none of en, ru, tg
   i18n: ["../i18n/", "i18n/"],       // later folders override earlier ones
   serviceWorker: "../sw.js",
+  visible: { runout: true, susceptibility: false },   // the paths are the main layer of this map
   llm: { enabled: false }
 };
