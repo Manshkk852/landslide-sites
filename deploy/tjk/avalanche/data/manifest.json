@@ -1,1 +1,336 @@
-{"schema": 1, "author": "Oliver Fletcher-Burgess", "name": "varzob-avalanche", "synthetic": false, "generated": "2026-12-06", "pilot_adm2": null, "bounds": [68.54639, 38.69917, 69.05053, 39.25099], "hazard_types": {"landslide": {"enabled": true}, "debris_flow": {"enabled": true}, "mudflow": {"enabled": true}, "lahar": {"enabled": false, "reason": "No Holocene volcano is listed for Tajikistan by the Smithsonian Global Volcanism Program."}}, "class_colors": ["#ffffb2", "#fecc5c", "#fd8d3c", "#f03b20", "#bd0026"], "runout_colors": {"mudflow": "#1f78b4", "debris_flow": "#6a3d9a"}, "layers": [{"id": "susceptibility", "hazard_type": "landslide", "image": {"url": "susceptibility.png", "coordinates": [[68.54639358313887, 39.250991660400956], [69.05062616589593, 39.250991660400956], [69.05062616589593, 38.699172496394496], [68.54639358313887, 38.699172496394496]]}}, {"id": "runout", "hazard_type": "debris_flow;mudflow", "image": {"url": "runout.png", "coordinates": [[68.54639358313887, 39.250991660400956], [69.05062616589593, 39.250991660400956], [69.05062616589593, 38.699172496394496], [68.54639358313887, 38.699172496394496]]}}], "vectors": {"facilities": "facilities.geojson", "roads": "roads.geojson", "adm2": "adm2.geojson", "adm1": "adm1.geojson"}, "summary": "summary.json", "exposed_min_class": 4, "meta": {"susceptibility": {"author": "Oliver Fletcher-Burgess", "config": "varzob-avalanche", "synthetic": false, "hazard": "snow_avalanche", "params_version": "avalanche-0.2.0", "index_breaks_5_4_3_2": [1.0, 0.9915, 0.8543, 0.3954], "class_shares": [0.1, 0.15, 0.2, 0.25], "cell_size_m": 30.0, "crs": "EPSG:32642", "class_rule": "Quantiles of a fuzzy release index (slope membership a=8, b=3, c=40 after Veitinger et al. 2016; elevation ramp 1,500-2,200 m; Werners fuzzy AND); shares 10/15/20/25 % of cells with index >= 0.05", "class_cell_counts": {"1": 1633258, "2": 472087, "3": 377669, "4": 283221, "5": 188865}, "release_areas": 38776, "release_areas_large": 217}, "runout": {"author": "Oliver Fletcher-Burgess", "routing": "mfd", "holmgren_exponent": 4.0, "travel_angle_deg": 22.0, "max_velocity_m_s": 0.0, "min_flow_fraction": 1e-06, "area_km2": {"large_path": 130.6953, "any_path": 1721.5236}, "hazard_types": {"debris_flow": {"raster_code": 2, "meaning": "large-path avalanche runout"}, "mudflow": {"raster_code": 1, "meaning": "small-path avalanche runout only"}}, "seconds": 3.8}}, "relief": {"url": "relief.jpg", "coordinates": [[68.54639358313887, 39.250991660400956], [69.05062616589593, 39.250991660400956], [69.05062616589593, 38.699172496394496], [68.54639358313887, 38.699172496394496]], "note": "Shaded relief of Copernicus DEM GLO-30, shown in place of a basemap"}, "sources": {"boundaries_adm0": {"ok": true, "name": "geoBoundaries gbOpen TJK ADM0", "licence": "Open Data Commons Open Database License 1.0", "source": "OpenStreetMap, Wambacher", "year": "2017", "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM0/geoBoundaries-TJK-ADM0.geojson"}, "boundaries_adm1": {"ok": true, "name": "geoBoundaries gbOpen TJK ADM1", "licence": "Open Data Commons Open Database License 1.0", "source": "OpenStreetMap, Wambacher", "year": "2017", "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM1/geoBoundaries-TJK-ADM1.geojson"}, "boundaries_adm2": {"ok": true, "name": "geoBoundaries gbOpen TJK ADM2", "licence": "Open Data Commons Open Database License 1.0", "source": "OpenStreetMap, Wambacher", "year": "2017", "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM2/geoBoundaries-TJK-ADM2.geojson"}, "dem": {"ok": true, "name": "Copernicus DEM GLO-30 (AWS open data)", "licence": "Copernicus DEM licence", "note": "4 tile(s); grid 1450 x 2038 at 30 m, EPSG:32642", "url": "https://registry.opendata.aws/copernicus-dem/"}, "landcover": {"ok": true, "name": "ESA WorldCover 10 m v200 (2021)", "licence": "CC BY 4.0", "note": "classes present: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]", "url": "https://esa-worldcover.org"}, "soil": {"ok": false, "note": "Not used for this build."}, "precipitation": {"ok": false, "note": "Not used for this build."}, "pga": {"ok": false, "note": "Not used for this build."}, "inventory": {"ok": false, "note": "Not used for this build."}, "osm": {"ok": true, "name": "OpenStreetMap via Geofabrik (tajikistan-latest.osm.pbf)", "licence": "ODbL 1.0", "note": "4483 road lines (249 bridges), 7 schools and health sites, 6 power plants or substations", "url": "https://download.geofabrik.de/asia/tajikistan.html"}, "population": {"ok": true, "name": "tjk_pop_2025_CN_100m_R2025A_v1.tif", "licence": "WorldPop terms (CC BY 4.0, UNVERIFIED for this release)", "note": "people in the read window (incl. pad and Afghanistan): 1,298,823", "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TJK/v1/100m/constrained/tjk_pop_2025_CN_100m_R2025A_v1.tif"}, "faults": {"ok": false, "note": "Not included in the pilot: the CC BY fault database (Mohadjer et al. 2016) has no direct download link; the GEM global fault file is CC BY-SA. Weight renormalised."}, "energy_trackers": {"ok": false, "note": "Global Energy Monitor trackers need a download form; OSM power plants and substations used instead."}, "buildings": {"ok": false, "note": "Not in the pilot."}}}
+{
+ "schema": 1,
+ "author": "Oliver Fletcher-Burgess",
+ "name": "varzob-avalanche",
+ "synthetic": false,
+ "generated": "2026-12-24",
+ "pilot_adm2": null,
+ "bounds": [
+  68.54639,
+  38.69917,
+  69.05053,
+  39.25099
+ ],
+ "hazard_types": {
+  "landslide": {
+   "enabled": true
+  },
+  "debris_flow": {
+   "enabled": true
+  },
+  "mudflow": {
+   "enabled": true
+  },
+  "lahar": {
+   "enabled": false,
+   "reason": "No Holocene volcano is listed for Tajikistan by the Smithsonian Global Volcanism Program."
+  }
+ },
+ "class_colors": [
+  "#ffffb2",
+  "#fecc5c",
+  "#fd8d3c",
+  "#f03b20",
+  "#bd0026"
+ ],
+ "runout_colors": {
+  "mudflow": "#b3a2d8",
+  "debris_flow": "#6a3d9a"
+ },
+ "avalanche_colors": {
+  "minor": "#9ecae1",
+  "main": "#08519c"
+ },
+ "deposit_colors": {
+  "some": "#74f1e8",
+  "often": "#00b8a9"
+ },
+ "layers": [
+  {
+   "id": "susceptibility",
+   "hazard_type": "landslide",
+   "image": {
+    "url": "susceptibility.png",
+    "coordinates": [
+     [
+      68.54639358313887,
+      39.250991660400956
+     ],
+     [
+      69.05062616589593,
+      39.250991660400956
+     ],
+     [
+      69.05062616589593,
+      38.699172496394496
+     ],
+     [
+      68.54639358313887,
+      38.699172496394496
+     ]
+    ]
+   }
+  },
+  {
+   "id": "runout",
+   "hazard_type": "debris_flow;mudflow",
+   "image": {
+    "url": "runout.png",
+    "coordinates": [
+     [
+      68.54639358313887,
+      39.250991660400956
+     ],
+     [
+      69.05062616589593,
+      39.250991660400956
+     ],
+     [
+      69.05062616589593,
+      38.699172496394496
+     ],
+     [
+      68.54639358313887,
+      38.699172496394496
+     ]
+    ]
+   }
+  },
+  {
+   "id": "deposits",
+   "hazard_type": "avalanche",
+   "image": {
+    "url": "deposits.png",
+    "coordinates": [
+     [
+      68.54639358313887,
+      39.250991660400956
+     ],
+     [
+      69.05062616589593,
+      39.250991660400956
+     ],
+     [
+      69.05062616589593,
+      38.699172496394496
+     ],
+     [
+      68.54639358313887,
+      38.699172496394496
+     ]
+    ]
+   }
+  }
+ ],
+ "vectors": {
+  "facilities": "facilities.geojson",
+  "roads": "roads.geojson",
+  "adm2": "adm2.geojson",
+  "adm1": "adm1.geojson"
+ },
+ "summary": "summary.json",
+ "exposed_min_class": 4,
+ "exposed_min_runout": 2,
+ "meta": {
+  "susceptibility": {
+   "author": "Oliver Fletcher-Burgess",
+   "config": "varzob-avalanche",
+   "synthetic": false,
+   "hazard": "snow_avalanche",
+   "model": "avalanche-1.0",
+   "index_breaks_5_4_3_2": [
+    0.9986,
+    0.9098,
+    0.644,
+    0.2991
+   ],
+   "class_shares": [
+    0.1,
+    0.15,
+    0.2,
+    0.25
+   ],
+   "cell_size_m": 30.0,
+   "crs": "EPSG:32642",
+   "class_cell_counts": {
+    "1": 1729802,
+    "2": 437607,
+    "3": 350085,
+    "4": 262562,
+    "5": 175044
+   }
+  },
+  "runout": {
+   "author": "Oliver Fletcher-Burgess",
+   "model": "avalanche-1.0",
+   "settings": {
+    "slope_membership": {
+     "a": 8,
+     "b": 3,
+     "c": 40
+    },
+    "elevation_ramp_m": [
+     1800,
+     3000
+    ],
+    "min_release_index": 0.9,
+    "travel_angle_deg": 24,
+    "spread_exponent": 2,
+    "main_release_km2": 0.05,
+    "side_release_km2": 0.005,
+    "all_slopes": {
+     "min_slope_membership": 0.5,
+     "min_elevation_m": 1400,
+     "release_km2": 0.02
+    }
+   },
+   "area_km2": {
+    "main_path": 88.2,
+    "any_path": 565.7
+   },
+   "hazard_types": {
+    "debris_flow": {
+     "raster_code": 2,
+     "meaning": "main avalanche path"
+    },
+    "mudflow": {
+     "raster_code": 1,
+     "meaning": "smaller avalanche path"
+    }
+   }
+  },
+  "validation": null,
+  "published": null,
+  "avalanche": {
+   "model": "avalanche-1.0",
+   "area_km2": {
+    "main_path": 88.2,
+    "any_path": 565.7
+   },
+   "satellite_check": {
+    "auc": 0.934,
+    "auc_ci95": [
+     0.924,
+     0.945
+    ],
+    "auc_same_height": 0.904,
+    "auc_same_height_ci95": [
+     0.889,
+     0.914
+    ],
+    "deposits_in_main_paths": 0.474,
+    "deposits_in_any_path": 0.891,
+    "other_land_in_main_paths": 0.033,
+    "other_land_in_any_path": 0.184,
+    "deposit_km2": 30.6,
+    "compared_km2": 1207.1
+   },
+   "satellite_years": "2017-2026"
+  },
+  "terrain_check": null
+ },
+ "relief": {
+  "url": "relief.jpg",
+  "coordinates": [
+   [
+    68.54639358313887,
+    39.250991660400956
+   ],
+   [
+    69.05062616589593,
+    39.250991660400956
+   ],
+   [
+    69.05062616589593,
+    38.699172496394496
+   ],
+   [
+    68.54639358313887,
+    38.699172496394496
+   ]
+  ],
+  "note": "Shaded relief of Copernicus DEM GLO-30, shown in place of a basemap"
+ },
+ "sources": {
+  "boundaries_adm0": {
+   "ok": true,
+   "name": "geoBoundaries gbOpen TJK ADM0",
+   "licence": "Open Data Commons Open Database License 1.0",
+   "source": "OpenStreetMap, Wambacher",
+   "year": "2017",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM0/geoBoundaries-TJK-ADM0.geojson"
+  },
+  "boundaries_adm1": {
+   "ok": true,
+   "name": "geoBoundaries gbOpen TJK ADM1",
+   "licence": "Open Data Commons Open Database License 1.0",
+   "source": "OpenStreetMap, Wambacher",
+   "year": "2017",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM1/geoBoundaries-TJK-ADM1.geojson"
+  },
+  "boundaries_adm2": {
+   "ok": true,
+   "name": "geoBoundaries gbOpen TJK ADM2",
+   "licence": "Open Data Commons Open Database License 1.0",
+   "source": "OpenStreetMap, Wambacher",
+   "year": "2017",
+   "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TJK/ADM2/geoBoundaries-TJK-ADM2.geojson"
+  },
+  "dem": {
+   "ok": true,
+   "name": "Copernicus DEM GLO-30 (AWS open data)",
+   "licence": "Copernicus DEM licence",
+   "note": "4 tile(s); grid 1450 x 2038 at 30 m, EPSG:32642",
+   "url": "https://registry.opendata.aws/copernicus-dem/"
+  },
+  "landcover": {
+   "ok": true,
+   "name": "ESA WorldCover 10 m v200 (2021)",
+   "licence": "CC BY 4.0",
+   "note": "classes present: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]",
+   "url": "https://esa-worldcover.org"
+  },
+  "soil": {
+   "ok": false,
+   "note": "Not used for this build."
+  },
+  "precipitation": {
+   "ok": false,
+   "note": "Not used for this build."
+  },
+  "pga": {
+   "ok": false,
+   "note": "Not used for this build."
+  },
+  "inventory": {
+   "ok": false,
+   "note": "Not used for this build."
+  },
+  "osm": {
+   "ok": true,
+   "name": "OpenStreetMap via Geofabrik (tajikistan-latest.osm.pbf)",
+   "licence": "ODbL 1.0",
+   "note": "4483 road lines (249 bridges), 7 schools and health sites, 6 power plants or substations",
+   "url": "https://download.geofabrik.de/asia/tajikistan.html"
+  },
+  "population": {
+   "ok": true,
+   "name": "tjk_pop_2025_CN_100m_R2025A_v1.tif",
+   "licence": "WorldPop terms (CC BY 4.0, UNVERIFIED for this release)",
+   "note": "people in the read window (incl. pad and Afghanistan): 1,298,823",
+   "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TJK/v1/100m/constrained/tjk_pop_2025_CN_100m_R2025A_v1.tif"
+  },
+  "faults": {
+   "ok": false,
+   "note": "Not included in the pilot: the CC BY fault database (Mohadjer et al. 2016) has no direct download link; the GEM global fault file is CC BY-SA. Weight renormalised."
+  },
+  "energy_trackers": {
+   "ok": false,
+   "note": "Global Energy Monitor trackers need a download form; OSM power plants and substations used instead."
+  },
+  "buildings": {
+   "ok": false,
+   "note": "Not in the pilot."
+  }
+ }
+}
