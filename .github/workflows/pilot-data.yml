@@ -11,6 +11,10 @@ on:
       - "processing/python/0*.py"
       - "processing/python/pilot_post.py"
       - "processing/python/lstk.py"
+      - "processing/python/hazard_paths.py"
+      - "processing/python/terrain_features.py"
+      - "calibration/terrain_samples.parquet"
+      - "calibration/deposits/khorog.tif"
       - "processing/params.json"
       - ".github/workflows/pilot-data.yml"
 
@@ -48,16 +52,19 @@ jobs:
           restore-keys: pilot-raw-v1-
 
       - name: Download and prepare inputs
-        run: python prep_pilot.py --out work-pilot --skip landcover,soil,precipitation,pga
+        run: python prep_pilot.py --out work-pilot --skip soil,precipitation,pga
 
-      - name: Susceptibility (published map)
+      - name: Published landslide map (second layer and comparison)
         run: python 01_published_map.py --config work-pilot/pilot.yaml --raw work-pilot/raw --sources work-pilot/sources.json
 
-      - name: Runout extent for each lowest source class
-        run: for c in 3 4 5; do python 02_runout.py --config work-pilot/pilot.yaml --min-class $c --dry-run; done
+      - name: Landslide terrain model
+        run: python 01_terrain_model.py --config work-pilot/pilot.yaml
 
-      - name: Runout
+      - name: Debris-flow zones
         run: python 02_runout.py --config work-pilot/pilot.yaml
+
+      - name: Avalanche paths
+        run: python 02b_avalanche.py --config work-pilot/pilot.yaml --deposits ../../calibration/deposits/khorog.tif
 
       - name: Mask to the national boundary
         run: python pilot_post.py mask --config work-pilot/pilot.yaml
@@ -96,4 +103,4 @@ jobs:
           git add deploy/tjk/data
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "Pilot data: real inputs for tile 37-38 N, 71-72 E (run ${{ github.run_number }})"
-          git push
+          git pull --rebase && git push

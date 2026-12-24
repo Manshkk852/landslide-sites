@@ -16,6 +16,7 @@
     report: '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 17v-3M12.5 17v-6M16 17v-4"/>',
     district: '<path d="M4 6l5-2 6 3 5-2v13l-5 2-6-3-5 2zM9 4v13M15 7v13"/>',
     road: '<path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.500v3M12 17v3"/>',
+    records: '<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11zM9 10l2.200 2.200L15.200 8"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.500v.6"/>',
     book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.6"/>',
@@ -29,8 +30,8 @@
   function closer(id) { return '<button type="button" class="px" id="' + id + '" data-i18n-label="ui.close">' + icon("close") + "</button>"; }
   function field(id, key, body) { return '<div><label class="f" for="' + id + '" data-i18n="' + key + '"></label>' + body + "</div>"; }
 
-  var TABS = [["query", "nav.query"], ["report", "report.view"], ["district", "col.district"]];
-  if (S === "avalanche") { TABS.push(["road", "road.tab"]); }
+  var TABS = [["query", "nav.query"], ["report", "report.view"], ["district", "col.district"], ["records", "rec.tab"]];
+  if (S === "avalanche") { TABS.splice(3, 0, ["road", "road.tab"]); }
 
   var html =
   '<div class="title"><div class="mark" aria-hidden="true"></div><h1 data-i18n="app.title"></h1><span class="tag" data-i18n="app.tag"></span>' +
@@ -43,7 +44,7 @@
     group("ui.g_find", '<form id="findForm"><label class="f" for="find-in" data-i18n="find.label"></label><div class="findrow"><input type="text" id="find-in" list="find-list" autocomplete="off"/>' +
       '<datalist id="find-list"></datalist><button class="btn" type="submit" data-i18n="find.go"></button></div><div class="note" id="find-note" aria-live="polite"></div></form>', "find") +
     group("ui.g_sel", btn("toggleDock", "query", "nav.query") + btn("b-table", "table", "ui.table") + btn("b-clear", "clear", "ui.clear", "wide")) +
-    group("ui.g_an", btn("b-report", "report", "report.view") + btn("b-district", "district", "col.district") + (S === "avalanche" ? btn("b-road", "road", "road.tab", "wide") : "")) +
+    group("ui.g_an", btn("b-report", "report", "report.view") + btn("b-district", "district", "col.district") + (S === "avalanche" ? btn("b-road", "road", "road.tab", "wide") : "") + btn("b-records", "records", "rec.tab", "wide")) +
     group("ui.g_help", link(UP + "help.html", "help", "ui.help") + '<a class="rb wide" href="methodology.html" id="methLink">' + icon("book") + '<span data-i18n="ui.method"></span></a>', "end") +
   "</div>" +
 
@@ -69,8 +70,8 @@
       '<div class="panel" role="tabpanel" id="p-query" aria-labelledby="tab-query"><h2 data-i18n="query.title"></h2><form id="queryForm">' +
         field("q-region", "query.region", '<select id="q-region"></select>') +
         field("q-asset", "query.asset", '<select id="q-asset">' + ["all", "road", "motor", "bridge", "hospital", "clinic", "school", "energy"].map(function (k) { return opt(k, "asset." + k); }).join("") + "</select>") +
-        field("q-hazard", "query.hazard", '<select id="q-hazard">' + ["any", "susceptibility", "debris_flow", "mudflow"].map(function (k) { return opt(k, "hazard." + k); }).join("") + "</select>") +
-        field("q-class", "query.minclass", '<select id="q-class">' + [1, 2, 3, 4, 5].map(function (k) { return opt(k, "class." + k, k === (S === "avalanche" ? 4 : 5)); }).join("") + "</select>") +
+        field("q-hazard", "query.hazard", '<select id="q-hazard">' + ["any", "susceptibility", "debris_flow", "mudflow"].concat(S === "avalanche" ? [] : ["avalanche", "avalanche_any"]).map(function (k) { return opt(k, "hazard." + k); }).join("") + "</select>") +
+        field("q-class", "query.minclass", '<select id="q-class">' + [1, 2, 3, 4, 5].map(function (k) { return opt(k, "class." + k, k === 4); }).join("") + "</select>") +
         '<div class="btnrow"><button class="btn" type="submit" id="runQuery" data-i18n="query.run"></button><button class="btn ghost" type="button" id="resetQuery" data-i18n="query.reset"></button></div></form>' +
         '<p class="note" data-i18n="results.empty"></p>' +
         '<div id="llmCard" style="display:none"><h2 data-i18n="llm.title"></h2>' +
@@ -88,6 +89,18 @@
 
       '<div class="panel" role="tabpanel" id="p-district" aria-labelledby="tab-district"><h2 data-i18n="district.title"></h2>' +
         field("d-select", "district.select", '<select id="d-select"></select>') + '<div id="districtBody"></div></div>' +
+
+      '<div class="panel" role="tabpanel" id="p-records" aria-labelledby="tab-records"><h2 data-i18n="rec.title"></h2><p data-i18n="rec.intro"></p>' +
+        '<h3 data-i18n="rec.add_h"></h3>' + field("rec-type", "rec.type", '<select id="rec-type">' + ["landslide", "debris_flow", "avalanche"].map(function (k) { return opt(k, "rec." + k, S === "avalanche" ? k === "avalanche" : k === "landslide"); }).join("") + "</select>") +
+        field("rec-date", "rec.date", '<input type="date" id="rec-date"/>') +
+        '<div class="btnrow"><button class="btn ghost" type="button" id="rec-mark" data-i18n="rec.mark"></button></div>' +
+        '<div class="btnrow"><label class="btn ghost" for="rec-file" data-i18n="rec.load"></label><input type="file" id="rec-file" class="vh" accept=".csv,text/csv"/>' +
+        '<button class="btn ghost" type="button" id="rec-template" data-i18n="rec.template"></button></div>' +
+        '<div class="note" data-i18n="rec.columns"></div><div class="note" id="rec-note" role="status"></div>' +
+        '<h3 data-i18n="rec.cmp_h"></h3>' + field("rec-against", "rec.against", '<select id="rec-against">' + opt("roads", "rec.against_roads") + opt("land", "rec.against_land") + "</select>") +
+        field("rec-acc", "rec.acc", '<select id="rec-acc">' + [50, 100, 250, 500].map(function (m) { return '<option value="' + m + '"' + (m === 100 ? " selected" : "") + ">" + m + "</option>"; }).join("") + "</select>") +
+        '<div class="btnrow"><button class="btn" type="button" id="rec-run" data-i18n="rec.run"></button></div><div id="rec-out" aria-live="polite"></div>' +
+        '<div class="btnrow"><button class="btn ghost" type="button" id="rec-save" data-i18n="results.csv"></button><button class="btn ghost" type="button" id="rec-clear" data-i18n="rec.clear"></button></div><div id="rec-list"></div></div>' +
 
       (S === "avalanche" ? '<div class="panel" role="tabpanel" id="p-road" aria-labelledby="tab-road"><h2 data-i18n="road.title"></h2><div id="roadBody"><div class="empty" data-i18n="road.loading"></div></div></div>' : "") +
     "</div></section>" +
@@ -158,6 +171,7 @@
       $("toggleDock").onclick = function () { self.openTab("query"); };
       $("b-report").onclick = function () { self.openTab("report"); };
       $("b-district").onclick = function () { self.openTab("district"); };
+      $("b-records").onclick = function () { self.openTab("records"); };
       if ($("b-road")) { $("b-road").onclick = function () { self.openTab("road"); }; }
       $("b-table").onclick = function () { self.show("table", !self.isOpen("table")); };
       $("x-lc").onclick = function () { self.show("contents", false); };

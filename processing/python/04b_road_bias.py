@@ -1,6 +1,6 @@
 """
 04b_road_bias.py
-How much of the landslide map's score comes from closeness to roads?
+How much of a landslide map's score comes from closeness to roads? Run for the terrain model and for the published map.
 
 Author: Oliver Fletcher-Burgess
 
@@ -9,7 +9,7 @@ are more likely to be mapped. A map that rates roads must therefore be compared 
   distance_auc   AUC when the only score is closeness to the nearest road
   matched_auc    each mapped landslide against terrain at the same road distance (within 20 %, at least 60 m)
   near_road      share of land within 2 km of a road for motor vehicles in class 4 or 5
-Adds the block "road_bias" to work/validation.json. Run after 03_exposure.py and 04_validate.py.
+Adds the blocks "road_bias" and "road_bias_published" to work/validation.json. Run after 03_exposure.py and 04_validate.py.
 
 Usage:  python 04b_road_bias.py --config work-pilot/pilot.yaml
 """
@@ -50,7 +50,6 @@ def main():
     cfg = lstk.load_config(a.config)
     work = Path(lstk.cpath(cfg, cfg["work_dir"]))
     cls, prof = lstk.read_grid(str(work / "class.tif"))
-    si, _ = lstk.read_grid(str(work / "si.tif"))
     T, cs = prof["transform"], lstk.cell_size(prof)
     land = np.nan_to_num(cls, nan=0) > 0
     g = gpd.read_file(work / "assets_lines.geojson")
@@ -75,19 +74,25 @@ def main():
         q = np.quantile([f(rng.choice(v, len(v))) for _ in range(n)], [0.025, 0.975])
         return [round(float(x), 3) for x in q]
     db = d_all.ravel()[b]
-    w = matched(si[r, c], d_all[r, c], si.ravel()[b], db)
     near = land & (d_motor < 2000)
-    out = {"points": int(len(r)),
-           "map_auc": round(auc(si[r, c], si.ravel()[b]), 3),
-           "distance_auc": round(auc(-d_all[r, c], -db), 3), "distance_auc_ci95": ci(-d_all[r, c], lambda v: auc(v, -db)),
-           "matched_auc": round(float(w.mean()), 3), "matched_auc_ci95": ci(w, np.mean),
-           "near_road_share_class_4_5": round(float((cls[near] >= 4).mean()), 3),
-           "far_from_road_share_class_4_5": round(float((cls[land & ~near] >= 4).mean()), 3)}
-    lstk.log(f"road bias: {out}")
+
+    def report(score, classes):
+        w = matched(score[r, c], d_all[r, c], score.ravel()[b], db)
+        return {"points": int(len(r)),
+                "map_auc": round(auc(score[r, c], score.ravel()[b]), 3),
+                "distance_auc": round(auc(-d_all[r, c], -db), 3), "distance_auc_ci95": ci(-d_all[r, c], lambda v: auc(v, -db)),
+                "matched_auc": round(float(w.mean()), 3), "matched_auc_ci95": ci(w, np.mean),
+                "near_road_share_class_4_5": round(float((classes[near] >= 4).mean()), 3),
+                "far_from_road_share_class_4_5": round(float((classes[land & ~near] >= 4).mean()), 3)}
+    out = {}
+    for key, si, cl in (("road_bias", "si.tif", "class.tif"), ("road_bias_published", "published_si.tif", "published_class.tif")):
+        if (work / si).exists():
+            out[key] = report(np.nan_to_num(lstk.read_grid(str(work / si))[0], nan=-1.0), np.nan_to_num(lstk.read_grid(str(work / cl))[0], nan=0))
+            lstk.log(f"{key}: {out[key]}")
     p = work / "validation.json"
     v = json.loads(p.read_text(encoding="utf-8"))
-    v["road_bias"] = out
-    v["independent"] = False      # the published map was trained on this inventory
+    v.update(out)
+    v["independent"] = True       # no landslide of the mapped area was used to train the terrain model
     p.write_text(json.dumps(v, indent=2), encoding="utf-8")
 
 

@@ -40,7 +40,7 @@ jobs:
       - name: Download and prepare inputs
         run: python prep_pilot.py --out work-ava --tile 68.55,38.70,69.05,39.25 --name varzob-avalanche --skip soil,precipitation,pga,inventory
       - name: Avalanche release and runout
-        run: python avalanche_model.py --config work-ava/pilot.yaml --raw work-ava/raw
+        run: python avalanche_model.py --config work-ava/pilot.yaml --raw work-ava/raw --deposits ../../calibration/deposits/varzob.tif
       - name: Mask to the national boundary
         run: python pilot_post.py mask --config work-ava/pilot.yaml
       - name: Exposure

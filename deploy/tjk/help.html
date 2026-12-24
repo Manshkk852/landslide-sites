@@ -42,6 +42,10 @@
   <p data-i18n="help.own1"></p>
   <p data-i18n="help.own2"></p>
   <p data-i18n="help.own3"></p>
+  <h2 data-i18n="help.rec_h"></h2>
+  <p data-i18n="help.rec1"></p>
+  <p data-i18n="help.rec2"></p>
+  <p data-i18n="help.rec3"></p>
   <h2 data-i18n="help.off_h"></h2>
   <p id="off-text"></p>
   <button class="btn" type="button" id="off-btn" data-i18n="help.off_btn"></button>
@@ -59,7 +63,7 @@
   var note = null;                                                       // [key, vars], re-rendered on a language switch
   function render() {
     document.getElementById("draftBox").style.display = I18N.unreviewed[I18N.lang] > 0 ? "" : "none";
-    document.getElementById("off-text").textContent = I18N.t("help.off", { mb: Offline.MB });
+    document.getElementById("off-text").textContent = I18N.t("help.off", { mb: I18N.num(Offline.MB, 1) });
     document.getElementById("off-note").textContent = note ? I18N.t(note[0], note[1]) : "";
   }
   I18N.init(window.APP_CONFIG.defaultLang).then(function () {

@@ -12,10 +12,12 @@
   var DETAIL_ZOOM = 11;                                                  // from here one 30 m cell is about one pixel or larger
   var LAYER_IDS = {
     susceptibility: ["r-susceptibility", "o-susceptibility"], runout: ["r-runout", "o-runout"], relief: ["relief"],
+    published: ["r-published", "o-published"], avalanche: ["r-avalanche", "o-avalanche"], deposits: ["r-deposits", "o-deposits"],
     roads: ["hl-roads", "roads-case", "roads", "paths"], facilities: ["facilities", "bridges", "hl-points"],
     places: ["places"], adm2: ["adm1-line", "adm2-fill", "adm2-line", "adm2-sel"], inventory: ["inventory", "inventory-fill", "inventory-line"]
   };
 
+  var RASTERS = ["published", "susceptibility", "runout", "avalanche", "deposits"];   // drawing order, lowest first
   var CLICKABLE = ["facilities", "bridges", "roads", "paths"];
   var IS_PATH = ["in", ["get", "subtype"], ["literal", ["path", "footway", "steps", "cycleway", "bridleway", "pedestrian"]]];
 
@@ -31,8 +33,8 @@
     state: {
       base: "outdoors", district: "",
       classes: { 1: false, 2: true, 3: true, 4: true, 5: true },
-      visible: { susceptibility: true, runout: false, relief: true, roads: true, facilities: true, adm2: true, places: true, inventory: false },
-      opacity: { susceptibility: 70, runout: 60, roads: 100 },
+      visible: Object.assign({ susceptibility: true, runout: false, avalanche: false, deposits: false, published: false, relief: true, roads: true, facilities: true, adm2: true, places: true, inventory: false }, CFG.visible),
+      opacity: { susceptibility: 70, published: 70, runout: 70, avalanche: 70, deposits: 100, roads: 100 },
       highlight: []
     },
     esc: esc,
@@ -49,6 +51,7 @@
         if (window.Query) { window.Query.init(); }
         if (window.LLM) { window.LLM.init(); }
         if (window.Report) { window.Report.init(); }
+        if (window.Records) { window.Records.init(); }
         self.initMap();
         window.UI.status();
         window.UI.firstVisit();
@@ -100,9 +103,14 @@
       var a = [{ id: "places", key: "layer.places" }, { id: "facilities", key: "layer.facilities", open: true }, { id: "roads", key: "layer.roads", open: true, slider: true },
         { id: "adm2", key: "layer.adm2" }];
       if (this.data.inventory) { a.push({ id: "inventory", key: "layer.inventory" }); }
-      a.push({ id: "runout", key: "layer.runout", open: true, slider: true }, { id: "susceptibility", key: "layer.susceptibility", open: true, slider: true }, { id: "relief", key: "layer.relief" });
+      if (this.raster("deposits")) { a.push({ id: "deposits", key: "layer.deposits" }); }
+      if (this.raster("avalanche")) { a.push({ id: "avalanche", key: "layer.avalanche", open: true, slider: true }); }
+      a.push({ id: "runout", key: "layer.runout", open: true, slider: true }, { id: "susceptibility", key: "layer.susceptibility", open: true, slider: true });
+      if (this.raster("published")) { a.push({ id: "published", key: "layer.published", slider: true }); }
+      a.push({ id: "relief", key: "layer.relief" });
       return a;
     },
+    raster: function (id) { return (this.manifest.layers || []).filter(function (x) { return x.id === id; })[0]; },
 
     buildUi: function () {
       var self = this;
@@ -182,6 +190,7 @@
       this.renderDistrict();
       if (window.Query) { window.Query.render(); }
       if (window.LLM) { window.LLM.refresh(); }
+      if (window.Records) { window.Records.render(); }
       if (window.UI) { window.UI.status(); }
     },
 
@@ -204,6 +213,9 @@
       put("adm2", li(line("#6e6e6e", ";border-top-width:2px"), t("layer.adm2")));
       put("inventory", li(dot("#000", "#fff"), t("layer.inventory")));
       put("runout", li(box(m.runout_colors.debris_flow), t("legend.debris_flow")) + li(box(m.runout_colors.mudflow), t("legend.mudflow")));
+      if (m.avalanche_colors) { put("avalanche", li(box(m.avalanche_colors.main), t("legend.ava_main")) + li(box(m.avalanche_colors.minor), t("legend.ava_other"))); }
+      if (m.deposit_colors) { put("deposits", li(box(m.deposit_colors.often), t("legend.dep_often")) + li(box(m.deposit_colors.some), t("legend.dep_some")) + note("legend.dep_note")); }
+      put("published", [5, 4, 3, 2].map(function (c) { return li(box(m.class_colors[c - 1]), t("class." + c)); }).join("") + note("legend.published"));
       put("relief", li('<span class="sw" style="background:linear-gradient(135deg,#fff,#777)"></span>', "Copernicus GLO-30"));
       var filt = this.classFilterAvailable(), h = "";
       for (var c = 5; c >= 1; c--) {
@@ -344,7 +356,8 @@
       h += '<div class="kv"><span>' + esc(t("district.road_total")) + "</span><span>" + num(u.road_km_total, 1) + km +
         "<span>" + esc(t("district.road_exposed")) + "</span><span>" + num(u.road_km_exposed, 1) + km +
         "<span>" + esc(t("district.road_df")) + "</span><span>" + num(u.road_km_runout.debris_flow, 1) + km +
-        "<span>" + esc(t("district.road_mf")) + "</span><span>" + num(u.road_km_runout.mudflow, 1) + km + "</div>";
+        "<span>" + esc(t("district.road_mf")) + "</span><span>" + num(u.road_km_runout.mudflow, 1) + km +
+        (u.avalanche ? "<span>" + esc(t("district.road_ava")) + "</span><span>" + num(u.avalanche.road_km, 1) + km : "") + "</div>";
       h += '<div class="subh">' + esc(t("district.facilities")) + "</div><div class=\"kv\">";
       ["hospital", "clinic", "school", "bridge", "energy"].forEach(function (k) {
         h += "<span>" + esc(t("assettype." + k)) + "</span><span>" + esc(t("district.x_of_y", { x: num(F[k].exposed), y: num(F[k].total) })) + "</span>";
@@ -355,6 +368,7 @@
         "<span>" + esc(t("district.pop_exposed")) + "</span><span>" + num(P.exposed) + "</span>" +
         "<span>" + esc(t("district.pop_df")) + "</span><span>" + num(P.runout_debris_flow) + "</span>" +
         "<span>" + esc(t("district.pop_mf")) + "</span><span>" + num(P.runout_mudflow) + "</span>" +
+        (u.avalanche ? "<span>" + esc(t("district.pop_ava")) + "</span><span>" + num(u.avalanche.population) + "</span>" : "") +
         "<span>" + esc(t("district.bld")) + "</span><span>" + esc(B.total ? t("district.x_of_y", { x: num(B.exposed), y: num(B.total) }) : t("na")) + "</span></div>";
       h += '<div class="note">' + esc(t("district.exposed_def", { c: this.manifest.exposed_min_class })) + "</div>";
       el.innerHTML = h;
@@ -434,7 +448,7 @@
         src("relief", { type: "image", url: self.dataUrl(m.relief.url), coordinates: m.relief.coordinates });
         lyr({ id: "relief", type: "raster", source: "relief", paint: { "raster-fade-duration": 0, "raster-brightness-min": 0.3 } }, before);
       }
-      m.layers.forEach(function (L) {
+      m.layers.slice().sort(function (a, b) { return RASTERS.indexOf(a.id) - RASTERS.indexOf(b.id); }).forEach(function (L) {
         src("r-" + L.id, self.rasterSource(L));
         lyr({ id: "r-" + L.id, type: "raster", source: "r-" + L.id,
               paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } }, before);
@@ -495,6 +509,7 @@
                         "text-variable-anchor": ["top", "bottom", "left", "right"], "text-radial-offset": 0.6, "text-padding": 4 },
               paint: { "text-color": "#10141b", "text-halo-color": "#ffffff", "text-halo-width": 1.8 } });
       }
+      if (window.Records) { window.Records.draw(); }
       this.applyState();
     },
 
@@ -507,10 +522,9 @@
           if (map.getLayer(id)) { map.setLayoutProperty(id, "visibility", st.visible[group] ? "visible" : "none"); }
         });
       });
-      if (map.getLayer("r-susceptibility")) { map.setPaintProperty("r-susceptibility", "raster-opacity", st.opacity.susceptibility / 100); }
-      if (map.getLayer("o-susceptibility")) { map.setPaintProperty("o-susceptibility", "raster-opacity", st.opacity.susceptibility / 100); }
-      if (map.getLayer("r-runout")) { map.setPaintProperty("r-runout", "raster-opacity", st.opacity.runout / 100); }
-      if (map.getLayer("o-runout")) { map.setPaintProperty("o-runout", "raster-opacity", st.opacity.runout / 100); }
+      RASTERS.forEach(function (g) {
+        LAYER_IDS[g].forEach(function (id) { if (map.getLayer(id)) { map.setPaintProperty(id, "raster-opacity", st.opacity[g] / 100); } });
+      });
       ["roads", "roads-case", "paths"].forEach(function (id) {
         if (map.getLayer(id)) { map.setPaintProperty(id, "line-opacity", st.opacity.roads / 100); }
       });
@@ -537,8 +551,8 @@
       var rows = "";
       function kv(k, v) { rows += "<span>" + esc(k) + "</span><span>" + v + "</span>"; }
       kv(t("popup.maxclass"), '<span class="chip c' + (+p.max_class) + '">' + esc(t("class." + (+p.max_class))) + "</span>");
-      kv(t("popup.df"), p.in_runout_debris_flow ? '<span class="chip df">' + esc(t("yes")) + "</span>" : esc(t("no")));
-      kv(t("popup.mf"), p.in_runout_mudflow ? '<span class="chip mf">' + esc(t("yes")) + "</span>" : esc(t("no")));
+      kv(t("col.runout"), this.zoneChip("runout", p.runout_code) || esc(t("no")));
+      if (p.avalanche_code !== undefined) { kv(t("col.avalanche"), this.zoneChip("avalanche", p.avalanche_code) || esc(t("no"))); }
       if (p.length_km !== undefined && p.length_km !== null) {
         kv(t("popup.length"), num(+p.length_km, 2) + " " + esc(t("unit.km")));
         kv(t("popup.length_exposed"), num(+p.length_km_exposed, 2) + " " + esc(t("unit.km")));
@@ -551,6 +565,13 @@
         '<div class="pm">' + esc(this.assetLabel(p.asset_type)) + (p.subtype && p.subtype !== p.asset_type ? " · " + esc(window.Names.sub(p.subtype)) : "") + "</div>" +
         '<div class="kv">' + rows + "</div>" +
         '<div class="src">' + esc(t("popup.source")) + ": " + esc(p.source || "") + "</div></div>";
+    },
+
+    /* "main" or "other" zone of a flow layer; text for tables and CSV, chip for the screen */
+    zoneText: function (kind, code) { return +code === 2 ? t(kind + ".2") : (+code === 1 ? t(kind + ".1") : ""); },
+    zoneChip: function (kind, code) {
+      var s = this.zoneText(kind, code);
+      return s && '<span class="chip ' + (kind === "avalanche" || CFG.site === "avalanche" ? "av" : "df") + (+code === 1 ? " lo" : "") + '">' + esc(s) + "</span>";
     },
 
     showPopup: function (lngLat, props) {

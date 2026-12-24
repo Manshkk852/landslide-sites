@@ -90,6 +90,9 @@
         { maximumFractionDigits: digits === undefined ? 0 : digits, minimumFractionDigits: 0 }).format(v);
     },
 
+    /* always the same number of decimals, for scores: 0.80 */
+    fixed: function (v, digits) { var s = v.toFixed(digits); return this.commaDecimal() ? s.replace(".", ",") : s; },
+
     apply: function (root) {
       var self = this;
       root = root || document;

@@ -3,7 +3,7 @@
  "author": "Oliver Fletcher-Burgess",
  "name": "khorog-rushon-pilot",
  "synthetic": false,
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "pilot_adm2": null,
  "bounds": [
   70.97347,
@@ -34,8 +34,16 @@
   "#bd0026"
  ],
  "runout_colors": {
-  "mudflow": "#1f78b4",
+  "mudflow": "#b3a2d8",
   "debris_flow": "#6a3d9a"
+ },
+ "avalanche_colors": {
+  "minor": "#9ecae1",
+  "main": "#08519c"
+ },
+ "deposit_colors": {
+  "some": "#74f1e8",
+  "often": "#00b8a9"
  },
  "layers": [
   {
@@ -87,6 +95,81 @@
      ]
     ]
    }
+  },
+  {
+   "id": "published",
+   "hazard_type": "landslide",
+   "image": {
+    "url": "published.png",
+    "coordinates": [
+     [
+      70.97346684848956,
+      38.02141688680844
+     ],
+     [
+      72.04042151130439,
+      38.02141688680844
+     ],
+     [
+      72.04042151130439,
+      36.97880777187714
+     ],
+     [
+      70.97346684848956,
+      36.97880777187714
+     ]
+    ]
+   }
+  },
+  {
+   "id": "avalanche",
+   "hazard_type": "avalanche",
+   "image": {
+    "url": "avalanche.png",
+    "coordinates": [
+     [
+      70.97346684848956,
+      38.02141688680844
+     ],
+     [
+      72.04042151130439,
+      38.02141688680844
+     ],
+     [
+      72.04042151130439,
+      36.97880777187714
+     ],
+     [
+      70.97346684848956,
+      36.97880777187714
+     ]
+    ]
+   }
+  },
+  {
+   "id": "deposits",
+   "hazard_type": "avalanche",
+   "image": {
+    "url": "deposits.png",
+    "coordinates": [
+     [
+      70.97346684848956,
+      38.02141688680844
+     ],
+     [
+      72.04042151130439,
+      38.02141688680844
+     ],
+     [
+      72.04042151130439,
+      36.97880777187714
+     ],
+     [
+      70.97346684848956,
+      36.97880777187714
+     ]
+    ]
+   }
   }
  ],
  "vectors": {
@@ -97,9 +180,159 @@
   "inventory": "inventory.geojson"
  },
  "summary": "summary.json",
- "exposed_min_class": 5,
+ "exposed_min_class": 4,
+ "exposed_min_runout": 2,
  "meta": {
   "susceptibility": {
+   "author": "Oliver Fletcher-Burgess",
+   "config": "khorog-rushon-pilot",
+   "synthetic": false,
+   "model": "terrain-1.0",
+   "training_landslides": 2763,
+   "measures": [
+    "elev",
+    "slope30",
+    "slope150",
+    "slope500",
+    "northness",
+    "eastness",
+    "tpi300",
+    "relief300",
+    "tpi1000",
+    "relief1000",
+    "tpi3000",
+    "relief3000",
+    "rough",
+    "curv150",
+    "log_area",
+    "dstream1",
+    "hstream1",
+    "dstream10",
+    "hstream10"
+   ],
+   "class_shares_5_to_2": [
+    0.05,
+    0.1,
+    0.15,
+    0.25
+   ],
+   "class_limits": [
+    0.1109,
+    0.2173,
+    0.3174,
+    0.4343
+   ],
+   "cell_size_m": 30.0,
+   "crs": "EPSG:32642",
+   "class_cell_counts": {
+    "1": 2680140,
+    "2": 1488966,
+    "3": 893380,
+    "4": 595586,
+    "5": 297794
+   }
+  },
+  "runout": {
+   "author": "Oliver Fletcher-Burgess",
+   "model": "debris-fan-1.0",
+   "source_cells": 378746,
+   "area_km2": {
+    "main": 262.7,
+    "any": 1025.3
+   },
+   "settings": {
+    "travel_angle_deg": 9,
+    "main_source_km2": 0.4,
+    "side_source_km2": 0.1,
+    "flow_depth_m": 5,
+    "spread_angle_deg": 4,
+    "main_spread_m": 800,
+    "extreme_spread_m": 1500,
+    "river_area_km2": 200
+   },
+   "documented_deposits": {
+    "Barsem": {
+     "main_zone": 0.75,
+     "any_zone": 1.0
+    },
+    "Dasht": {
+     "main_zone": 0.54,
+     "any_zone": 1.0
+    }
+   },
+   "hazard_types": {
+    "debris_flow": {
+     "raster_code": 2,
+     "enabled": true,
+     "meaning": "main debris-flow zone"
+    },
+    "mudflow": {
+     "raster_code": 1,
+     "enabled": true,
+     "meaning": "extreme reach or smaller channel"
+    },
+    "lahar": {
+     "enabled": false,
+     "note": "No Holocene volcano listed for Tajikistan by the Smithsonian GVP."
+    }
+   }
+  },
+  "validation": {
+   "author": "Oliver Fletcher-Burgess",
+   "synthetic": false,
+   "inventory": {
+    "file": "inventory_points.geojson",
+    "points_on_grid": 50,
+    "class_counts": {
+     "1": 4,
+     "2": 9,
+     "3": 13,
+     "4": 13,
+     "5": 11
+    },
+    "share_in_high_or_very_high": 0.48,
+    "radius_m": 60.0,
+    "auc": 0.796,
+    "auc_ci95": [
+     0.748,
+     0.846
+    ]
+   },
+   "road_bias": {
+    "points": 50,
+    "map_auc": 0.789,
+    "distance_auc": 0.808,
+    "distance_auc_ci95": [
+     0.769,
+     0.847
+    ],
+    "matched_auc": 0.712,
+    "matched_auc_ci95": [
+     0.648,
+     0.784
+    ],
+    "near_road_share_class_4_5": 0.287,
+    "far_from_road_share_class_4_5": 0.105
+   },
+   "road_bias_published": {
+    "points": 50,
+    "map_auc": 0.939,
+    "distance_auc": 0.808,
+    "distance_auc_ci95": [
+     0.768,
+     0.845
+    ],
+    "matched_auc": 0.865,
+    "matched_auc_ci95": [
+     0.807,
+     0.914
+    ],
+    "near_road_share_class_4_5": 0.98,
+    "far_from_road_share_class_4_5": 0.302
+   },
+   "independent": true
+  },
+  "published": {
    "author": "Oliver Fletcher-Burgess",
    "config": "khorog-rushon-pilot",
    "synthetic": false,
@@ -122,82 +355,80 @@
     "5": 295756
    }
   },
-  "runout": {
+  "avalanche": {
    "author": "Oliver Fletcher-Burgess",
-   "routing": "mfd",
-   "holmgren_exponent": 4,
-   "travel_angle_deg": {
-    "debris_flow": 11,
-    "mudflow": 7
-   },
-   "max_velocity_m_s": 15,
-   "min_flow_fraction": 0.0003,
-   "source_cells": 188892,
-   "min_source_class": 4,
+   "model": "avalanche-1.0",
    "area_km2": {
-    "debris_flow": 1007.3448,
-    "mudflow": 1035.2727
+    "main": 343.3,
+    "any": 1853.1
    },
-   "hazard_types": {
-    "debris_flow": {
-     "raster_code": 2,
-     "enabled": true
-    },
-    "mudflow": {
-     "raster_code": 1,
-     "enabled": true,
-     "note": "codes 1 and 2 both lie in mudflow reach"
-    },
-    "lahar": {
-     "enabled": false,
-     "note": "No Holocene volcano listed for Tajikistan by the Smithsonian GVP."
-    }
-   },
-   "cells": 11507788,
-   "numba": true,
-   "seconds": {
-    "terrain_and_hydrology": 4.78,
-    "propagation_two_runs": 0.64
-   }
-  },
-  "validation": {
-   "author": "Oliver Fletcher-Burgess",
-   "synthetic": false,
-   "inventory": {
-    "file": "inventory_points.geojson",
-    "points_on_grid": 50,
-    "class_counts": {
-     "1": 0,
-     "2": 0,
-     "3": 1,
-     "4": 16,
-     "5": 33
-    },
-    "share_in_high_or_very_high": 0.98,
-    "radius_m": 60.0,
-    "auc": 0.944,
+   "release_share": 0.149,
+   "satellite_check": {
+    "auc": 0.872,
     "auc_ci95": [
-     0.915,
-     0.968
+     0.843,
+     0.895
+    ],
+    "auc_same_height": 0.873,
+    "auc_same_height_ci95": [
+     0.843,
+     0.898
+    ],
+    "deposits_in_main_paths": 0.682,
+    "deposits_in_any_path": 0.927,
+    "other_land_in_main_paths": 0.122,
+    "other_land_in_any_path": 0.407,
+    "deposit_km2": 2.6,
+    "compared_km2": 1310.8
+   },
+   "satellite_years": "2017-2026"
+  },
+  "terrain_check": {
+   "landslides": 50,
+   "cells": 3424,
+   "terrain_model": {
+    "auc": 0.837,
+    "auc_ci95": [
+     0.802,
+     0.872
+    ],
+    "auc_same_road_distance": 0.766,
+    "auc_same_road_distance_ci95": [
+     0.725,
+     0.807
     ]
    },
-   "road_bias": {
-    "points": 50,
-    "map_auc": 0.939,
-    "distance_auc": 0.808,
-    "distance_auc_ci95": [
-     0.769,
-     0.847
+   "road_distance_only": {
+    "auc": 0.764,
+    "auc_ci95": [
+     0.721,
+     0.805
     ],
-    "matched_auc": 0.865,
-    "matched_auc_ci95": [
-     0.815,
-     0.915
-    ],
-    "near_road_share_class_4_5": 0.98,
-    "far_from_road_share_class_4_5": 0.302
+    "auc_same_road_distance": 0.505,
+    "auc_same_road_distance_ci95": [
+     0.496,
+     0.515
+    ]
    },
-   "independent": false
+   "published_map": {
+    "auc": 0.884,
+    "auc_ci95": [
+     0.857,
+     0.91
+    ],
+    "auc_same_road_distance": 0.753,
+    "auc_same_road_distance_ci95": [
+     0.708,
+     0.798
+    ]
+   },
+   "class_share_of_landslides": {
+    "1": 0.037,
+    "2": 0.141,
+    "3": 0.249,
+    "4": 0.303,
+    "5": 0.27
+   }
   }
  },
  "relief": {
@@ -261,8 +492,11 @@
    "url": "https://registry.opendata.aws/copernicus-dem/"
   },
   "landcover": {
-   "ok": false,
-   "note": "Not used for this build."
+   "ok": true,
+   "name": "ESA WorldCover 10 m v200 (2021)",
+   "licence": "CC BY 4.0",
+   "note": "classes present: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]",
+   "url": "https://esa-worldcover.org"
   },
   "soil": {
    "ok": false,

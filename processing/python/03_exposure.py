@@ -18,8 +18,11 @@ Outputs in work_dir:
   assets.csv              flat table of every asset
   summary.json            ADM1 and ADM2 summaries
 
-Per asset: max_class (1-5), runout_code (0 none, 1 mudflow reach, 2 debris-flow reach),
-in_runout_debris_flow, in_runout_mudflow, exposed, hazard_types, adm1, adm2.
+Per asset: max_class (1-5), runout_code (0 none, 1 extreme reach or smaller channel, 2 main zone; the field names
+in_runout_mudflow and in_runout_debris_flow stand for codes 1 and 2), exposed, hazard_types, adm1, adm2.
+exposed = class at or above exposed_min_class, or runout code at or above exposed_min_runout (configuration file).
+If work_dir holds avalanche.tif, avalanche_code (0, 1 smaller path, 2 main path) and in_avalanche (code 2) are added.
+Avalanches do not enter "exposed"; they are a separate filter on the site.
 
 Usage:  python 03_exposure.py --config config/sample.yaml
 """
@@ -62,7 +65,7 @@ def truthy(v) -> bool:
     return str(v).strip().lower() in ("t", "true", "yes", "1", "y")
 
 
-def hazard_fields(max_class, code, exposed_min):
+def hazard_fields(max_class, code, exposed_min, run_min, ava=None):
     df = code == 2
     mf = code >= 1
     hz = []
@@ -72,9 +75,15 @@ def hazard_fields(max_class, code, exposed_min):
         hz.append("debris_flow")
     if mf:
         hz.append("mudflow")
-    return {"max_class": int(max_class), "runout_code": int(code),
-            "in_runout_debris_flow": bool(df), "in_runout_mudflow": bool(mf),
-            "exposed": bool(max_class >= exposed_min or mf), "hazard_types": ";".join(hz)}
+    out = {"max_class": int(max_class), "runout_code": int(code),
+           "in_runout_debris_flow": bool(df), "in_runout_mudflow": bool(mf),
+           "exposed": bool(max_class >= exposed_min or code >= run_min)}
+    if ava is not None:
+        if ava == 2:
+            hz.append("avalanche")
+        out.update(avalanche_code=int(ava), in_avalanche=bool(ava == 2))
+    out["hazard_types"] = ";".join(hz)
+    return out
 
 
 def read_vector(path, bbox_ll):
@@ -141,6 +150,7 @@ def main():
     cfg = lstk.load_config(args.config)
     P = lstk.load_params()
     exposed_min = cfg.get("exposed_min_class") or P["exposure"]["exposed_min_class"]["value"]
+    run_min = cfg.get("exposed_min_runout") or P["exposure"]["exposed_min_runout"]["value"]
     radius = P["exposure"]["point_search_cells"]["value"]
     work = Path(lstk.cpath(cfg, cfg["work_dir"]))
     ex = cfg.get("exposure") or {}
@@ -151,6 +161,10 @@ def main():
         gb = src.bounds
     with rasterio.open(work / "runout.tif") as src:
         run = src.read(1)
+    ava = None
+    if (work / "avalanche.tif").exists():
+        with rasterio.open(work / "avalanche.tif") as src:
+            ava = src.read(1)
     cs = abs(T.a)
     grid_box = box(*gb)
     bbox_ll = gpd.GeoSeries([grid_box], crs=crs).to_crs(4326).total_bounds
@@ -183,6 +197,7 @@ def main():
         "population": {"total": 0.0, "by_class": {str(c): 0.0 for c in range(1, 6)}, "exposed": 0.0,
                        "runout_debris_flow": 0.0, "runout_mudflow": 0.0},
         "buildings": {"total": 0, "exposed": 0, "in_runout": 0},
+        **({"avalanche": {"road_km": 0.0, "population": 0.0}} if ava is not None else {}),
     } for _, r in adm2.iterrows()]
 
     def zname(i):
@@ -199,13 +214,14 @@ def main():
         xs, ys = g.geometry.x.values, g.geometry.y.values
         mc = lstk.sample_max(cls, T, xs, ys, radius)
         rc = lstk.sample_max(run, T, xs, ys, radius)
+        ac = lstk.sample_max(ava, T, xs, ys, radius) if ava is not None else None
         zi = lstk.sample_max(zone, T, xs, ys, 0)
         gll = g.to_crs(4326)
         for k, (_, row) in enumerate(g.iterrows()):
             if mc[k] == 0:
                 continue                                   # outside the processed area
             props = common(row)
-            props.update(hazard_fields(mc[k], rc[k], exposed_min))
+            props.update(hazard_fields(mc[k], rc[k], exposed_min, run_min, None if ac is None else ac[k]))
             props["adm2"], props["adm1"] = zname(int(zi[k]))
             pt = gll.geometry.iloc[k]
             points.append({"type": "Feature", "properties": props,
@@ -235,14 +251,18 @@ def main():
             seg_km = np.hypot(*(xy[1:] - xy[:-1]).T) / 1000.0
             mc = lstk.sample_max(cls, T, mid[:, 0], mid[:, 1], 0)
             rc = lstk.sample_max(run, T, mid[:, 0], mid[:, 1], 0)
+            ac = lstk.sample_max(ava, T, mid[:, 0], mid[:, 1], 0) if ava is not None else None
             zi = lstk.sample_max(zone, T, mid[:, 0], mid[:, 1], 0)
             inside = mc > 0
             if not inside.any():
                 continue
             props = common(row)
-            props.update(hazard_fields(mc.max(), rc.max(), exposed_min))
+            props.update(hazard_fields(mc.max(), rc.max(), exposed_min, run_min, None if ac is None else ac[inside].max()))
+            hit = (mc >= exposed_min) | (rc >= run_min)
+            if ac is not None:
+                props["length_km_avalanche"] = round(float(seg_km[inside & (ac == 2)].sum()), 3)
             props["length_km"] = round(float(seg_km[inside].sum()), 3)
-            props["length_km_exposed"] = round(float(seg_km[inside & ((mc >= exposed_min) | (rc >= 1))].sum()), 3)
+            props["length_km_exposed"] = round(float(seg_km[inside & hit].sum()), 3)
             props["length_km_runout"] = round(float(seg_km[inside & (rc >= 1)].sum()), 3)
             zmain = int(np.bincount(zi[inside], weights=seg_km[inside], minlength=nz).argmax())
             props["adm2"], props["adm1"] = zname(zmain)
@@ -259,9 +279,11 @@ def main():
                     for c in range(1, 6):
                         s["road_km"][grp][str(c)] += float(seg_km[m & (mc == c)].sum())
                     s["road_km_total"] += float(seg_km[m].sum())
-                    s["road_km_exposed"] += float(seg_km[m & ((mc >= exposed_min) | (rc >= 1))].sum())
+                    s["road_km_exposed"] += float(seg_km[m & hit].sum())
                     s["road_km_runout"]["debris_flow"] += float(seg_km[m & (rc == 2)].sum())
                     s["road_km_runout"]["mudflow"] += float(seg_km[m & (rc >= 1)].sum())
+                    if ac is not None:
+                        s["avalanche"]["road_km"] += float(seg_km[m & (ac == 2)].sum())
 
     # ---- roads and bridges
     rd = ex.get("roads")
@@ -321,13 +343,13 @@ def main():
         zi = lstk.sample_max(zone, T, c.x.values, c.y.values, 0)
         ok = (mc > 0) & (zi > 0)
         tot = np.bincount(zi[ok], minlength=nz)
-        exp = np.bincount(zi[ok & ((mc >= exposed_min) | (rc >= 1))], minlength=nz)
+        exp = np.bincount(zi[ok & ((mc >= exposed_min) | (rc >= run_min))], minlength=nz)
         rin = np.bincount(zi[ok & (rc >= 1)], minlength=nz)
         for i in range(1, nz):
             S[i]["buildings"] = {"total": int(tot[i]), "exposed": int(exp[i]), "in_runout": int(rin[i])}
         lstk.log(f"buildings: {int(ok.sum())} footprints sampled")
 
-    # ---- population: hazard grids are resampled to the population grid with a MAX rule
+    # ---- population: people of a 100 m cell are counted by the share of its land in each class or zone
     pp = lstk.cpath(cfg, ex.get("population"))
     if pp:
         with rasterio.open(pp) as src:
@@ -339,22 +361,34 @@ def main():
             pop[~np.isfinite(pop) | (pop < 0)] = 0
             pT, pcrs = src.window_transform(win), src.crs
 
-        def to_pop(a, how):
-            out = np.zeros(pop.shape, a.dtype)
-            reproject(a, out, src_transform=T, src_crs=crs, dst_transform=pT, dst_crs=pcrs,
-                      resampling=how, src_nodata=0, dst_nodata=0)
+        def share(mask):
+            """Part of each population cell that the mask covers. The people of a cell are spread evenly over its land."""
+            out = np.zeros(pop.shape, np.float32)
+            reproject(mask.astype(np.float32), out, src_transform=T, src_crs=crs, dst_transform=pT, dst_crs=pcrs,
+                      resampling=Resampling.average)
             return out
-        pc, pr, pz = to_pop(cls, Resampling.max), to_pop(run, Resampling.max), to_pop(zone, Resampling.nearest)
-        ok = (pc > 0) & (pz > 0)
+        pz = np.zeros(pop.shape, zone.dtype)
+        reproject(zone, pz, src_transform=T, src_crs=crs, dst_transform=pT, dst_crs=pcrs, resampling=Resampling.nearest)
+        land = share(cls > 0)
+        ok = (land > 0) & (pz > 0)
+        per = np.where(ok, pop / np.maximum(land, 1e-6), 0.0)      # people per unit of mapped land in the cell
+        layers = {("by_class", str(c)): cls == c for c in range(1, 6)}
+        layers.update({("exposed",): (cls >= exposed_min) | ((run >= run_min) & (cls > 0)), ("runout_debris_flow",): (run == 2) & (cls > 0),
+                       ("runout_mudflow",): (run >= 1) & (cls > 0)})
+        if ava is not None:
+            layers[("avalanche",)] = (ava == 2) & (cls > 0)
+        for key, mask in layers.items():
+            people = np.bincount(pz.ravel(), weights=(per * share(mask) * ok).ravel(), minlength=nz)
+            for i in range(1, nz):
+                if key[0] == "avalanche":
+                    S[i]["avalanche"]["population"] = float(people[i])
+                elif key[0] == "by_class":
+                    S[i]["population"]["by_class"][key[1]] = float(people[i])
+                else:
+                    S[i]["population"][key[0]] = float(people[i])
+        total = np.bincount(pz.ravel(), weights=(pop * ok).ravel(), minlength=nz)
         for i in range(1, nz):
-            m = ok & (pz == i)
-            d = S[i]["population"]
-            d["total"] = float(pop[m].sum())
-            for c in range(1, 6):
-                d["by_class"][str(c)] = float(pop[m & (pc == c)].sum())
-            d["exposed"] = float(pop[m & ((pc >= exposed_min) | (pr >= 1))].sum())
-            d["runout_debris_flow"] = float(pop[m & (pr == 2)].sum())
-            d["runout_mudflow"] = float(pop[m & (pr >= 1)].sum())
+            S[i]["population"]["total"] = float(total[i])
         lstk.log(f"population: {pop[ok].sum():,.0f} people on the processed area")
 
     # ---- round, aggregate to ADM1, write
@@ -377,7 +411,7 @@ def main():
     units1 = [dict(name=k, **rnd(v)) for k, v in sorted(agg.items(), key=lambda kv: str(kv[0]))]
 
     summary = {"author": "Oliver Fletcher-Burgess", "synthetic": bool(cfg.get("synthetic", False)),
-               "exposed_definition": f"max class >= {exposed_min} or inside a runout zone",
+               "exposed_definition": f"max class >= {exposed_min} or runout code >= {run_min}",
                "adm2": units2, "adm1": units1}
     (work / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     for name, feats in (("assets_points.geojson", points), ("assets_lines.geojson", lines)):
