@@ -378,6 +378,21 @@
     "deposits_in_any_path": 0.927,
     "other_land_in_main_paths": 0.122,
     "other_land_in_any_path": 0.407,
+    "release_steps_km2": [
+     0.003,
+     0.01,
+     0.03,
+     0.1,
+     0.3
+    ],
+    "share_with_deposits": [
+     0.0002,
+     0.0009,
+     0.0018,
+     0.0045,
+     0.0112,
+     0.0154
+    ],
     "deposit_km2": 2.6,
     "compared_km2": 1310.8
    },
