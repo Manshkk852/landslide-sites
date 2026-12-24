@@ -1,6 +1,7 @@
 """
 01_published_map.py
-Landslide classes from the published Central Asia susceptibility map, in place of 01_susceptibility.py.
+The published Central Asia susceptibility map on the project grid. Shown as a second landslide layer and used as the
+comparison for 01_terrain_model.py.
 
 Author: Oliver Fletcher-Burgess
 
@@ -10,10 +11,7 @@ The raster holds the output of a random forest between 0 and 1. The class limits
 their two lowest classes, null and very low, share class 1 here because the site draws five classes.
 Values are copied to the 30 m grid of the elevation model without interpolation, so the published cells stay visible.
 
-Reason for the change: the site's own weighted index separated mapped landslides from other terrain no better than
-chance on the pilot tile (AUC 0.45). See calibration/S0-REPORT.md and S2-REPORT.md.
-
-Writes class.tif, si.tif and susceptibility_meta.json, the same files as 01_susceptibility.py.
+Writes published_class.tif, published_si.tif and published_meta.json. Run before 01_terrain_model.py.
 
 Usage:  python 01_published_map.py --config work-pilot/pilot.yaml --raw work-pilot/raw --sources work-pilot/sources.json
 """
@@ -62,17 +60,13 @@ def main():
     cls = classify(p, limits)
     counts = {str(c): int((cls == c).sum()) for c in range(1, 6)}
     lstk.log(f"class cells: {counts}")
-    lstk.write_grid(str(work / "class.tif"), cls, prof, "uint8", 0)
-    lstk.write_grid(str(work / "si.tif"), p, prof, "float32", -9999.0)
-    (work / "susceptibility_meta.json").write_text(json.dumps({
+    lstk.write_grid(str(work / "published_class.tif"), cls, prof, "uint8", 0)
+    lstk.write_grid(str(work / "published_si.tif"), p, prof, "float32", -9999.0)
+    (work / "published_meta.json").write_text(json.dumps({
         "author": "Oliver Fletcher-Burgess", "config": cfg.get("name"), "synthetic": False,
         "published_map": "Rosi et al. 2023, doi.org/10.5194/nhess-23-2229-2023", "raster": Path(name).name,
         "class_limits": limits, "cell_size_m": lstk.cell_size(prof), "crs": str(prof["crs"]),
         "covered_share": round(share, 4), "class_cell_counts": counts}, indent=2), encoding="utf-8")
-    import yaml
-    y = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
-    y["exposed_min_class"] = P["exposed_min_class"]["value"]          # read by 03_exposure.py and 05_build_web_data.py
-    Path(a.config).write_text(yaml.safe_dump(y, sort_keys=False), encoding="utf-8")
     sp = Path(a.sources)
     src = {"susceptibility_map": {
         "ok": True, "name": "Central Asia landslide susceptibility map (Rosi et al. 2023; World Bank 0064175)", "licence": "CC BY 4.0",

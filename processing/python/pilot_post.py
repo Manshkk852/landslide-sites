@@ -29,8 +29,10 @@ def mask(cfg):
     from rasterio.features import geometry_mask
     work = Path(lstk.cpath(cfg, cfg["work_dir"]))
     adm0 = gpd.read_file(cfg["boundaries"]["adm0"])
-    for name in ("class.tif", "runout.tif"):
+    for name in ("class.tif", "runout.tif", "published_class.tif", "avalanche.tif", "deposits.tif"):
         p = work / name
+        if not p.exists():
+            continue
         with rasterio.open(p) as src:
             a = src.read(1)
             prof = src.profile.copy()

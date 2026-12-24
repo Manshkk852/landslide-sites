@@ -36,7 +36,9 @@ import lstk
 
 # Ordinal ramp for classes 1-5 (ColorBrewer YlOrRd); class 1 is drawn transparent so the basemap stays readable.
 CLASS_COLORS = ["#ffffb2", "#fecc5c", "#fd8d3c", "#f03b20", "#bd0026"]
-RUNOUT_COLORS = {1: "#1f78b4", 2: "#6a3d9a"}       # mudflow reach, debris-flow reach
+RUNOUT_COLORS = {1: "#b3a2d8", 2: "#6a3d9a"}       # extreme reach or smaller channel, main zone
+AVALANCHE_COLORS = {1: "#9ecae1", 2: "#08519c"}    # smaller path, main path
+DEPOSIT_COLORS = {1: "#74f1e8", 2: "#00b8a9"}      # satellite deposits in 1-2 years, in 3 or more years
 
 
 def hex_rgb(h):
@@ -118,7 +120,7 @@ def main():
     ap.add_argument("--minzoom", type=int, default=5)
     ap.add_argument("--maxzoom", type=int, default=None)
     ap.add_argument("--slim-roads", action="store_true",
-                    help="web road layer keeps primary/secondary/tertiary roads and all lines that are exposed or in class 4 or 5, simplified")
+                    help="web road layer keeps primary/secondary/tertiary roads and all lines in class 4 or 5, a runout zone or a main avalanche path, simplified")
     ap.add_argument("--slim-tolerance-m", type=float, default=15.0)
     args = ap.parse_args()
     cfg = lstk.load_config(args.config)
@@ -130,8 +132,13 @@ def main():
     sus_colors = {c: (CLASS_COLORS[c - 1], 0 if c == 1 else 255) for c in range(1, 6)}
     run_colors = {c: (RUNOUT_COLORS[c], 255) for c in (1, 2)}
     layers = []
-    for lid, fname, colors, hz in (("susceptibility", "class.tif", sus_colors, "landslide"),
-                                   ("runout", "runout.tif", run_colors, "debris_flow;mudflow")):
+    todo = [("susceptibility", "class.tif", sus_colors, "landslide"), ("runout", "runout.tif", run_colors, "debris_flow;mudflow")]
+    for lid, fname, colors, hz in (("published", "published_class.tif", sus_colors, "landslide"),
+                                   ("avalanche", "avalanche.tif", {c: (AVALANCHE_COLORS[c], 255) for c in (1, 2)}, "avalanche"),
+                                   ("deposits", "deposits.tif", {c: (DEPOSIT_COLORS[c], 255) for c in (1, 2)}, "avalanche")):
+        if (work / fname).exists():                          # extra layers, only where the pipeline wrote them
+            todo.append((lid, fname, colors, hz))
+    for lid, fname, colors, hz in todo:
         arr, T, b = to_mercator(work / fname, args.max_px)
         (out / f"{lid}.png").write_bytes(palette_png(arr, colors))
         w, s, e, n = transform_bounds("EPSG:3857", "EPSG:4326", *b)
@@ -160,7 +167,8 @@ def main():
             fc = json.loads((work / src_name).read_text(encoding="utf-8"))
             keep = [f for f in fc["features"]
                     if not (f["properties"].get("asset_type") == "road" and f["properties"].get("road_group") == "other"
-                            and not f["properties"].get("exposed") and f["properties"].get("max_class", 0) < 4)]
+                            and not f["properties"].get("exposed") and f["properties"].get("max_class", 0) < 4
+                            and not f["properties"].get("in_runout_mudflow") and not f["properties"].get("in_avalanche"))]
             geoms = gpd.GeoSeries([shape(f["geometry"]) for f in keep], crs=4326).to_crs(3857).simplify(args.slim_tolerance_m).to_crs(4326)
             kept = []
             for f, g in zip(keep, geoms):
@@ -211,10 +219,14 @@ def main():
                          "mudflow": {"enabled": True},
                          "lahar": {"enabled": False, "reason": "No Holocene volcano is listed for Tajikistan by the Smithsonian Global Volcanism Program."}},
         "class_colors": CLASS_COLORS, "runout_colors": {"mudflow": RUNOUT_COLORS[1], "debris_flow": RUNOUT_COLORS[2]},
+        "avalanche_colors": {"minor": AVALANCHE_COLORS[1], "main": AVALANCHE_COLORS[2]},
+        "deposit_colors": {"some": DEPOSIT_COLORS[1], "often": DEPOSIT_COLORS[2]},
         "layers": layers, "vectors": vectors, "summary": "summary.json",
         "exposed_min_class": cfg.get("exposed_min_class") or P["exposure"]["exposed_min_class"]["value"],
+        "exposed_min_runout": cfg.get("exposed_min_runout") or P["exposure"]["exposed_min_runout"]["value"],
         "meta": {"susceptibility": meta("susceptibility_meta.json"), "runout": meta("runout_meta.json"),
-                 "validation": meta("validation.json")},
+                 "validation": meta("validation.json"),
+                 "published": meta("published_meta.json"), "avalanche": meta("avalanche_meta.json"), "terrain_check": meta("terrain_check.json")},
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     total = sum(f.stat().st_size for f in out.iterdir())

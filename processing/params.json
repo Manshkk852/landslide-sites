@@ -149,11 +149,37 @@
       ],
       "status": "CITED",
       "source": "Rosi et al. (2023), NHESS 23:2229-2250, Table 3 p. 2241: null 0-0.05, very low 0.05-0.25, low 0.25-0.35, medium 0.35-0.45, high 0.45-0.6, very high 0.6-1. Null and very low are joined as class 1."
+    }
+  },
+  "terrain_model": {
+    "boosting": {
+      "trees": 200,
+      "learning_rate": 0.05,
+      "leaves": 15,
+      "min_cells_per_leaf": 150,
+      "l2": 5,
+      "status": "UNVERIFIED",
+      "source": "Project choice, not tuned on the mapped area. To check: change each value by half and compare the test in work/terrain_check.json."
+    },
+    "left_out_margin_m": {
+      "value": 10000,
+      "status": "UNVERIFIED",
+      "source": "Project choice: landslides inside the mapped area and within this distance are never used for training."
+    },
+    "class_shares_5_to_2": {
+      "value": [
+        0.05,
+        0.1,
+        0.15,
+        0.25
+      ],
+      "status": "UNVERIFIED",
+      "source": "Project choice: share of the land in classes 5, 4, 3 and 2; the rest is class 1. Classes rank the land of the mapped area; they are not probabilities."
     },
     "exposed_min_class": {
-      "value": 5,
+      "value": 4,
       "status": "UNVERIFIED",
-      "source": "Project choice. Distance to roads is a predictor of the published map, so nearly all land close to a road is class 4 or 5 (04b_road_bias.py); a limit of 4 would mark almost every asset."
+      "source": "Project choice: classes 4 and 5, the highest-scoring 15 % of the land."
     }
   },
   "debris_flow_sources": {
@@ -181,35 +207,13 @@
       "status": "PARTLY CITED",
       "source": "Same as susceptibility.plan_curvature_ramp_per_m."
     },
-    "min_susceptibility_class": {
-      "value": 4,
+    "max_slope_deg": {
+      "value": 50,
       "status": "UNVERIFIED",
-      "source": "Project choice: the authors' class High or above, the same limit as for an exposed asset. Mudflow reach on the pilot grid with class 3, 4 and 5: 1,676, 1,035 and 106 km2 (run of 23 December 2026). To check: mapped debris-flow fans."
+      "source": "Project choice: steeper cells are rock faces with little loose material."
     }
   },
   "runout": {
-    "travel_angle_deg": {
-      "debris_flow": 11,
-      "mudflow": 7,
-      "status": "CITED",
-      "source": "Horton et al. (2013), sec. 2.2.2 p. 874: about 11 degrees for coarse- and medium-grained debris flows and about 7 degrees for fine-grained flows (Swiss Alps). To check: back-analysis of documented Tajik events."
-    },
-    "max_velocity_m_s": {
-      "value": 15,
-      "status": "CITED",
-      "source": "Horton et al. (2013), Eq. 10 p. 874: velocity limit often set to 15 m/s."
-    },
-    "routing": {
-      "default": "mfd",
-      "holmgren_exponent": 4,
-      "status": "CITED",
-      "source": "Horton et al. (2013), sec. 2.2.1 p. 872: Holmgren exponent 4 suggested for debris flows (Claessens et al.); D8 gives overly straight, convergent paths and suits quick runout checks."
-    },
-    "min_flow_fraction": {
-      "value": 0.0003,
-      "status": "PARTLY CITED",
-      "source": "Horton et al. (2013), sec. 4.1 p. 878: susceptibility threshold about 3e-4 for 10 m DEMs. Applied here to the maximum routed fraction at 30 m and 90 m. To check: sensitivity at coarser resolution."
-    },
     "fill_epsilon_m": {
       "value": 0.001,
       "status": "UNVERIFIED",
@@ -220,7 +224,12 @@
     "exposed_min_class": {
       "value": 4,
       "status": "UNVERIFIED",
-      "source": "Project choice: an asset counts as exposed when its maximum class is High or Very high, or when it lies in a runout zone."
+      "source": "Project choice: an asset counts as exposed when its maximum class is 4 or 5, or when it lies in a main runout zone."
+    },
+    "exposed_min_runout": {
+      "value": 2,
+      "status": "UNVERIFIED",
+      "source": "Project choice: the main zone counts, the extreme reach and smaller channels are shown but do not make an asset exposed."
     },
     "point_search_cells": {
       "value": 1,
@@ -238,6 +247,99 @@
       "value": 5000,
       "status": "UNVERIFIED",
       "source": "Random background sample size for the ROC curve."
+    }
+  },
+  "debris_flow_reach": {
+    "travel_angle_deg": {
+      "value": 9,
+      "status": "PARTLY CITED",
+      "source": "Mergili & Schneider (2011), NHESS 11:1447-1462: the Dasht debris flow of 7 August 2002 travelled 10.5 km at an average slope of 9.3 degrees. Rounded down."
+    },
+    "main_source_km2": {
+      "value": 0.4,
+      "status": "UNVERIFIED",
+      "source": "Fitted by the project on the fans of Dasht (2002) and Barsem (2015), see calibration/debris-events.json."
+    },
+    "side_source_km2": {
+      "value": 0.1,
+      "status": "UNVERIFIED",
+      "source": "Project choice for smaller channels."
+    },
+    "flow_depth_m": {
+      "value": 5,
+      "status": "UNVERIFIED",
+      "source": "Fitted on the two fans together with spread_angle_deg."
+    },
+    "spread_angle_deg": {
+      "value": 4,
+      "status": "UNVERIFIED",
+      "source": "Fitted on the two fans. The Dasht fan slopes at about 4 degrees."
+    },
+    "main_spread_m": {
+      "value": 800,
+      "status": "UNVERIFIED",
+      "source": "Fitted on the two fans."
+    },
+    "extreme_spread_m": {
+      "value": 1500,
+      "status": "UNVERIFIED",
+      "source": "Fitted on the two fans: the distance at which both are covered almost completely."
+    },
+    "river_area_km2": {
+      "value": 200,
+      "status": "UNVERIFIED",
+      "source": "Project choice: a channel that drains more than this is a main river, where the debris flow is taken to end."
+    }
+  },
+  "avalanche_paths": {
+    "slope_membership": {
+      "a": 8,
+      "b": 3,
+      "c": 40,
+      "status": "CITED",
+      "source": "Veitinger et al. (2016), NHESS 16:2211-2225, sec. 2.2.1."
+    },
+    "elevation_ramp_m": {
+      "value": [
+        1800,
+        3000
+      ],
+      "status": "UNVERIFIED",
+      "source": "Chosen by the project on the satellite deposits around Varzob; used unchanged around Khorog."
+    },
+    "min_release_index": {
+      "value": 0.9,
+      "status": "UNVERIFIED",
+      "source": "Chosen on the satellite deposits around Varzob."
+    },
+    "travel_angle_deg": {
+      "value": 24,
+      "status": "UNVERIFIED",
+      "source": "Largest angle that still reaches 99 % of the frequent satellite deposits around Varzob."
+    },
+    "spread_exponent": {
+      "value": 2,
+      "status": "UNVERIFIED",
+      "source": "Chosen on the satellite deposits around Varzob."
+    },
+    "main_release_km2": {
+      "value": 0.05,
+      "status": "UNVERIFIED",
+      "source": "Project choice: release area that drains through a cell of a main path."
+    },
+    "side_release_km2": {
+      "value": 0.005,
+      "status": "UNVERIFIED",
+      "source": "Project choice for smaller paths."
+    },
+    "all_slopes": {
+      "value": {
+        "min_slope_membership": 0.5,
+        "min_elevation_m": 1400,
+        "release_km2": 0.02
+      },
+      "status": "UNVERIFIED",
+      "source": "Project choice. Adds short slopes low in the valley, which the satellite test cannot see. A private comparison with local path records showed that they were missing."
     }
   }
 }
